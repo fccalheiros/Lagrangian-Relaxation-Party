@@ -35,11 +35,12 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 	int Cardinality = ((RGPManager*)_manager)->getCardinality();
 
 	if (naoOrdena) {
-		_manager->EstOrdemVariaveis2(Cardinality, CompareLagrangian <Variable*>());
+		_manager->NthElementCustom(4 * Cardinality, CompareLagrangian <Variable*>());
 		_ordenou = false;
 	}
 	else {
-		_manager->Ordena3( CompareLagrangian <Variable*> () );
+		//_manager->Ordena3( CompareLagrangian <Variable*> () );
+		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
 		_ordenou = true;
 	}
 
@@ -147,7 +148,8 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	std::cout << "** Fixa Variaveis **" << std::endl;
 
 	if (! _ordenou)  {
-		_manager->Ordena3( CompareLagrangian <Variable *> () );
+		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
+
 		_ordenou = true;
 	}
 
@@ -243,7 +245,7 @@ void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float I
 	float somaArea = 0;
 	ComputeLagrangianCosts(valor);
 	sol.erase(sol.begin(), sol.end());
-	_manager->Ordena(ComparaArea <Variable*>());
+	_manager->SortActiveVariables(ComparaArea <Variable*>(),SortMode::PARALLEL_MERGE);
 
 	while (somaArea < area) {
 		areaVar = (float)((RGPVariable*)_manager->_variables[i])->Area();
