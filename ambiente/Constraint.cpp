@@ -94,7 +94,7 @@ void Constraint::InsertVariable(Variable* var, float coef) {
     size_t i = _variables.size();
     size_t j = _variables.capacity();
     if (i == j) {
-        i = static_cast<size_t>(i * 1.2);
+        i = static_cast<size_t>(2*i);
         _variables.reserve(i);
     }
     _variables.push_back(var);

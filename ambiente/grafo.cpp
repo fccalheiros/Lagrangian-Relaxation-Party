@@ -177,12 +177,10 @@ void Grafo::Clique(LagrangianManager *mestre, int Minimo) {
     fim = ( maiorGrau == 0 );
   
     while ( ! fim ) {
-		cut = new Constraint(1, ConstraintSign::LowerEqual,0.0f,30);
+		cut = new Constraint(1, ConstraintSign::LowerEqual,0.0f, static_cast<int>(_arestas[maior].size()) + 1);
         cut->InsertVariable(_nos[maior], 1);
         marca[maior] = true;
         tamanho = 1;
-
-        //std::cout << "Escolhido: " << maior->getName() << " " << indice << std::endl;
 
         for (indice = 0; indice < _arestas[maior].size(); indice++) {
             candidata = _arestas[maior][indice];
@@ -249,7 +247,7 @@ void Grafo::CicloImpar(LagrangianManager *mestre) {
     for (indice = 0; indice < grau; indice++) {
         noTeste = _arestas[no][indice];
         if ( ( _infoNos[noTeste]._nivel > 3 ) && (_infoNos[noTeste]._nivel % 2 == 0) && (noTeste > no) ) {
-			cut = new Constraint((float)((int)(_infoNos[noTeste]._nivel / 2)), ConstraintSign::LowerEqual, 0.0f, 30);
+			cut = new Constraint((float)((int)(_infoNos[noTeste]._nivel / 2)), ConstraintSign::LowerEqual, 0.0f, _infoNos[noTeste]._nivel+1);
             while ( noTeste >= 0 ) {
 	            cut->InsertVariable(_nos[noTeste],1);
 	            noTeste = _infoNos[noTeste]._pai;

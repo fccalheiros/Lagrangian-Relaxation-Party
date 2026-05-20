@@ -133,7 +133,8 @@ public:
         Solver* solver,
         std::shared_ptr<ParallelSorter> sorter,
         Direction direction = Direction::MINIMIZE,
-        size_t max_sort_depth = 4
+        size_t max_sort_depth = 4,
+		size_t estimated_variable_count = 50000
     );
 
     LagrangianManager(LagrangianManager* m);
