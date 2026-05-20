@@ -4,7 +4,7 @@
 #include <iomanip>
 #include <fstream>
 
-LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std::shared_ptr<ParallelSorter> sorter, Direction direction, size_t max_sort_depth ):
+LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std::shared_ptr<ParallelSorter> sorter, Direction direction, size_t max_sort_depth, size_t estimated_variable_count):
     _solver(solver),
     _direction(direction),
     _countConstraints(0),
@@ -21,7 +21,7 @@ LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std
 {   
     setLowerBound(_config->MINUS00);
     setUpperBound(_config->PLUS00);
-    _variables.reserve(5000);
+    _variables.reserve(estimated_variable_count);
    
 }
 
@@ -62,17 +62,19 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
     VariableIterator var, varFim;
     ConstraintIterator rest, restFim;
 
-
+	m->_constraints.reserve(_constraints.size());
     GetConstraintRange(rest, restFim);
     for (; rest != restFim; rest++) {
         m->InsertConstraint((*rest)->CopyAndClean(NULL));
     }
 
+	m->_constraintsND.reserve(_constraintsND.size());
     GetNDConstraintRange(rest, restFim);
     for (; rest != restFim; rest++) {
         m->InsertConstraintND((*rest)->CopyAndClean(NULL));
     }
 
+	m->_variables.reserve(getActiveVariablesCount());
     GetActiveVariablesRange(var, varFim);
     for (; var != varFim; var++) {
 
@@ -89,6 +91,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
         //Insert the copied variable in best solution vector if it was in the source manager best solution.
 
         VariableIterator bestSolutionIt = _incumbentSolution.begin();
+		m->_incumbentSolution.reserve(_incumbentSolution.size());
         for (; bestSolutionIt != _incumbentSolution.end(); bestSolutionIt++)
             if ((*bestSolutionIt)->_name == v->_name) {
                 m->_incumbentSolution.push_back(v->CopyAndClean(NULL));
@@ -430,7 +433,7 @@ void LagrangianManager::InsertVariable(Variable *var) {
     size_t i = _variables.size();
     size_t j = _variables.capacity();
     if ( i == j ) {
-        i = static_cast<size_t>(i * 1.2);
+        i = static_cast<size_t>(2 * i);
         _variables.reserve(i);
     }
     _variables.push_back(var);

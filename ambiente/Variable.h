@@ -54,12 +54,13 @@ class Variable {
 	void unsetPricedOut() { _isPricedOut = false; }
 	bool IsPricedOut() const { return _isPricedOut; }
 
-	void logicalPriceIn() { _shouldBeCommited = true;  _isPricedOut = false; _isFixedToZero = false; }
-	void logicalPriceOut() { _shouldBeCommited = true;  _isPricedOut = true; _isFixedToZero = false; }
+	void logicalPriceIn()  { _shouldBeCommited = true;  _isPricedOut = false; _isFixedToZero = false; }
+	void logicalPriceOut() { _shouldBeCommited = true;  _isPricedOut = true;  _isFixedToZero = false; }
 	void ClearCommitMark() { _shouldBeCommited = false; }
 	bool ShouldBeCommited() const { return _shouldBeCommited; }
 
-	void setCoveredConstraints(int i)  { _linhasCobertas = i; _constraints.reserve(i); }
+	void reserveConstraints(int i)     { _constraints.reserve(i); }
+	void setCoveredConstraints(int i)  { _linhasCobertas = i; }
 	int  getCoveredConstraints() const { return _linhasCobertas; }
 	void addCoveredConstraints(int i)  { _linhasCobertas += i;  }
 	void ResetCoveredConstraints()     { _linhasCobertas = (short int)_constraints.size(); }

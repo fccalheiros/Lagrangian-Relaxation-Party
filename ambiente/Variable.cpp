@@ -49,7 +49,7 @@ void Variable::addConstraint(Constraint *constraint) {
     size_t i = _constraints.size();
     size_t j = _constraints.capacity();
     if ( i == j ) {
-        i = static_cast<size_t>(i * 1.2);
+        i = static_cast<size_t>(i * 2);
         _constraints.reserve(i);
     }
     _constraints.push_back(constraint);
