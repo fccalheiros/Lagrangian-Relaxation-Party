@@ -47,16 +47,10 @@
     <ClInclude Include="..\ambiente\RGPLagrangianRelaxation.h">
       <Filter>Arquivos de Cabe�alho</Filter>
     </ClInclude>
-    <ClInclude Include="..\ambiente\grafo.h">
-      <Filter>Arquivos de Cabe�alho</Filter>
-    </ClInclude>
     <ClInclude Include="..\ambiente\RGPManager.h">
       <Filter>Arquivos de Cabe�alho</Filter>
     </ClInclude>
     <ClInclude Include="..\ambiente\Configuration.h">
-      <Filter>Arquivos de Cabe�alho</Filter>
-    </ClInclude>
-    <ClInclude Include="..\ambiente\SortThreadPool.h">
       <Filter>Arquivos de Cabe�alho</Filter>
     </ClInclude>
     <ClInclude Include="..\ambiente\PartitionedVector.h">
@@ -66,6 +60,9 @@
       <Filter>Arquivos de Cabe�alho</Filter>
     </ClInclude>
     <ClInclude Include="..\ambiente\BBTreeNode.h">
+      <Filter>Arquivos de Cabe�alho</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ambiente\Graph.h">
       <Filter>Arquivos de Cabe�alho</Filter>
     </ClInclude>
   </ItemGroup>
@@ -85,11 +82,10 @@
     <ClCompile Include="..\ambiente\Constraint.cpp" />
     <ClCompile Include="..\ambiente\LagrangianManager.cpp" />
     <ClCompile Include="..\ambiente\BBTree.cpp" />
-    <ClCompile Include="..\ambiente\grafo.cpp" />
     <ClCompile Include="..\ambiente\Points.cpp" />
     <ClCompile Include="..\ambiente\RGPManager.cpp" />
     <ClCompile Include="..\ambiente\Configuration.cpp" />
-    <ClCompile Include="..\ambiente\SortThreadPool.cpp" />
     <ClCompile Include="..\ambiente\ParallelSort.cpp" />
+    <ClCompile Include="..\ambiente\Graph.cpp" />
   </ItemGroup>
 </Project>

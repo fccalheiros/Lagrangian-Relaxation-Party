@@ -1,6 +1,7 @@
 #include "LagrangianRelaxation.h"
+#include "LagrangianManager.h"
 #include "Constraint.h"
-#include "grafo.h"
+#include "Graph.h"
 
 #include <stdio.h>
 #include <algorithm>
@@ -305,22 +306,22 @@ void LagrangianRelaxation::GenerateCuts(VariableSet &solRel) {
     if (tamanho == 0)
         return;
 
-    Grafo g(tamanho);
+    Graph g(tamanho);
 
     for (i=0; i< tamanho ; i++)
-        g.InsereNo(solRel[i]);
+        g.InsertNode(solRel[i]);
 
-    //g.ImprimeNos();
+    //g.PrintNodes();
     for (i=0; i < tamanho - 1 ; i++ ) {
         for (j=i+1; j < tamanho ; j++)
             if ( solRel[i]->Intercepta(solRel[j]) ) {
-                g.InsereAresta(solRel[i],solRel[j]);
+                g.InsertEdge(solRel[i],solRel[j]);
                 //std::cout << "Interceptou: " << solRel[i]->getName() << " - " << solRel[j]->getName() << std::endl;
             }
     }
     //g.Imprime();
-    g.Clique(_manager);
-    g.CicloImpar(_manager);
+    g.FindCliques(_manager);
+    g.FindOddHoles(_manager);
 }
 
 bool LagrangianRelaxation::Price(VariableSet& relaxed) {

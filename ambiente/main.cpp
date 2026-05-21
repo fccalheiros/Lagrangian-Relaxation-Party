@@ -3,7 +3,7 @@
 #include "Configuration.h"
 #include "RGPManager.h"
 #include "RGPLagrangianRelaxation.h"
-#include "grafo.h"
+#include "Graph.h"
 
 #include <fstream>
 #include <iomanip>
@@ -133,21 +133,21 @@ void Cuts(LagrangianManager* prob, FILE* output) {
     }
     fclose(fp);
 
-    Grafo g;
+    Graph g;
     for (i = 0; i < vars.size(); i++)
-        g.InsereNo(prob->_variables[vars[i]]);
+        g.InsertNode(prob->_variables[vars[i]]);
 
 
     for (i = 0; i < vars.size() - 1; i++) {
         for (j = i + 1; j < vars.size(); j++) {
             if ((prob->_variables[vars[i]])->Intercepta((prob->_variables[vars[j]]))) {
-                g.InsereAresta(prob->_variables[vars[i]], prob->_variables[vars[j]]);
+                g.InsertEdge(prob->_variables[vars[i]], prob->_variables[vars[j]]);
             }
         }
     }
-    g.Imprime();
-    g.Clique(prob, 2);
-    g.CicloImpar(prob);
+    g.Print();
+    g.FindCliques(prob, 2);
+    g.FindOddHoles(prob);
     prob->for_each_cut(Imprime <Constraint*> (output) );
     std::cout << prob->_cuts.size() << std::endl;
 }
