@@ -151,7 +151,7 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
         i++;
     }
     for (var=0 ; var < solSize; var++) {
-        for ( i=0; i < sol[var]->_linhasCobertas; i++) 
+        for ( i=0; i < sol[var]->getCoveredConstraints(); i++) 
             Gw[ (sol[var]->_constraints[i])->_index ] -= 1; // Está cravado em 1 supondo que os indices das variáveis sempre são 1
     }
     _manager->GetConstraintRange(rest,fim);
@@ -232,7 +232,7 @@ bool LagrangianRelaxation::TemIntercessao(VariableSet &solHeu, Variable *var) {
 
     for (unsigned int i=0; i < solHeu.size(); i++) {
 
-        if ( var->Intercepta( solHeu[i] ) ) 
+        if ( var->Intersect( solHeu[i] ) ) 
             return true;
     }
     return false;
@@ -275,7 +275,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
             if ( ! TemIntercessao(solHeu,var) ) {
 	            solHeu.push_back(var);
 	            valor += var->getCost();
-	            descobertas -= var->_linhasCobertas;
+	            descobertas -= var->getCoveredConstraints();
 	        }	
         }
 
@@ -314,7 +314,7 @@ void LagrangianRelaxation::GenerateCuts(VariableSet &solRel) {
     //g.PrintNodes();
     for (i=0; i < tamanho - 1 ; i++ ) {
         for (j=i+1; j < tamanho ; j++)
-            if ( solRel[i]->Intercepta(solRel[j]) ) {
+            if ( solRel[i]->Intersect(solRel[j]) ) {
                 g.InsertEdge(solRel[i],solRel[j]);
                 //std::cout << "Interceptou: " << solRel[i]->getName() << " - " << solRel[j]->getName() << std::endl;
             }
@@ -362,7 +362,7 @@ void LagrangianRelaxation::ComputeReducedCosts(bool onlyActiveVariables) {
         for (; vFirst != vLast;) {
             Variable* var = (*vFirst);
             var->initializeLagrangianCost();
-            for (int i = 0; i < var->_linhasCobertas; i++) {
+            for (int i = 0; i < var->getCoveredConstraints(); i++) {
                 var->_lagrangianCost -= var->_constraints[i]->_lagrangian;   //Está assumindo que o coeficiente da restrição é 1
             }
             vFirst++;
@@ -375,7 +375,7 @@ void LagrangianRelaxation::ComputeReducedCosts(bool onlyActiveVariables) {
         for (; vFirst != vLast;) {
             Variable* var = (*vFirst);
             var->initializeLagrangianCost();
-            for (int i = 0; i < var->_linhasCobertas; i++) {
+            for (int i = 0; i < var->getCoveredConstraints(); i++) {
                 var->_lagrangianCost -= var->_constraints[i]->_lagrangian;   //Está assumindo que o coeficiente da restrição é 1
             }
             vFirst++;

@@ -411,7 +411,7 @@ void LagrangianManager::CommitPriceIn() {
 
     auto count = _variables.CommitPriceIn(
         [](Variable* v) {
-            return v->ShouldBeCommited();
+            return v->ShouldBeCommitted();
         }
     );
 
@@ -422,7 +422,7 @@ void LagrangianManager::CommitPriceOut() {
 
     auto count = _variables.CommitPriceOut(
         [](Variable* v) {
-            return v->ShouldBeCommited();
+            return v->ShouldBeCommitted();
         }
     );
 
@@ -636,7 +636,7 @@ void LagrangianManager::ImprimeLP(FILE *saida) {
     for (j=0; j < (int)_variables.size() ;j++) {
         var = _variables[j];   
         if ( ! var->IsFixed() ) {
-	        for (i = 0; (int) i < var->_linhasCobertas; i++) {
+	        for (i = 0; (int) i < var->getCoveredConstraints(); i++) {
 	            matriz[var->_constraints[i]->_index].push_back(var->_name);
 	        }
         }
@@ -763,7 +763,7 @@ std::string LagrangianManager::PrintLP() {
     for (j = 0; j < (int)_variables.size(); j++) {
         var = _variables[j];
         if (!var->IsFixed()) {
-            for (i = 0; (int)i < var->_linhasCobertas; i++) {
+            for (i = 0; (int)i < var->getCoveredConstraints(); i++) {
                 matrix[var->_constraints[i]->_index].push_back(var->_name);
             }
         }
