@@ -213,28 +213,28 @@ void RGPManager::CalculaSegmentos(RGPVariable *var, int px1, int py1, int px2, i
     int vy1, vy2, hx1, hx2;
 
     vy1 = _instancePoints.retornaY(px1);
-    if ( (vy1 == -1) || (vy1 == _gridSize) ) var->poeVerticalEsq(py1);
-    else if ( vy1 < py1 ) var->poeVerticalEsq( _instancePoints.retornaYDelta(vy1,-1) );
-    else if ( vy1 > py2 ) var->poeVerticalEsq( _instancePoints.retornaYDelta(vy1,1) );  
-    else var->poeVerticalEsq( vy1 );
+    if ( (vy1 == -1) || (vy1 == _gridSize) ) var->setLeftVerticalAlignment(py1);
+    else if ( vy1 < py1 ) var->setLeftVerticalAlignment( _instancePoints.retornaYDelta(vy1,-1) );
+    else if ( vy1 > py2 ) var->setLeftVerticalAlignment( _instancePoints.retornaYDelta(vy1,1) );  
+    else var->setLeftVerticalAlignment( vy1 );
   
     vy2 = _instancePoints.retornaY(px2);
-    if ( (vy2 == -1) || (vy2 == _gridSize) ) var->poeVerticalDir(py1);
-    else if ( vy2 < py1 ) var->poeVerticalDir( _instancePoints.retornaYDelta(vy2,-1) );
-    else if ( vy2 > py2 ) var->poeVerticalDir( _instancePoints.retornaYDelta(vy2,1) );
-    else var->poeVerticalDir( vy2 );
+    if ( (vy2 == -1) || (vy2 == _gridSize) ) var->setRightVerticalAlignment(py1);
+    else if ( vy2 < py1 ) var->setRightVerticalAlignment( _instancePoints.retornaYDelta(vy2,-1) );
+    else if ( vy2 > py2 ) var->setRightVerticalAlignment( _instancePoints.retornaYDelta(vy2,1) );
+    else var->setRightVerticalAlignment( vy2 );
   
     hx1 = _instancePoints.retornaX(py1);
-    if ( (hx1 == -1) || (hx1 == _gridSize) ) var->poeHorizontalSup(px1);
-    else if ( hx1 < px1 ) var->poeHorizontalSup( _instancePoints.retornaXDelta(hx1,-1) );
-    else if ( hx1 > px2 ) var->poeHorizontalSup( _instancePoints.retornaXDelta(hx1,1) );
-    else var->poeHorizontalSup( hx1 );
+    if ( (hx1 == -1) || (hx1 == _gridSize) ) var->setTopHorizontalAlignment(px1);
+    else if ( hx1 < px1 ) var->setTopHorizontalAlignment( _instancePoints.retornaXDelta(hx1,-1) );
+    else if ( hx1 > px2 ) var->setTopHorizontalAlignment( _instancePoints.retornaXDelta(hx1,1) );
+    else var->setTopHorizontalAlignment( hx1 );
 
     hx2 = _instancePoints.retornaX(py2);
-    if ( (hx2 == -1) || (hx2 == _gridSize) ) var->poeHorizontalInf(px1);
-    else if ( hx2 < px1 ) var->poeHorizontalInf( _instancePoints.retornaXDelta(hx2,-1) );
-    else if ( hx2 > px2 ) var->poeHorizontalInf( _instancePoints.retornaXDelta(hx2,1) );
-    else var->poeHorizontalInf( hx2 );
+    if ( (hx2 == -1) || (hx2 == _gridSize) ) var->setBottomHorizontalAlignment(px1);
+    else if ( hx2 < px1 ) var->setBottomHorizontalAlignment( _instancePoints.retornaXDelta(hx2,-1) );
+    else if ( hx2 > px2 ) var->setBottomHorizontalAlignment( _instancePoints.retornaXDelta(hx2,1) );
+    else var->setBottomHorizontalAlignment( hx2 );
   
 }
 
@@ -293,7 +293,7 @@ void RGPManager::InsertVariableIntoConstraint(Variable *var1) {
 
     RGPVariable *var = (RGPVariable *) var1;
 
-    var->retRetangulo(x1,y1,x2,y2);
+    var->getRectangle(x1,y1,x2,y2);
 
     Ix1 = _instancePoints.retornaIndiceX(x1);
     Ix2 = _instancePoints.retornaIndiceX(x2);
@@ -408,7 +408,7 @@ void RGPManager::PrintSolution(std::string filename) {
   
     int x1,y1,x2,y2;
     for (;vIt != vLast; vIt++) {
-        ((RGPVariable *)(*vIt))->retRetangulo(x1,y1,x2,y2);
+        ((RGPVariable *)(*vIt))->getRectangle(x1,y1,x2,y2);
         fprintf(fp, "x%d - ", (*vIt)->getName());
         fprintf(fp,"%d %d %d %d\n",x1,y1,x2,y2);
     }

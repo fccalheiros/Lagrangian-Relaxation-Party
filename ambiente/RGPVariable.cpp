@@ -1,258 +1,282 @@
-#include <stdlib.h>
-#include <stdio.h>
 #include <iostream>
+#include <algorithm>
 #include "RGPVariable.h"
 
-RGPVariable::RGPVariable() : Variable(),
-    _hx1(0), _hx2(0), _vy1(0), _vy2(0),
-    _x1(0), _x2(0), _y1(0), _y2(0) {
+RGPVariable::RGPVariable(float coef, int name) :
+    Variable(coef, name) {
 }
 
-
-RGPVariable::RGPVariable(float coef, int nome)
-    : RGPVariable() {
-    Variable::operator=(Variable(coef, nome));
-}
-
-RGPVariable::RGPVariable(float coef, int nome, int x1, int y1, int x2, int y2)
-    : RGPVariable(coef, nome) {
-    Retangulo(x1, y1, x2, y2);
+RGPVariable::RGPVariable(float coef, int name, int x1, int y1, int x2, int y2) :
+    Variable(coef, name) {
+    setRectangle(x1, y1, x2, y2);
 }
 
 RGPVariable::RGPVariable(RGPVariable* v) :
-    Variable((Variable*) v)
-{    
-     _hx1 = v->_hx1;
-     _hx2 = v->_hx2;
-     _vy1 = v->_vy1;
-     _vy2 = v->_vy2;
-     _x1  = v->_x1;
-     _x2  = v->_x2;
-     _y1  = v->_y1;
-     _y2  = v->_y2;
-}
+    Variable(static_cast<Variable*>(v)) {
+    _rectangle = v->_rectangle;
 
+    _leftAlignedY = v->_leftAlignedY;
+    _rightAlignedY = v->_rightAlignedY;
+    _topAlignedX = v->_topAlignedX;
+    _bottomAlignedX = v->_bottomAlignedX;
+}
 
 Variable* RGPVariable::CopyAndClean(Variable* v) {
 
-    if (v == NULL) {
+    if (v == nullptr) {
         v = new RGPVariable(this);
     }
-    else 
-    {   
-        RGPVariable* v1 = (RGPVariable*) v;
-        v1->_hx1 = _hx1;
-        v1->_hx2 = _hx2;
-        v1->_vy1 = _vy1;
-        v1->_vy2 = _vy2;
-        v1->_x1 = _x1;
-        v1->_x2 = _x2;
-        v1->_y1 = _y1;
-        v1->_y2 = _y2;
+    else {
 
+        RGPVariable* variable =  static_cast<RGPVariable*>(v);
+
+        variable->_rectangle = _rectangle;
+
+        variable->_leftAlignedY = _leftAlignedY;
+        variable->_rightAlignedY = _rightAlignedY;
+        variable->_topAlignedX = _topAlignedX;
+        variable->_bottomAlignedX = _bottomAlignedX;
     }
 
     return Variable::CopyAndClean(v);
-
 }
 
-void RGPVariable::Retangulo(int x1, int y1, int x2, int y2) {
-  _x1 = x1; 
-  _y1 = y1; 
-  _x2 = x2; 
-  _y2 = y2; 
+void RGPVariable::setRectangle(int x1, int y1, int x2, int y2) {
+    _rectangle.topLeft.x = static_cast<short int>(x1);
+    _rectangle.topLeft.y = static_cast<short int>(y1);
+    _rectangle.bottomRight.x = static_cast<short int>(x2);
+    _rectangle.bottomRight.y = static_cast<short int>(y2);
 }
 
-void RGPVariable::retRetangulo(int &x1, int &y1, int &x2, int &y2) {
-  x1 = _x1; 
-  y1 = _y1; 
-  x2 = _x2; 
-  y2 = _y2; 
+void RGPVariable::getRectangle(int& x1, int& y1, int& x2, int& y2) {
+    x1 = _rectangle.topLeft.x;
+    y1 = _rectangle.topLeft.y;
+    x2 = _rectangle.bottomRight.x;
+    y2 = _rectangle.bottomRight.y;
 }
 
-void RGPVariable::ImprimeRetangulo() {
-  std::cout << _x1 << " " << _y1 << " " << _x2 << " " << _y2;
+void RGPVariable::printRectangle() {
+    std::cout
+        << _rectangle.topLeft.x << " "
+        << _rectangle.topLeft.y << " "
+        << _rectangle.bottomRight.x << " "
+        << _rectangle.bottomRight.y << '\n';
 }
 
-
-int RGPVariable::Perimetro() {
-  return ( 2*(_x2-_x1) + 2*(_y2-_y1) );
+int RGPVariable::Perimeter() {
+    return 2 * ( (_rectangle.bottomRight.x - _rectangle.topLeft.x) +
+                 (_rectangle.bottomRight.y - _rectangle.topLeft.y));
 }
 
 int RGPVariable::Area() {
-  return ( (_x2 - _x1) * (_y2 - _y1) );
+    return
+        (_rectangle.bottomRight.x - _rectangle.topLeft.x) *
+        (_rectangle.bottomRight.y - _rectangle.topLeft.y);
 }
 
-void RGPVariable::poeVerticalEsq(int vy1)         { _vy1 = vy1; }
+Segment RGPVariable::GetLeftVerticalSegment() const {
 
-void RGPVariable::poeVerticalDir(int vy2)         { _vy2 = vy2; }
+    Segment segment;
 
-void RGPVariable::poeHorizontalSup(int hx1)       { _hx1 = hx1; }
-     
-void RGPVariable::poeHorizontalInf(int hx2)       { _hx2 = hx2; }
- 
+    segment.p1.x = _rectangle.topLeft.x;
+    segment.p2.x = _rectangle.topLeft.x;
+    segment.p1.y = std::min(_rectangle.topLeft.y, _leftAlignedY);
+    segment.p2.y = std::max(_rectangle.bottomRight.y,_leftAlignedY);
 
-void RGPVariable::retVerticalEsq(int &x, int &y1, int &y2) {
-  x = _x1;
-  y1 = _y1;
-  y2 = _y2;
-
-  if ( _vy1 < _y1 ) 
-    y1 = _vy1;
-  else if ( _vy1 > _y2 )
-    y2 = _vy1;
+    return segment;
 }
 
-void RGPVariable::retVerticalDir(int &x, int &y1, int &y2) {
-  x = _x2;
-  y1 = _y1;
-  y2 = _y2;
+Segment RGPVariable::GetRightVerticalSegment() const {
 
-  if ( _vy2 < _y1 ) 
-    y1 = _vy2;
-  else if ( _vy2 > _y2 )
-    y2 = _vy2;
+    Segment segment;
+
+    segment.p1.x = _rectangle.bottomRight.x;
+    segment.p2.x = _rectangle.bottomRight.x;
+    segment.p1.y = std::min(_rectangle.topLeft.y,_rightAlignedY);
+    segment.p2.y = std::max(_rectangle.bottomRight.y,_rightAlignedY);
+
+    return segment;
 }
 
-void RGPVariable::retHorizontalSup(int &y, int &x1, int &x2) {
-  y = _y1;
-  x1 = _x1;
-  x2 = _x2;
+Segment RGPVariable::GetTopHorizontalSegment() const {
 
-  if ( _hx1 < _x1 ) 
-    x1 = _hx1;
-  else if ( _hx1 > _x2 )
-    x2 = _hx1;
+    Segment segment;
+
+    segment.p1.y = _rectangle.topLeft.y;
+    segment.p2.y = _rectangle.topLeft.y;
+    segment.p1.x = std::min(_rectangle.topLeft.x,_topAlignedX);
+    segment.p2.x = std::max(_rectangle.bottomRight.x,_topAlignedX);
+
+    return segment;
 }
 
-void RGPVariable::retHorizontalInf(int &y, int &x1, int &x2) {
-  y = _y2;
-  x1 = _x1;
-  x2 = _x2;
+Segment RGPVariable::GetBottomHorizontalSegment() const {
 
-  if ( _hx2 < _x1 ) 
-    x1 = _hx2;
-  else if ( _hx2 > _x2 )
-    x2 = _hx2;
+    Segment segment;
+
+    segment.p1.y = _rectangle.bottomRight.y;
+    segment.p2.y = _rectangle.bottomRight.y;
+    segment.p1.x = std::min(_rectangle.topLeft.x, _bottomAlignedX);
+    segment.p2.x = std::max(_rectangle.bottomRight.x,_bottomAlignedX);
+
+    return segment;
 }
 
-/* Verifica se dois segmentos se interceptam */
+void RGPVariable::getLeftVerticalSegment(int& x, int& y1, int& y2) {
+    Segment segment = GetLeftVerticalSegment();
+    x = segment.p1.x;
+    y1 = segment.p1.y;
+    y2 = segment.p2.y;
+}
 
-bool RGPVariable::InterceptaSegmentos(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2) { 
-  if ( x1 == x2 ) { 
-    if (vx1 >= x1) return false;
-    if (vx2 <= x1) return false;
-    if (y1 >= vy1) return false;
-    if (y2 <= vy1) return false;
+void RGPVariable::getRightVerticalSegment(int& x, int& y1, int& y2) {
+    Segment segment = GetRightVerticalSegment();
+    x = segment.p1.x;
+    y1 = segment.p1.y;
+    y2 = segment.p2.y;
+}
+
+void RGPVariable::getTopHorizontalSegment(int& y, int& x1, int& x2) {
+    Segment segment = GetTopHorizontalSegment();
+    y = segment.p1.y;
+    x1 = segment.p1.x;
+    x2 = segment.p2.x;
+}
+
+void RGPVariable::getBottomHorizontalSegment(int& y, int& x1, int& x2) {
+    Segment segment = GetBottomHorizontalSegment();
+    y = segment.p1.y;
+    x1 = segment.p1.x;
+    x2 = segment.p2.x;
+}
+
+bool RGPVariable::IntersectSegments( const Segment& a, const Segment& b) {
+
+    if (a.p1.x == a.p2.x) {
+
+        if (b.p1.x >= a.p1.x) return false;
+        if (b.p2.x <= a.p1.x) return false;
+        if (a.p1.y >= b.p1.y) return false;
+        if (a.p2.y <= b.p1.y) return false;
+
+        return true;
+    }
+
+    if (a.p1.x >= b.p1.x) return false;
+    if (a.p2.x <= b.p1.x) return false;
+    if (b.p1.y >= a.p1.y) return false;
+    if (b.p2.y <= a.p1.y) return false;
+
     return true;
-  }
-  if (x1 >= vx1) return false;
-  if (x2 <= vx1) return false;
-  if (vy1 >= y1) return false;
-  if (vy2 <= y1) return false;
-  return true;
 }
 
-// Usar quando o primeiro segmento for vertical ( x igual )
-bool RGPVariable::InterceptaSegmentosV(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2) {
-   if (vx1 >= x1) return false;
-   if (vx2 <= x1) return false;
-   if (y1 >= vy1) return false;
-   if (y2 <= vy1) return false;
-   return true;
+bool RGPVariable::IntersectVerticalSegment(const Segment& vertical, const Segment& horizontal) {
+
+    if (horizontal.p1.x >= vertical.p1.x) return false;
+    if (horizontal.p2.x <= vertical.p1.x) return false;
+    if (vertical.p1.y >= horizontal.p1.y) return false;
+    if (vertical.p2.y <= horizontal.p1.y) return false;
+
+    return true;
 }
 
-// Usar quando o primeiro segmento for horizontal ( y igual )
-bool RGPVariable::InterceptaSegmentosH(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2) {
-   if (x1 >= vx1) return false;
-   if (x2 <= vx1) return false;
-   if (vy1 >= y1) return false;
-   if (vy2 <= y1) return false;
-   return true;
+bool RGPVariable::IntersectHorizontalSegment(const Segment& horizontal, const Segment& vertical) {
+
+    if (horizontal.p1.x >= vertical.p1.x) return false;
+    if (horizontal.p2.x <= vertical.p1.x) return false;
+    if (vertical.p1.y >= horizontal.p1.y) return false;
+    if (vertical.p2.y <= horizontal.p1.y) return false;
+
+    return true;
 }
 
-/* Intercecao de duas variaveis. Testa se algum dos 4 segmentos de */
-/* cada uma se intercepta */
+bool RGPVariable::Intersect(Variable* varBase) {
+    // Segment retrieval is ordered to maximize early exits.
 
-bool RGPVariable::Intercepta(Variable *varBase) {
-  int ax1, ax2, ay1, ay2;
-  int bx1, bx2, by1, by2;
-  int cx1, cx2, cy1, cy2;
-  RGPVariable *var = (RGPVariable *) varBase;
-  
-  /* Horizontal superior + Vertical Esquerdo */
-  retHorizontalSup(ay1,ax1,ax2);
-  var->retVerticalEsq(bx1,by1,by2);
-  if ( InterceptaSegmentosH(ax1,ay1,ax2,ay1, bx1,by1,bx1,by2) ) return true;
-  
-  /* Horizontal superior + Vertical Direito */
-  var->retVerticalDir(cx2,cy1,cy2);
-  if ( InterceptaSegmentosH(ax1,ay1,ax2,ay1, cx2,cy1,cx2,cy2) ) return true;
-  
-  /* Horizontal inferior + Vertical Esquerdo */
-  retHorizontalInf(ay2,ax1,ax2);
-  if ( InterceptaSegmentosH(ax1,ay2,ax2,ay2, bx1,by1,bx1,by2) ) return true;
-  
-  /* Horizontal inferior + Vertical Direito */ 
-  if ( InterceptaSegmentosH(ax1,ay2,ax2,ay2, cx2,cy1,cx2,cy2) ) return true;
-  
-  /* Vertical esquerdo + Horizontal superior */
-  retVerticalEsq(ax1,ay1,ay2);
-  var->retHorizontalSup(by1,bx1,bx2);
-  if ( InterceptaSegmentosV(ax1,ay1,ax1,ay2, bx1,by1,bx2,by1) ) return true;
-  
-  /* Vertical esquerdo + Horizontal inferior */
-  var->retHorizontalInf(cy2,cx1,cx2);
-  if ( InterceptaSegmentosV(ax1,ay1,ax1,ay2, cx1,cy2,cx2,cy2) ) return true;
-  
-  /* Vertical direito + Horizontal Superior */
-  retVerticalDir(ax2,ay1,ay2);
-  if ( InterceptaSegmentosV(ax2,ay1,ax2,ay2, bx1,by1,bx2,by1) ) return true;
-  
-  /* Vertical direito + Horizontal Inferior */
-  if ( InterceptaSegmentosV(ax2,ay1,ax2,ay2, cx1,cy2,cx2,cy2) ) return true;
-  return false;
+    RGPVariable* variable = static_cast<RGPVariable*>(varBase);
+
+    Segment top = GetTopHorizontalSegment();
+    Segment otherLeft = variable->GetLeftVerticalSegment();
+    if (IntersectHorizontalSegment(top, otherLeft)) {
+        return true;
+    }
+
+    Segment otherRight = variable->GetRightVerticalSegment();
+    if (IntersectHorizontalSegment(top, otherRight)) {
+        return true;
+    }
+
+    Segment bottom = GetBottomHorizontalSegment();
+    if (IntersectHorizontalSegment(bottom, otherLeft)) {
+        return true;
+    }
+    if (IntersectHorizontalSegment(bottom, otherRight)) {
+        return true;
+    }
+
+    Segment left = GetLeftVerticalSegment();
+    Segment otherTop = variable->GetTopHorizontalSegment();
+    if (IntersectVerticalSegment(left, otherTop)) {
+        return true;
+    }
+
+    Segment otherBottom = variable->GetBottomHorizontalSegment();
+    if (IntersectVerticalSegment(left, otherBottom)) {
+        return true;
+    }
+
+    Segment right = GetRightVerticalSegment();
+    if (IntersectVerticalSegment(right, otherTop)) {
+        return true;
+    }
+    if (IntersectVerticalSegment(right, otherBottom)) {
+        return true;
+    }
+
+    return false;
 }
 
-// Recebe os segmentos VE, VD, HS, HI de outro retangulo para fazer a intercessao
+void RGPVariable::getExtendedSegments(RectangleExtendedSegments& segments) const {
+    segments.left = GetLeftVerticalSegment();
+    segments.right = GetRightVerticalSegment();
+    segments.top = GetTopHorizontalSegment();
+    segments.bottom = GetBottomHorizontalSegment();
+}
 
-bool RGPVariable::Intercepta(int veX, int veY1, int veY2, int vdX, int vdY1, int vdY2, 
-                             int hsY, int hsX1, int hsX2, int hiY ,int hiX1, int hiX2) {
-  int ax1, ax2, ay1, ay2;
-  
-  retHorizontalSup(ay1,ax1,ax2);
-  /* Horizontal superior + Vertical Esquerdo */
- 
-  if ( InterceptaSegmentos(ax1,ay1,ax2,ay1, veX,veY1,veX,veY2) ) return true;
-  /* Horizontal superior + Vertical Direito */
-  if ( InterceptaSegmentos(ax1,ay1,ax2,ay1, vdX,vdY1,vdX,vdY2) ) return true;
-  
-  retHorizontalInf(ay2,ax1,ax2);
-  /* Horizontal inferior + Vertical Esquerdo */
-  if ( InterceptaSegmentos(ax1,ay2,ax2,ay2, veX,veY1,veX,veY2) ) return true;
-  /* Horizontal inferior + Vertical Direito */ 
-  if ( InterceptaSegmentos(ax1,ay2,ax2,ay2, vdX,vdY1,vdX,vdY2) ) return true;
+bool RGPVariable::Intersect(const RectangleExtendedSegments& segments) {
+    
+     //Segment retrieval is ordered to maximize early exits.
+    Segment top = GetTopHorizontalSegment();
+    if (IntersectHorizontalSegment(top, segments.left)) {
+        return true;
+    }
+    if (IntersectHorizontalSegment(top, segments.right)) {
+        return true;
+    }
 
-  retVerticalEsq(ax1,ay1,ay2);
-  /* Vertical esquerdo + Horizontal superior */
-  if ( InterceptaSegmentos(ax1,ay1,ax1,ay2, hsX1,hsY,hsX2,hsY) ) return true;
-  /* Vertical esquerdo + Horizontal inferior */
-  if ( InterceptaSegmentos(ax1,ay1,ax1,ay2, hiX1,hiY,hiX2,hiY) ) return true;
-  
-  retVerticalDir(ax2,ay1,ay2);
-  /* Vertical direito + Horizontal Superior */
-  if ( InterceptaSegmentos(ax2,ay1,ax2,ay2, hsX1,hsY,hsX2,hsY) ) return true;
-  /* Vertical direito + Horizontal Inferior */
-  if ( InterceptaSegmentos(ax2,ay1,ax2,ay2, hiX1,hiY,hiX2,hiY) ) return true;
- 
-  return false;
-} 
+    Segment bottom = GetBottomHorizontalSegment();
+    if (IntersectHorizontalSegment(bottom, segments.left)) {
+        return true;
+    }
+    if (IntersectHorizontalSegment(bottom, segments.right)) {
+        return true;
+    }
 
-void RGPVariable::RetornaSegmentos(int &veX, int &veY1, int &veY2, int &vdX, int &vdY1, int &vdY2, 
-				   int &hsY, int &hsX1, int &hsX2, int &hiY ,int &hiX1, int &hiX2)
-{
-   retVerticalEsq(veX,veY1,veY2);
-   retVerticalDir(vdX,vdY1,vdY2);
-   retHorizontalSup(hsY,hsX1,hsX2);
-   retHorizontalInf(hiY,hiX1,hiX2);  
+    Segment left = GetLeftVerticalSegment();
+    if (IntersectVerticalSegment(left, segments.top)) {
+        return true;
+    }
+    if (IntersectVerticalSegment(left, segments.bottom)) {
+        return true;
+    }
+
+    Segment right = GetRightVerticalSegment();
+    if (IntersectVerticalSegment(right, segments.top)) {
+        return true;
+    }
+    if (IntersectVerticalSegment(right, segments.bottom)) {
+        return true;
+    }
+
+    return false;
 }

@@ -85,7 +85,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 			Variable* var = *vIt;
 
 			var->initializeLagrangianCost();
-			for (int i = 0; i < var->_linhasCobertas; i++) {
+			for (int i = 0; i < var->getCoveredConstraints(); i++) {
 				var->_lagrangianCost -= var->_constraints[i]->_lagrangian;
 			}
 
@@ -168,8 +168,8 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	RGPVariable * vTeste;
 	float soma;
 	int contaVar;
-   
-	int veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY ,hiX1, hiX2;
+
+	RectangleExtendedSegments segments;
 
 	_manager->GetActiveVariablesRange(varTeste,varFimTeste);
 	varInicioTeste  = varTeste;
@@ -191,16 +191,17 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 			if ( vTeste->IsFixed() ) break; 
 			soma = _somaMultiplicadores + vTeste->_lagrangianCost + InitialCost;
 			contaVar = 1;
-			vTeste->RetornaSegmentos(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY ,hiX1, hiX2);
-			_manager->GetActiveVariablesRange(var,varFim);
-			for (; var != varFim; var++ ) {
-				if ( ! ((RGPVariable *)(*var))->Intercepta(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY ,hiX1, hiX2) ) 
-					if ( (*var)->_name != vTeste->_name ) { 
+			vTeste->getExtendedSegments(segments);
+			_manager->GetActiveVariablesRange(var, varFim);
+			for (; var != varFim; var++) {
+				if (!((RGPVariable*)(*var))->Intersect(segments)) {
+					if ((*var)->_name != vTeste->_name) {
 						soma += (*var)->_lagrangianCost;
 						contaVar++;
-						if ( contaVar == CardinalityRestriction ) break;
-						if ( soma > LS - _config->STOP_GAP ) break;
+						if (contaVar == CardinalityRestriction) break;
+						if (soma > LS - _config->STOP_GAP) break;
 					}
+				}
 			}
 			if ( soma > LS - _config->STOP_GAP) {
 				_manager->FixVariable(varTeste);
@@ -270,14 +271,26 @@ void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float I
 
 // Virtual implementation that runs faster than the base class one
 // Both must give the same result.
+//bool RGPLagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
+//
+//	int veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2;
+//	((RGPVariable*)var)->getExtendedSegments(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2);
+//	for (unsigned int i = 0; i < solHeu.size(); i++) {
+//		if (((RGPVariable*)(solHeu[i]))->Intersect(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2))
+//			return true;
+//	}
+//	return false;
+//
+//}
+
 bool RGPLagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 
-	int veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2;
-	((RGPVariable*)var)->RetornaSegmentos(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2);
+	RectangleExtendedSegments segments;
+	((RGPVariable*)var)->getExtendedSegments(segments);
 	for (unsigned int i = 0; i < solHeu.size(); i++) {
-		if (((RGPVariable*)(solHeu[i]))->Intercepta(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2))
+		if (((RGPVariable*)(solHeu[i]))->Intersect(segments)) {
 			return true;
+		}
 	}
 	return false;
-
 }

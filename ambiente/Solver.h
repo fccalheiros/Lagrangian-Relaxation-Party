@@ -136,8 +136,8 @@ public:
 
     bool  operator() (Variable* v1, Variable* v2) {
         // Deve verificar se v1 e v2 sao "ativas" 
-        float custo1 = v1->_lagrangianCost / v1->_linhasCobertas;
-        float custo2 = v2->_lagrangianCost / v2->_linhasCobertas;
+        float custo1 = v1->_lagrangianCost / v1->getCoveredConstraints();
+        float custo2 = v2->_lagrangianCost / v2->getCoveredConstraints();
 
         if (custo1 < custo2) {
             if (custo2 > 0)

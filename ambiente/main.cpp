@@ -127,7 +127,7 @@ void Cuts(LagrangianManager* prob, FILE* output) {
     while (num != -1) {
         vars.push_back(num);
         std::cout << num << " ";
-        //    ((RGPVariable *)prob->_variables[num])->ImprimeRetangulo();
+        //    ((RGPVariable *)prob->_variables[num])->printRectangle();
         std::cout << std::endl;
         std::ignore = fscanf(fp, "%d", &num);
     }
@@ -140,7 +140,7 @@ void Cuts(LagrangianManager* prob, FILE* output) {
 
     for (i = 0; i < vars.size() - 1; i++) {
         for (j = i + 1; j < vars.size(); j++) {
-            if ((prob->_variables[vars[i]])->Intercepta((prob->_variables[vars[j]]))) {
+            if ((prob->_variables[vars[i]])->Intersect((prob->_variables[vars[j]]))) {
                 g.InsertEdge(prob->_variables[vars[i]], prob->_variables[vars[j]]);
             }
         }

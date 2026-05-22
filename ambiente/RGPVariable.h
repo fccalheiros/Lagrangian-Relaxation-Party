@@ -1,69 +1,128 @@
-#ifndef _RGPVARIABLE_H
-#define _RGPVARIABLE_H
+#ifndef RGPVARIABLE_H
+#define RGPVARIABLE_H
 
 #include "Variable.h"
 
+struct Point {
+    short int x = 0;
+    short int y = 0;
+};
+
+struct Segment {
+    Point p1;
+    Point p2;
+};
+
+struct Rect {
+    Point topLeft;
+    Point bottomRight;
+};
+
+struct RectangleExtendedSegments {
+    Segment left;
+    Segment right;
+    Segment top;
+    Segment bottom;
+};
+
 class RGPVariable : public Variable {
 
+protected:
+    
+     // Rectangle geometry stored using short int
+     // coordinates to reduce memory usage.
+    Rect _rectangle;
 
+    
+    //Coordinates of the original RGP point aligned
+    // with each rectangle side.
+    short int _leftAlignedY = 0;
+    short int _rightAlignedY = 0;
+
+    short int _topAlignedX = 0;
+    short int _bottomAlignedX = 0;
+
+public:
+
+    // Constructors and copy operations.
+    RGPVariable() = default;
+
+    RGPVariable(float coef, int name = 0);
+
+    RGPVariable(float coef, int name,
+        int x1, int y1,
+        int x2, int y2);
+
+    RGPVariable(RGPVariable* v);
+
+    Variable* CopyAndClean(Variable* v) override;
+
+    // Rect geometry.
+    void setRectangle(int x1, int y1, int x2, int y2);
+
+    void getRectangle(int& x1, int& y1,
+        int& x2, int& y2);
+
+    void printRectangle();
+
+    int Perimeter();
+
+    int Area();
+
+    // Extended segment configuration.
+    void setLeftVerticalAlignment(int alignedY) {
+        _leftAlignedY = static_cast<short int>(alignedY);
+    }
+
+    void setRightVerticalAlignment(int alignedY) {
+        _rightAlignedY = static_cast<short int>(alignedY);
+    }
+
+    void setTopHorizontalAlignment(int alignedX) {
+        _topAlignedX = static_cast<short int>(alignedX);
+    }
+
+    void setBottomHorizontalAlignment(int alignedX) {
+        _bottomAlignedX = static_cast<short int>(alignedX);
+    }
+
+    // Segment retrieval.
+    void getLeftVerticalSegment(int& x, int& y1, int& y2);
+
+    void getRightVerticalSegment(int& x, int& y1, int& y2);
+
+    void getTopHorizontalSegment(int& y, int& x1, int& x2);
+
+    void getBottomHorizontalSegment(int& y, int& x1, int& x2);
+
+    void getExtendedSegments(RectangleExtendedSegments& segments) const;
+
+    // Intersection tests.
+    bool Intersect(Variable* varBase) override;
+
+    bool Intersect(const RectangleExtendedSegments& segments);
 
 protected:
 
-	short int _x1;
-	short int _y1;
-	short int _x2;
-	short int _y2;
+    // Generic segment intersection test.
+    bool IntersectSegments(const Segment& a,
+        const Segment& b);
 
-	// As variaveis a seguir controlam os seguimentos extendidos do RG-NLP
-	// Cada variavel controla a coordenada do ponto que esta na mesma linha 
-	// de grade que cada um dos quatro segmentos que compoem o retangulo.
-	// Assim, _vx1 e': A coordenada x do ponto que esta no mesma reta 
-	// da vertical superior.
-  
-	short int _vy1;
-	short int _vy2;
-	short int _hx1;
-	short int _hx2;
+    // Optimized case for vertical segments.
+    bool IntersectVerticalSegment(const Segment& vertical,
+        const Segment& horizontal);
 
- public:
+    // Optimized case for horizontal segments.
+    bool IntersectHorizontalSegment(const Segment& horizontal,
+        const Segment& vertical);
 
-	RGPVariable();
-	RGPVariable(float coef, int nome = 0);
-	RGPVariable(float coef, int nome, int x1, int y1, int x2, int y2);
-	RGPVariable(RGPVariable* v);
+    Segment GetLeftVerticalSegment() const;
 
-	inline void Retangulo(int x1, int y1, int x2, int y2);
-	void retRetangulo(int &x1, int &y1, int &x2, int &y2);
-	void ImprimeRetangulo();
-	int Perimetro();
-	int Area();
+    Segment GetRightVerticalSegment() const;
 
-	void poeVerticalEsq(int vy1);
-	void poeVerticalDir(int vy2);
-	void poeHorizontalSup(int hx1);
-	void poeHorizontalInf(int hx2);
+    Segment GetTopHorizontalSegment() const;
 
-	void retVerticalEsq(int &x, int &y1, int &y2);
-	void retVerticalDir(int &x, int &y1, int &y2);
-	void retHorizontalSup(int &y, int &x1, int &x2);
-	void retHorizontalInf(int &y, int &x1, int &x2);
-
-	virtual inline bool Intercepta(Variable *varBase);
-	virtual Variable* CopyAndClean(Variable* v);
-
-	bool Intercepta(int veX, int veY1, int veY2, int vdX, int vdY1, int vdY2, 
-				int hsY, int hsX1, int hsX2, int hiY ,int hiX1, int hiX2);
-
-	void RetornaSegmentos(int &veX, int &veY1, int &veY2, int &vdX, int &vdY1, int &vdY2, 
-			int &hsY, int &hsX1, int &hsX2, int &hiY ,int &hiX1, int &hiX2);
-  
- protected:
-
-	inline bool InterceptaSegmentos(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2);
-	inline bool InterceptaSegmentosV(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2);
-	inline bool InterceptaSegmentosH(int x1, int y1, int x2, int y2, int vx1, int vy1, int vx2, int vy2);
-
-
+    Segment GetBottomHorizontalSegment() const;
 };
 
 #endif
