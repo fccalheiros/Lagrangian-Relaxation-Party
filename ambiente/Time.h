@@ -21,7 +21,7 @@
 // 2. CPU elapsed time
 //
 // =====================================================
-
+#define PROFILING
 #ifdef PROFILING
 
 #define PROFILE(context, section) \

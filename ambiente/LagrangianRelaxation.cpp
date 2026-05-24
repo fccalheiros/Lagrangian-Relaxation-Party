@@ -34,6 +34,7 @@ void LagrangianRelaxation::setLagrangianManager(LagrangianManager *mes) {
 
 void LagrangianRelaxation::Inicializacao() {
   Solver::Inicializacao();
+  _heuristicConstraintMask.resize(_manager->_constraints.size(), false);
 }
 
 
@@ -228,24 +229,50 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
 /* Comeco da heuristica para obtencao de solucao viavel */
 /********************************************************/
 
-bool LagrangianRelaxation::TemIntercessao(VariableSet &solHeu, Variable *var) {
+//bool LagrangianRelaxation::TemIntercessao(VariableSet &solHeu, Variable *var) {
+//
+//   for (unsigned int i=0; i < solHeu.size(); i++) {
+//
+//       if ( var->Intersect( solHeu[i] ) ) 
+//           return true;
+//   }
+//   return false;
+//
+//
+bool LagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 
-    for (unsigned int i=0; i < solHeu.size(); i++) {
-
-        if ( var->Intersect( solHeu[i] ) ) 
+    ConstraintIterator begin, end;
+    var->GetConstraintRange(begin, end);
+    for (; begin != end; begin++) {
+        if (_heuristicConstraintMask[(*begin)->_index]) {
             return true;
+        }
     }
     return false;
-
 }
 
-void LagrangianRelaxation::InicializacoesHeuristica() {
+
+void LagrangianRelaxation::InicializacoesHeuristica(VariableSet& solHeu) {
 
     ConstraintIterator rest, restFim;
     _manager->GetNDConstraintRange(rest, restFim);
     for (; rest != restFim; rest++)
         (*rest)->Uncover();
+	ClearHeuristicSolution(solHeu);
+	
+}
 
+void LagrangianRelaxation::AddToHeuristicSolution(VariableSet& solution, Variable* var) {
+    solution.push_back(var);
+	ConstraintIterator begin, end;
+	var->GetConstraintRange(begin, end);
+    for (; begin != end; begin++)
+		_heuristicConstraintMask[(*begin)->_index] = true;
+}
+
+void LagrangianRelaxation::ClearHeuristicSolution(VariableSet& solution) {
+	solution.erase(solution.begin(), solution.end());
+    std::fill(_heuristicConstraintMask.begin(), _heuristicConstraintMask.end(), false);
 }
 
 bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost) {
@@ -261,9 +288,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
     bool impossivel = false;
     int descobertas = _manager->_countConstraints + _manager->_countConstraintsND; 
 
-    solHeu.erase(solHeu.begin(),solHeu.end());
-
-    InicializacoesHeuristica();
+    InicializacoesHeuristica(solHeu);
     valor = InitialCost;
 
     VariableIterator begin, It, end;
@@ -273,7 +298,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
         var = *It;
         if ( var->IsActive() ) {
             if ( ! TemIntercessao(solHeu,var) ) {
-	            solHeu.push_back(var);
+	            AddToHeuristicSolution(solHeu, var);
 	            valor += var->getCost();
 	            descobertas -= var->getCoveredConstraints();
 	        }	

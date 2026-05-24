@@ -31,13 +31,16 @@ public:
 
 protected:
 
-	void InicializacoesHeuristica();
+	void InicializacoesHeuristica(VariableSet& solHeu);
 	inline virtual bool TemIntercessao(VariableSet &solHeu, Variable *var); 
 	void ComputeLagrangianCosts(float & multiplierSum);
 	void ComputeReducedCosts(bool onlyActiveVariables);
 
 	Variable* ChooseBranchVariableLowLagrangian();
 	Variable* ChooseBranchVariableHighIncumbentCost();
+	
+	virtual void AddToHeuristicSolution(VariableSet & solution, Variable *var);
+	virtual void ClearHeuristicSolution(VariableSet& solution);
 
  protected:
 
@@ -57,7 +60,9 @@ protected:
 
 	Variable *_fracionario;
 	float _valorFracionario;
-  
+
+private:
+	std::vector<bool> _heuristicConstraintMask;
 };
 
 

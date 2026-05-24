@@ -30,7 +30,8 @@ class RGPVariable : public Variable {
 protected:
     
      // Rectangle geometry stored using short int
-     // coordinates to reduce memory usage.
+     // coordinates to reduce memory usage. All RGP grid coordinates
+     // are expected to fit in short int before being stored here.
     Rect _rectangle;
 
     
@@ -61,13 +62,13 @@ public:
     void setRectangle(int x1, int y1, int x2, int y2);
 
     void getRectangle(int& x1, int& y1,
-        int& x2, int& y2);
+        int& x2, int& y2) const;
 
-    void printRectangle();
+    void printRectangle() const;
 
-    int Perimeter();
+    int Perimeter() const;
 
-    int Area();
+    int Area() const;
 
     // Extended segment configuration.
     void setLeftVerticalAlignment(int alignedY) {
@@ -87,34 +88,40 @@ public:
     }
 
     // Segment retrieval.
-    void getLeftVerticalSegment(int& x, int& y1, int& y2);
+    void getLeftVerticalSegment(int& x, int& y1, int& y2) const;
 
-    void getRightVerticalSegment(int& x, int& y1, int& y2);
+    void getRightVerticalSegment(int& x, int& y1, int& y2) const;
 
-    void getTopHorizontalSegment(int& y, int& x1, int& x2);
+    void getTopHorizontalSegment(int& y, int& x1, int& x2) const;
 
-    void getBottomHorizontalSegment(int& y, int& x1, int& x2);
+    void getBottomHorizontalSegment(int& y, int& x1, int& x2) const;
 
     void getExtendedSegments(RectangleExtendedSegments& segments) const;
 
     // Intersection tests.
     bool Intersect(Variable* varBase) override;
 
-    bool Intersect(const RectangleExtendedSegments& segments);
+    bool Intersect(const RectangleExtendedSegments& segments) const;
+
+    static bool Intersect(const RectangleExtendedSegments& a, const RectangleExtendedSegments& b);
 
 protected:
 
     // Generic segment intersection test.
-    bool IntersectSegments(const Segment& a,
-        const Segment& b);
+    bool IntersectSegments(const Segment& a, const Segment& b);
 
     // Optimized case for vertical segments.
-    bool IntersectVerticalSegment(const Segment& vertical,
-        const Segment& horizontal);
+    static bool IntersectVerticalSegment(const Segment& vertical, const Segment& horizontal);
 
     // Optimized case for horizontal segments.
-    bool IntersectHorizontalSegment(const Segment& horizontal,
-        const Segment& vertical);
+    static bool IntersectHorizontalSegment(const Segment& horizontal, const Segment& vertical);
+
+    // Optimized case for Horizontal against two Vertical.
+    static bool IntersectHorizontalWithVerticalPair(const Segment& horizontal, const Segment& left, const Segment& right);
+
+    // Optimized case for Vertical against two horizontal.
+    static bool IntersectVerticalWithHorizontalPair(const Segment& vertical, const Segment& top, const Segment& bottom);
+
 
     Segment GetLeftVerticalSegment() const;
 
