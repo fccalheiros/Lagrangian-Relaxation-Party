@@ -145,6 +145,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	if ( ( LS - valor)  < (float)_config->STOP_GAP ) 
 			return;
 
+	PROFILE("GLOBAL", "FixVariables");
 	std::cout << "** Fixa Variaveis **" << std::endl;
 
 	if (! _ordenou)  {
@@ -268,29 +269,43 @@ void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float I
 }
 
 
-
-// Virtual implementation that runs faster than the base class one
-// Both must give the same result.
-//bool RGPLagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
-//
-//	int veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2;
-//	((RGPVariable*)var)->getExtendedSegments(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2);
-//	for (unsigned int i = 0; i < solHeu.size(); i++) {
-//		if (((RGPVariable*)(solHeu[i]))->Intersect(veX, veY1, veY2, vdX, vdY1, vdY2, hsY, hsX1, hsX2, hiY, hiX1, hiX2))
-//			return true;
-//	}
-//	return false;
-//
-//}
-
 bool RGPLagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 
-	RectangleExtendedSegments segments;
-	((RGPVariable*)var)->getExtendedSegments(segments);
-	for (unsigned int i = 0; i < solHeu.size(); i++) {
-		if (((RGPVariable*)(solHeu[i]))->Intersect(segments)) {
+	RectangleExtendedSegments candidate;
+	((RGPVariable*)var)->getExtendedSegments(candidate);
+
+	for (size_t i = 0; i < _heuristicSolutionSegments.size();		i++) {
+		if (RGPVariable::Intersect(candidate,_heuristicSolutionSegments[i])) {
 			return true;
 		}
 	}
 	return false;
+}
+
+
+
+//bool RGPLagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
+//
+//	RectangleExtendedSegments segments;
+//	((RGPVariable*)var)->getExtendedSegments(segments);
+//	for (unsigned int i = 0; i < solHeu.size(); i++) {
+//		if (((RGPVariable*)(solHeu[i]))->Intersect(segments)) {
+//			return true;
+//		}
+//	}
+//	return false;
+//}
+//
+void RGPLagrangianRelaxation::AddToHeuristicSolution(VariableSet& solution, Variable* variable) {
+
+	solution.push_back(variable);
+	RectangleExtendedSegments segments;
+	((RGPVariable*)variable)->getExtendedSegments(segments);
+	_heuristicSolutionSegments.push_back(segments);
+
+}
+
+void RGPLagrangianRelaxation::ClearHeuristicSolution(VariableSet& solution) {
+	solution.erase(solution.begin(), solution.end());
+	_heuristicSolutionSegments.clear();
 }

@@ -31,6 +31,7 @@ int originalMain (int argc, char * argv[]) {
         StartStats();
         bbTree.GO();
         EndStats();
+        AccumulatedScopedTimer::PrintReport();
 		std::string prefix = manager->DefaultFilePrefix() + "." + config->getValue("BRANCHSTRATEGY");
         std::string filename = prefix + ".txt";
         bbTree.Print(filename);

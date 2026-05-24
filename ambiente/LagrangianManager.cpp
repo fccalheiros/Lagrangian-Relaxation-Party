@@ -178,8 +178,7 @@ void LagrangianManager::FinalizeProblemCreation() {
     for (GetActiveVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         (*vIt)->ResetCoveredConstraints();
     }
-
-   
+  
 }
 
 void LagrangianManager::ResetLagrangianCosts() {

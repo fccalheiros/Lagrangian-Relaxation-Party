@@ -48,14 +48,14 @@ void RGPVariable::setRectangle(int x1, int y1, int x2, int y2) {
     _rectangle.bottomRight.y = static_cast<short int>(y2);
 }
 
-void RGPVariable::getRectangle(int& x1, int& y1, int& x2, int& y2) {
+void RGPVariable::getRectangle(int& x1, int& y1, int& x2, int& y2) const {
     x1 = _rectangle.topLeft.x;
     y1 = _rectangle.topLeft.y;
     x2 = _rectangle.bottomRight.x;
     y2 = _rectangle.bottomRight.y;
 }
 
-void RGPVariable::printRectangle() {
+void RGPVariable::printRectangle() const {
     std::cout
         << _rectangle.topLeft.x << " "
         << _rectangle.topLeft.y << " "
@@ -63,12 +63,12 @@ void RGPVariable::printRectangle() {
         << _rectangle.bottomRight.y << '\n';
 }
 
-int RGPVariable::Perimeter() {
+int RGPVariable::Perimeter() const {
     return 2 * ( (_rectangle.bottomRight.x - _rectangle.topLeft.x) +
                  (_rectangle.bottomRight.y - _rectangle.topLeft.y));
 }
 
-int RGPVariable::Area() {
+int RGPVariable::Area() const {
     return
         (_rectangle.bottomRight.x - _rectangle.topLeft.x) *
         (_rectangle.bottomRight.y - _rectangle.topLeft.y);
@@ -122,28 +122,28 @@ Segment RGPVariable::GetBottomHorizontalSegment() const {
     return segment;
 }
 
-void RGPVariable::getLeftVerticalSegment(int& x, int& y1, int& y2) {
+void RGPVariable::getLeftVerticalSegment(int& x, int& y1, int& y2) const {
     Segment segment = GetLeftVerticalSegment();
     x = segment.p1.x;
     y1 = segment.p1.y;
     y2 = segment.p2.y;
 }
 
-void RGPVariable::getRightVerticalSegment(int& x, int& y1, int& y2) {
+void RGPVariable::getRightVerticalSegment(int& x, int& y1, int& y2) const {
     Segment segment = GetRightVerticalSegment();
     x = segment.p1.x;
     y1 = segment.p1.y;
     y2 = segment.p2.y;
 }
 
-void RGPVariable::getTopHorizontalSegment(int& y, int& x1, int& x2) {
+void RGPVariable::getTopHorizontalSegment(int& y, int& x1, int& x2) const {
     Segment segment = GetTopHorizontalSegment();
     y = segment.p1.y;
     x1 = segment.p1.x;
     x2 = segment.p2.x;
 }
 
-void RGPVariable::getBottomHorizontalSegment(int& y, int& x1, int& x2) {
+void RGPVariable::getBottomHorizontalSegment(int& y, int& x1, int& x2) const {
     Segment segment = GetBottomHorizontalSegment();
     y = segment.p1.y;
     x1 = segment.p1.x;
@@ -181,13 +181,79 @@ bool RGPVariable::IntersectVerticalSegment(const Segment& vertical, const Segmen
 }
 
 bool RGPVariable::IntersectHorizontalSegment(const Segment& horizontal, const Segment& vertical) {
+    return IntersectVerticalSegment(vertical, horizontal);
+}
 
-    if (horizontal.p1.x >= vertical.p1.x) return false;
-    if (horizontal.p2.x <= vertical.p1.x) return false;
-    if (vertical.p1.y >= horizontal.p1.y) return false;
-    if (vertical.p2.y <= horizontal.p1.y) return false;
+bool RGPVariable::IntersectHorizontalWithVerticalPair(const Segment& horizontal, const Segment& left, const Segment& right) {
 
-    return true;
+    // Assumes left and right are ordered by x coordinate.
+    // Global rejection against both vertical segments.
+    if (horizontal.p2.x <= left.p1.x) {
+        return false;
+    }
+    if (horizontal.p1.x >= right.p1.x) {
+        return false;
+    }
+
+    //Left vertical segment - Nested conditionals for better performance
+    if (horizontal.p1.x < left.p1.x) {
+        if (horizontal.p2.x > left.p1.x) {
+            if (left.p1.y < horizontal.p1.y) {
+                if (left.p2.y > horizontal.p1.y) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    //Right vertical segment - Nested conditionals for better performance.
+    if (horizontal.p2.x > right.p1.x) {
+        if (horizontal.p1.x < right.p1.x) {
+            if (right.p1.y < horizontal.p1.y) {
+                if (right.p2.y > horizontal.p1.y) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+bool RGPVariable::IntersectVerticalWithHorizontalPair(const Segment& vertical,const Segment& top,const Segment& bottom) {
+
+    // Assumes top and bottom are ordered by y coordinate.
+    // Global rejection against both horizontal segments.
+    if (vertical.p2.y <= top.p1.y) {
+        return false;
+    }
+    if (vertical.p1.y >= bottom.p1.y) {
+        return false;
+    }
+ 
+     //Top horizontal segment - Nested conditionals for better performance.
+    if (vertical.p1.y < top.p1.y) {
+        if (vertical.p2.y > top.p1.y) {
+            if (top.p1.x < vertical.p1.x) {
+                if (top.p2.x > vertical.p1.x) {
+                    return true;
+                }
+            }
+        }
+    }
+
+     // Bottom horizontal segment - Nested conditionals for better performance.
+    if (vertical.p2.y > bottom.p1.y) {
+        if (vertical.p1.y < bottom.p1.y) {
+            if (bottom.p1.x < vertical.p1.x) {
+                if (bottom.p2.x > vertical.p1.x) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
 }
 
 bool RGPVariable::Intersect(Variable* varBase) {
@@ -243,7 +309,7 @@ void RGPVariable::getExtendedSegments(RectangleExtendedSegments& segments) const
     segments.bottom = GetBottomHorizontalSegment();
 }
 
-bool RGPVariable::Intersect(const RectangleExtendedSegments& segments) {
+bool RGPVariable::Intersect(const RectangleExtendedSegments& segments) const {
     
      //Segment retrieval is ordered to maximize early exits.
     Segment top = GetTopHorizontalSegment();
@@ -275,6 +341,55 @@ bool RGPVariable::Intersect(const RectangleExtendedSegments& segments) {
         return true;
     }
     if (IntersectVerticalSegment(right, segments.bottom)) {
+        return true;
+    }
+
+    return false;
+}
+
+//bool RGPVariable::Intersect(const RectangleExtendedSegments& a, const RectangleExtendedSegments& b) {
+//    if (IntersectHorizontalSegment(a.top, b.left)) {
+//        return true;
+//    }
+//    if (IntersectHorizontalSegment(a.top, b.right)) {
+//        return true;
+//    }
+//    if (IntersectHorizontalSegment(a.bottom, b.left)) {
+//        return true;
+//    }
+//    if (IntersectHorizontalSegment(a.bottom, b.right)) {
+//        return true;
+//    }
+//    if (IntersectVerticalSegment(a.left, b.top)) {
+//        return true;
+//    }
+//    if (IntersectVerticalSegment(a.left, b.bottom)) {
+//        return true;
+//    }
+//    if (IntersectVerticalSegment(a.right, b.top)) {
+//        return true;
+//    }
+//    if (IntersectVerticalSegment(a.right, b.bottom)) {
+//        return true;
+//    }
+//    return false;
+//}
+
+bool RGPVariable::Intersect(const RectangleExtendedSegments& a,const RectangleExtendedSegments& b) {
+
+    if (IntersectHorizontalWithVerticalPair(a.top, b.left, b.right)) {
+        return true;
+    }
+
+    if (IntersectHorizontalWithVerticalPair(a.bottom, b.left, b.right)) {
+        return true;
+    }
+
+    if (IntersectVerticalWithHorizontalPair(a.left, b.top, b.bottom)) {
+        return true;
+    }
+
+    if (IntersectVerticalWithHorizontalPair(a.right, b.top, b.bottom)) {
         return true;
     }
 

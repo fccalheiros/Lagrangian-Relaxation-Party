@@ -28,6 +28,11 @@ class RGPLagrangianRelaxation : public LagrangianRelaxation {
 protected:
 
     inline virtual bool TemIntercessao(VariableSet& solHeu, Variable* var);
+    void AddToHeuristicSolution( VariableSet& solution, Variable* variable) override;
+    void ClearHeuristicSolution(VariableSet& solution) override;
+
+private:
+    std::vector<RectangleExtendedSegments> _heuristicSolutionSegments;
 };
 
 
