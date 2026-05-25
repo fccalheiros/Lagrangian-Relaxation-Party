@@ -17,10 +17,11 @@ public:
 	int INI_ALFA = 2;
 	int ITERATIONS_CHANGE_ALFA = 400;
 	int ITERATIONS_COLUMN_GENERATION = MAX_ITERATIONS + 1;
-	int STOP_GAP = 2;
+	int STOP_GAP = 1;
 
 	int MAX_DEPTH = 10;
 	int MAX_NODES = 500;
+	int BB_THREADS = 0;
 
 	bool RESTART = false;
 	int RESTART_ITERATIONS = 1001;

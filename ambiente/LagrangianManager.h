@@ -102,6 +102,11 @@ private:
     float _upperBound;
     float _lowerBound;
 
+	// ========================================================
+	// Parallel execution control
+	// ========================================================
+    std::atomic<bool> _finalizationRequested = false;
+
 protected:
     
     // ========================================================
@@ -249,6 +254,14 @@ public:
 		float priority = value == 0 ?  (std::max)(- v->_lagrangianCost, 0.0f) : (std::max)(v->_lagrangianCost, 0.0f);
         return ( getLowerBound() + priority ); 
     }
+    
+    // ========================================================
+    // Parallel execution control
+    // ========================================================
+    void RequestFinalization() {_finalizationRequested.store(true); }
+
+    bool IsFinalizationRequested() const { return _finalizationRequested.load(); }
+
 
     // ========================================================
     // Memory / lifecycle

@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <iomanip>
+#include <mutex>
 
 #include <string>
 #include <vector>
@@ -172,6 +173,8 @@ private:
 
     Timer _timer;
 
+    inline static std::mutex _profilesMutex;
+
 public:
 
     // =====================================================
@@ -192,8 +195,9 @@ public:
 
         double elapsedMs = _timer.ElapsedMilliseconds();
         double elapsedCpu = _timer.CpuElapsedSeconds();
-        auto& profile = _profiles[_context][_section];
 
+        std::lock_guard<std::mutex> lock(_profilesMutex);
+        auto& profile = _profiles[_context][_section];
         profile._calls++;
         profile._totalMs += elapsedMs;
         profile._totalCpu += elapsedCpu;
@@ -204,7 +208,7 @@ public:
     // =====================================================
 
     static void Reset() {
-
+        std::lock_guard<std::mutex> lock(_profilesMutex);
         _profiles.clear();
     }
 
@@ -217,6 +221,7 @@ public:
     // =====================================================
 
     static void Reset(const std::string& context) {
+        std::lock_guard<std::mutex> lock(_profilesMutex);
         _profiles.erase(context);
     }
 
@@ -238,6 +243,8 @@ public:
     // =====================================================
 
     static void PrintReport(const std::string& context) {
+
+        std::lock_guard<std::mutex> lock(_profilesMutex);
 
         std::vector<ReportLine> report;
 

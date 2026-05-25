@@ -29,6 +29,7 @@ void Configuration::Initialization() {
 	InsertContent("VARIABLESTRATEGY", VARIABLESTRATEGY);
 	InsertContent("PRICEOUTRATIO", std::to_string(PRICEOUTRATIO));
 	InsertContent("ITERATIONS_COLUMN_GENERATION", std::to_string(ITERATIONS_COLUMN_GENERATION));
+	InsertContent("BB_THREADS", std::to_string(BB_THREADS));
 }
 
 bool Configuration::AdvanceNext() {
@@ -208,7 +209,8 @@ void Configuration::TryChangeDefaultToken(std::string token, std::string value) 
 	if (token.compare("VARIABLESTRATEGY") == 0) { VARIABLESTRATEGY = (value.compare("HIGHINCUMBENTCOST") == 0 ? "HIGHINCUMBENTCOST" : ((value.compare("LOWLAGRANGIAN") == 0 || value.compare("LOWLAGRANGEAN") == 0) ? "LOWLAGRANGIAN" : VARIABLESTRATEGY)); return; }
 	if (token.compare("PRICEOUTRATIO") == 0) { PRICEOUTRATIO = std::stof(value); return; }
 	if (token.compare("ITERATIONS_COLUMN_GENERATION") == 0) { ITERATIONS_COLUMN_GENERATION = std::stoi(value); return; }
-
+	if (token.compare("BB_THREADS") == 0) { BB_THREADS = std::stoi(value); return; }
+	
 }
 
 std::string Configuration::Print() {
