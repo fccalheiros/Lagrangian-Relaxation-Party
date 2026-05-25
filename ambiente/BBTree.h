@@ -11,6 +11,9 @@
 
 #include <vector>
 #include <string>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
 
 #include "BBTreeNode.h"
 #include "Variable.h"
@@ -78,6 +81,10 @@ public:
 
 	void ExecuteNode(int node);
 
+    void PrepareNodeExecution(int node);
+
+    void FinalizeNodeExecution(int node);
+
     // ========================================================
     // Bounds
     // ========================================================
@@ -128,8 +135,32 @@ protected:
 
     Configuration* _config = nullptr;
 
+	// ========================================================
+    // Parallel execution control
+    // ========================================================
+    
+    std::vector<std::thread> _workers;
+
+    std::mutex _treeMutex;
+
+    std::condition_variable _cv;
+    
+    bool _stopWorkers = false;
+    
+    int _activeWorkers = 0;
+
 protected:
 
+    // ========================================================
+	// Main execution steps
+    // ========================================================
+
+    void GOSequential();
+
+    void GOParallel();
+
+	void WorkerExecutionLoop();
+    
     // ========================================================
     // Branching control
     // ========================================================

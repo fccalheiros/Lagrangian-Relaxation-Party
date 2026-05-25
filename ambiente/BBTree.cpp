@@ -63,6 +63,14 @@ BBTree::~BBTree()
 
 void BBTree::GO()
 {
+    if (_config->BB_THREADS > 0)
+        GOParallel();
+    else
+        GOSequential();
+}
+
+void BBTree::GOSequential()
+{
     while (true) {
 
         if ( ! MoveToNextOpenNode() )
@@ -84,14 +92,110 @@ void BBTree::GO()
 	PrintBranchAndBoundFinalStats();
 }
 
+void BBTree::GOParallel()
+{
+    _stopWorkers = false;
+    int threads = _config->BB_THREADS;
+
+    for (int i = 0; i < threads; i++)
+    {
+        _workers.emplace_back(&BBTree::WorkerExecutionLoop, this);
+    }
+
+    _cv.notify_all();
+
+    for (auto& worker : _workers)
+    {
+        worker.join();
+    }
+
+    _workers.clear();
+
+    PrintBranchAndBoundFinalStats();
+}
+
+void BBTree::WorkerExecutionLoop()
+{
+    while (true)
+    {
+        int node = -1;
+        // ============================================
+		// get next node with lock
+        // ============================================
+        {
+            std::unique_lock<std::mutex> lock(_treeMutex);
+
+            _cv.wait(lock, [&]()
+                {
+                    return !_priorityOpenNodes.empty() || _stopWorkers;
+                });
+
+            if (_stopWorkers)
+                return;
+
+            while (!_priorityOpenNodes.empty())
+            {
+                int candidate = _priorityOpenNodes.top();
+                _priorityOpenNodes.pop();
+
+                if (_nodes[candidate]._state == NodeState::OPEN)
+                {
+                    node = candidate;
+                    _activeWorkers++;
+                    break;
+                }
+            }
+        }
+
+        if (node < 0)
+            continue;
+
+        // ============================================
+        // EXECUÇÃO SEM LOCK
+        // ============================================
+
+        ExecuteNode(node);
+
+        // ============================================
+        // Execution without locking
+        // ============================================
+
+        {
+            std::lock_guard<std::mutex> lock(_treeMutex);
+
+            ProcessNodeCompletion(node);
+            if (CheckGlobalOptimality())
+            {
+                _stopWorkers = true;
+            }
+            else if (ShouldBranchNode(node))
+            {
+                BranchNode(node);
+            }
+            _activeWorkers--;
+
+            // ========================================
+            // Global termination condition
+            // ========================================
+
+            if (_priorityOpenNodes.empty() && _activeWorkers == 0)
+            {
+                _stopWorkers = true;
+            }
+        }
+
+        _cv.notify_all();
+    }
+}
+
 // ============================================================
 // Node execution
 // ============================================================
 
-void BBTree::ExecuteNode(int node)
+void BBTree::PrepareNodeExecution(int node)
 {
+    std::lock_guard<std::mutex> lock(_treeMutex);
     Variable* v = nullptr;
-	_nodes[node]._state = NodeState::EXECUTING;
 
     // ========================================================
     // Create node problem
@@ -102,40 +206,51 @@ void BBTree::ExecuteNode(int node)
         int father = getFather(node);
         v = _nodes[father]._branchVariable;
         _nodes[node]._manager = _nodes[father]._manager->CopyAndClean(NULL);
-        _nodes[node]._solver = _nodes[father]._solver->getNew();
+        _nodes[node]._solver =  _nodes[father]._solver->getNew();
         _nodes[node]._manager->SetSolver(_nodes[node]._solver);
-        _nodes[node]._manager->SetVariableForBranch(v, _nodes[node]._value);
-		ReleaseNodeRuntime(father);
+        _nodes[node]._manager->SetVariableForBranch(v,_nodes[node]._value);
+		_nodes[node]._upperBound = getUpperBound();
+        ReleaseNodeRuntime(father);
     }
+    _nodes[node]._state = NodeState::EXECUTING;
+}
 
-    PrintNodeStart(node);
-
-    // ========================================================
-    // Solve node
-    // ========================================================
-
-    _nodes[node]._manager->Solve(_nodes[node]._initialCost, getUpperBound());
+void BBTree::FinalizeNodeExecution(int node)
+{
+    std::lock_guard<std::mutex> lock(_treeMutex);
 
     // ========================================================
     // Store node results
     // ========================================================
-
-	_nodes[node]._state = NodeState::EXECUTED;
+    if (_nodes[node]._state == NodeState::EXECUTING)
+        _nodes[node]._state = NodeState::EXECUTED;
     _nodesExecuted++;
     _nodes[node]._lowerBound = _nodes[node]._manager->getLowerBound();
     _nodes[node]._upperBound = _nodes[node]._manager->getUpperBound();
     _nodes[node]._optimalFound = _nodes[node]._manager->OptimalFound();
     _nodes[node]._originalBound = _nodes[node]._manager->getPrimalBound();
-    _nodes[node]._totalRunTime = _nodes[node]._manager->TotalRunTime();
+    _nodes[node]._totalRunTime =_nodes[node]._manager->TotalRunTime();
+
+    // ========================================================
+    // Releasing runtime resources
+    // ========================================================
+    ReleaseNodeRuntime(node);
+    ReleaseNodeRuntime(getFather(node));
+}
+
+void BBTree::ExecuteNode(int node)
+{
+    
+    PrepareNodeExecution(node);
+
+    PrintNodeStart(node);
+    
+    _nodes[node]._manager->Solve(_nodes[node]._initialCost, _nodes[node]._upperBound);
+
+	FinalizeNodeExecution(node);
 
     PrintNodeEnd(node);
 
-    // ========================================================
-    // Releasing parent node runtime resources
-    // ========================================================
-    
-    ReleaseNodeRuntime(node);  // in case optimal found.
-	ReleaseNodeRuntime(getFather(node)); // in case two sons were executed
 }
 
 // ============================================================
@@ -219,10 +334,13 @@ void BBTree::ProcessNodeCompletion(int node) {
     if (_nodes[node]._optimalFound)
         pruneSubTree(node);
 
-	PropagateBoundsToRoot(node);
+    if (_nodes[node]._state == NodeState::PRUNED)
+        ReleaseNodeRuntime(node);
 
-    if ( ! CheckGlobalOptimality() ) {
-        reBoundSubtree(0); 
+    PropagateBoundsToRoot(node);
+
+    if (!CheckGlobalOptimality()) {
+        reBoundSubtree(0);
     }
 
 }
@@ -340,9 +458,14 @@ void BBTree::pruneSubTree(int node)
     if (node > 0) {
         if (_nodes[node]._state == NodeState::PRUNED)
             return;
-        if (_nodes[node]._state != NodeState::EXECUTED)
-		    _nodes[node]._state = NodeState::PRUNED;    
-        ReleaseNodeRuntime(node);
+        if (_nodes[node]._state != NodeState::EXECUTING)
+            ReleaseNodeRuntime(node);
+        if (_nodes[node]._state != NodeState::EXECUTED) {
+            _nodes[node]._state = NodeState::PRUNED;
+            if (_nodes[node]._manager != nullptr) {
+                _nodes[node]._manager->RequestFinalization();
+            }
+        }
         pruneSubTree(_nodes[node]._leftSon);
         pruneSubTree(_nodes[node]._rightSon);
     }
@@ -367,7 +490,7 @@ void BBTree::reBoundSubtree(int node)
 void BBTree::ReleaseNodeRuntime(int node)
 {
     if (node >= 0) {
-        if (_nodes[node]._manager == NULL)
+        if (_nodes[node]._manager == nullptr)
             return;
         if (_nodes[node]._optimalFound) {
 			_nodes[node]._manager->ReleaseRuntimeResources();
@@ -421,59 +544,62 @@ float BBTree::evaluateUpperBound(int node)
 // ============================================================
 
 void BBTree::PrintNodeStart(int node) {
-	
+    std::stringstream ss;
 	if (node != 0) {
         Variable* v = _nodes[getFather(node)]._branchVariable;
-        std::cout << std::endl << std::endl;
-        std::cout << "---------------------------------------------------------------" << std::endl;
-        std::cout << "   Starting new node: " << node << std::endl;
-        std::cout << "   Father node:       " << _nodes[node]._father << std::endl;
-        std::cout << "   Branch Variable:   " << v->_name << " Cost: " << v->_cost << std::endl;
-        std::cout << "   Branch Value :     " << _nodes[node]._value << std::endl;
-        std::cout << "   Initial Cost:      " << _nodes[node]._initialCost << std::endl;
-        std::cout << "---------------------------------------------------------------" << std::endl;
+        ss << std::endl << std::endl;
+        ss << "---------------------------------------------------------------" << std::endl;
+        ss << "   Starting new node: " << node;
+        ss << " [Thread "<< std::this_thread::get_id() << "] " << std::endl;
+        ss << "   Father node:       " << _nodes[node]._father << std::endl;
+        ss << "   Branch Variable:   " << v->_name << " Cost: " << v->_cost << std::endl;
+        ss << "   Branch Value :     " << _nodes[node]._value << std::endl;
+        ss << "   Initial Cost:      " << _nodes[node]._initialCost << std::endl;
+        ss << "---------------------------------------------------------------" << std::endl;
     }
     else {
-        std::cout << std::endl;
-        std::cout << "---------------------------------------------------------------" << std::endl;
-        std::cout << "   Starting root node" << std::endl;
-        std::cout << "---------------------------------------------------------------" << std::endl;
+        ss << std::endl;
+        ss << "---------------------------------------------------------------" << std::endl;
+        ss << "   Starting root node" << " [Thread "<< std::this_thread::get_id() << "] " << std::endl;
+        ss << "---------------------------------------------------------------" << std::endl;
     }
+	std::cout << ss.str();
 
 }
 
 void BBTree::PrintNodeEnd(int node) {
-    
-    std::cout << "---------------------------------------------------------------" << std::endl;
-    std::cout << "   End node execution: " << node << std::endl;
+    std::stringstream ss;
+    ss << "---------------------------------------------------------------" << std::endl;
+    ss << "   End node execution: " << node << " [Thread "<< std::this_thread::get_id() << "] " << std::endl;
 
     if (node != 0) {
         Variable* v = _nodes[getFather(node)]._branchVariable;
-        std::cout << "   Father node: " << _nodes[node]._father << std::endl;
-        std::cout << "   Branch Variable: " << v->_name << std::endl
-                  << "   Cost: " << v->_cost << std::endl
-                  << "   Branch Value : " << _nodes[node]._value << std::endl;
+        ss << "   Father node: " << _nodes[node]._father << std::endl;
+        ss << "   Branch Variable: " << v->_name << std::endl
+           << "   Cost: " << v->_cost << std::endl
+           << "   Branch Value : " << _nodes[node]._value << std::endl;
     }
-    std::cout << "   Optimality Proved?  " << _nodes[node]._optimalFound << std::endl;
-    std::cout << "   Upper Bound: " << _nodes[node]._upperBound
-              << " --- Lower Bound: " << _nodes[node]._lowerBound << std::endl;
-    std::cout << "---------------------------------------------------------------" << std::endl;
+    ss << "   Optimality Proved?  " << _nodes[node]._optimalFound << std::endl;
+    ss << "   Upper Bound: " << _nodes[node]._upperBound
+       << " --- Lower Bound: " << _nodes[node]._lowerBound << std::endl;
+    ss << "---------------------------------------------------------------" << std::endl;
+    std::cout << ss.str();  
 }
 
 void BBTree::PrintBranchAndBoundFinalStats() {
-
-    std::cout << Print();
-    std::cout << std::endl << std::endl;
-    std::cout << "Number of Nodes: " << _nodesExecuted << std::endl;
+    std::stringstream ss;
+    ss << Print();
+    ss << std::endl << std::endl;
+    ss << "Number of Nodes: " << _nodesExecuted << std::endl;
 
     if (_nodes[0]._optimalFound) {
-        std::cout << "Branch End - Optimality proved : " << _nodes[0]._upperBound << std::endl;
+        ss << "Branch End - Optimality proved : " << _nodes[0]._upperBound << std::endl;
     }
     else {
-        std::cout << "Branch End - Optimality not proved - Best Bound: " << _nodes[0]._upperBound << std::endl;
-        std::cout << "Lower Bound: " << evaluateLowerBound(0) << std::endl;
+        ss << "Branch End - Optimality not proved - Best Bound: " << _nodes[0]._upperBound << std::endl;
+        ss << "Lower Bound: " << evaluateLowerBound(0) << std::endl;
     }
-
+    std::cout << ss.str();
 }
 
 void BBTree::Print(std::string filename)

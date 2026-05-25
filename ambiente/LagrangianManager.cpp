@@ -234,16 +234,14 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     _solver->Inicializacao();
     setPrimalBound(KnownBound);
 
-    while ( ! shouldStop ) {
-    
+    while ( ! shouldStop ) {   
         CleanUp();
         CustomProcessing();
         _solver->SolveRelaxation(relaxedSolution, relaxedValue, InitialCost);
         _solver->FixVariables(relaxedSolution, relaxedValue, InitialCost);
         primalFound = _solver->RunPrimalHeuristic(relaxedSolution, primalSolution, primalValue, InitialCost);
         UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
-        _solver->GenerateCuts(relaxedSolution);
-        
+        _solver->GenerateCuts(relaxedSolution); 
         _solver->UpdateSubgradient(relaxedSolution);
         shouldStop = _solver->CheckStopCondition();
         columnsAdded = _solver->ColumnGeneration(relaxedSolution, newLowerBound, InitialCost);
@@ -255,7 +253,7 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
                 ResetLagrangianCosts();
             }
         }
-		shouldStop = shouldStop && !columnsAdded;  
+		shouldStop = (shouldStop && !columnsAdded) || IsFinalizationRequested();
     }
 
     _solver->Finalizacao();
@@ -1007,13 +1005,7 @@ void LagrangianManager::FinalStats() {
     if ( (LS-LI) < _config->STOP_GAP) 
         printf("Optimality proved \n");
     else {
-        printf("Optimality not proved \n");    
-
-        //std::string file = DefaultFilePrefix() + ".lp";
-        //FILE *saida = fopen(file.c_str(),"w");
-        //ImprimeLP(saida);
-        //fclose(saida);
-
+        printf("Optimality not proved \n");   
     }
 
 }
