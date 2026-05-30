@@ -1,6 +1,8 @@
 #ifndef BBTREENODE_H
 #define BBTREENODE_H
 
+#include <sstream>
+
 #include "Configuration.h"
 // ============================================================
 // Forward declarations
@@ -48,7 +50,61 @@ public:
         _upperBound = config->PLUS00;
 	}
 
-    BBTreeNode(const BBTreeNode&) = default;
+    BBTreeNode(const BBTreeNode& other)
+        : _father(other._father),
+          _leftSon(other._leftSon),
+          _rightSon(other._rightSon),
+          _index(other._index),
+          _fantasyNumber(other._fantasyNumber),
+          _depth(other._depth),
+          _upperBound(other._upperBound),
+          _lowerBound(other._lowerBound),
+          _initialCost(other._initialCost),
+          _originalBound(other._originalBound),
+          _priority(other._priority),
+          _optimalFound(other._optimalFound),
+          _state(other._state),
+          _totalRunTime(other._totalRunTime),
+          _manager(other._manager),
+          _solver(other._solver),
+          _branchVariable(other._branchVariable),
+          _value(other._value),
+          _startTime(other._startTime),
+          _endTime(other._endTime) 
+    {
+        _outputStream.str(other._outputStream.str());
+        _outputStream.clear();
+    }
+
+    BBTreeNode& operator=(const BBTreeNode& other) {
+        if (this == &other) {
+            return *this;
+        }
+
+        _father = other._father;
+        _leftSon = other._leftSon;
+        _rightSon = other._rightSon;
+        _index = other._index;
+        _fantasyNumber = other._fantasyNumber;
+        _depth = other._depth;
+        _upperBound = other._upperBound;
+        _lowerBound = other._lowerBound;
+        _initialCost = other._initialCost;
+        _originalBound = other._originalBound;
+        _priority = other._priority;
+        _optimalFound = other._optimalFound;
+        _state = other._state;
+        _totalRunTime = other._totalRunTime;
+		_startTime = other._startTime;
+		_endTime = other._endTime;
+        _manager = other._manager;
+        _solver = other._solver;
+        _branchVariable = other._branchVariable;
+        _value = other._value;
+        _outputStream.str(other._outputStream.str());
+        _outputStream.clear();
+        return *this;
+    }
 
     ~BBTreeNode() = default; 
 
@@ -63,6 +119,15 @@ public:
     bool ReachedFinalState() const {
         return _state == NodeState::EXECUTED || _state == NodeState::PRUNED;
 	}
+
+    std::stringstream& GetOutputStream() {
+        return _outputStream;
+    }
+
+    void ClearOutputStream() {
+        _outputStream.str("");
+        _outputStream.clear();
+    }
 
 protected:
 
@@ -105,6 +170,12 @@ protected:
     // ========================================================
 
     double _totalRunTime = 0.0;
+
+    std::stringstream _outputStream;
+
+	std::string _startTime;
+
+	std::string _endTime;
 
     // ========================================================
     // Problem instances

@@ -143,6 +143,8 @@ protected:
 
     std::mutex _treeMutex;
 
+    std::mutex _printNodeStatsMutex;
+
     std::condition_variable _cv;
     
     bool _stopWorkers = false;
@@ -199,6 +201,11 @@ protected:
 
     void reBoundSubtree(int node);
 
+    bool optimalFound(int node) {
+        if (node < 0) return false;
+        return _nodes[node]._optimalFound;
+    }
+
     // ========================================================
     // Tree navigation
     // ========================================================
@@ -223,7 +230,7 @@ protected:
 
     void PrintNodeStart(int node);
 
-    void PrintNodeEnd(int node);
+    void PrintNodeStats(int node);
 
     void PrintBFS(int node, std::string& output);
 
@@ -232,6 +239,11 @@ protected:
 private: 
 
     void SetBranchStrategy();
+
+    auto CreateTreeLock(const char* section)
+    {
+        return AccumulatedScopedTimer::ProfileLockContention(_treeMutex,"BB",section);
+    }
 
 };
 

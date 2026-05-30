@@ -18,20 +18,14 @@ RGPLagrangianRelaxation::~RGPLagrangianRelaxation()
 // This relaxation considers the cardinality constraint of the RGP problem.
 void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float InitialCost) {
 
-	int i;
-
+	PROFILE("GLOBAL", "SolveRelaxation");
 	ComputeLagrangianCosts(valor);
 	valor += InitialCost;
 	sol.erase(sol.begin(), sol.end());
 
-	bool naoOrdena;
-	//naoOrdena = (_iteracoes > 100) && ((_iteracoes % 2) == 0);
-	//naoOrdena = ((_iteracoes % 12) != 0);
-	//if ( _reStart ) naoOrdena = ( (_iteracoes % 10) != 0 ); 
-	
 	//felipe - nunca ordena - Faz apenas a estatística de ordem com 4 * o número de variáveis da solução ótima
-	naoOrdena = true;
-
+	bool naoOrdena = true; 
+	
 	int Cardinality = ((RGPManager*)_manager)->getCardinality();
 
 	if (naoOrdena) {
@@ -39,19 +33,22 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 		_ordenou = false;
 	}
 	else {
-		//_manager->Ordena3( CompareLagrangian <Variable*> () );
 		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
 		_ordenou = true;
 	}
 
 	sol.reserve(Cardinality);
 
-	for (i = 0; i < Cardinality; i++) {
-		Variable* var = (Variable*)(_manager->_variables[i]);
+	VariableIterator begin, end;
+	_manager->GetActiveVariablesRange(begin, end);
+
+	for (int i = 0; begin != end && i < Cardinality; ++begin, ++i) {
+		Variable* var = *begin;
 		sol.push_back(var);
 		valor += var->_lagrangianCost;
 	}
-	std::cout << std::endl;
+
+	_manager->GetOutputStream() << std::endl;
 }
 
 bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {
@@ -95,7 +92,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 			}
 
 			if (var->_lagrangianCost < limit - EPS) {
-				std::cout << "x" << var->getName() << " : " << var->getCost() << " -> " << var->_lagrangianCost << std::endl;
+				_manager->GetOutputStream() << "x" << var->getName() << " : " << var->getCost() << " -> " << var->_lagrangianCost << std::endl;
 				var->logicalPriceIn();
 				isAnyVariablePricedIn = true;
 			}
@@ -129,10 +126,10 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	float LI = _manager->getLowerBound();
 	float LS = _manager->getUpperBound();
 	
-	std::cout << _iteracoes << " : " << LS << " --- " << LI 
+	_manager->GetOutputStream() << _iteracoes << " : " << LS << " --- " << LI 
 		<< " --- " << _somaMultiplicadores + InitialCost << " --- " << valor 
 		<< " ---> " << _alfa << std::endl;
-	std::cout << "Variables : " << _manager->_countFixed << " " 
+	_manager->GetOutputStream() << "Variables : " << _manager->_countFixed << " " 
 << _manager->getActiveVariablesCount() << " " << _manager->_variables.size() << std::endl;
 
 
@@ -146,7 +143,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 			return;
 
 	PROFILE("GLOBAL", "FixVariables");
-	std::cout << "** Fixa Variaveis **" << std::endl;
+	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
 	if (! _ordenou)  {
 		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
@@ -211,8 +208,8 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 			}
 			else {
 				if (contaVar != CardinalityRestriction) {
-					std::cout << "Dif2: " ;
-					std::cout << "x" << vTeste->_name << " ++ " << soma << " ++ " << contaVar << " ++ " << valor << std::endl;
+					_manager->GetOutputStream() << "Dif2: " ;
+					_manager->GetOutputStream() << "x" << vTeste->_name << " ++ " << soma << " ++ " << contaVar << " ++ " << valor << std::endl;
 				}
 				varTeste++;  	
 			}
@@ -220,19 +217,19 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	} // end while
 
    if ( contaFixadas > 0 ) {
-		std::cout << "Fixadas: " << contaFixadas << std::endl;
+		_manager->GetOutputStream() << "Fixadas: " << contaFixadas << std::endl;
 		float porc = (float)((float)contaFixadas/(float)InitialTotal); 
 		if ( porc > _maximofator ) { 
 			_maximofator = porc;
-			std::cout << "Maior porcentual " << porc << std::endl;
+			_manager->GetOutputStream() << "Maior porcentual " << porc << std::endl;
 		}
-		else std::cout << "Porcentual " << porc << std::endl;
+		else _manager->GetOutputStream() << "Porcentual " << porc << std::endl;
 		if ( _primeira ) { 
-			std::cout << "Primeira Fixacao - Fator =  " << LI/LS << std::endl; 
+			_manager->GetOutputStream() << "Primeira Fixacao - Fator =  " << LI/LS << std::endl; 
 			_primeira = false;
 		 }
    }
-   std::cout << "Total: " << InitialTotal << std::endl;
+   _manager->GetOutputStream() << "Total: " << InitialTotal << std::endl;
 
 }
 
@@ -252,7 +249,7 @@ void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float I
 	while (somaArea < area) {
 		areaVar = (float)((RGPVariable*)_manager->_variables[i])->Area();
 		somaArea += areaVar;
-		//printf("%1.4f ",_manager->_variables[i]->getLagrangianCost() / areaVar);
+		// _manager->GetOutputStream() << (_manager->_variables[i]->getLagrangianCost() / areaVar) << " ";
 		if (somaArea < area) {
 			sol.push_back(_manager->_variables[i]);
 			valor += _manager->_variables[i]->_lagrangianCost;
@@ -264,8 +261,8 @@ void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float I
 			valor += _valorFracionario * _manager->_variables[i]->_lagrangianCost;
 		}
 	}
-	//std::cout << std::endl;
-	//std::cout << "TAMANHO :" << sol.size() << std::endl;
+	//_manager->GetOutputStream() << std::endl;
+	//_manager->GetOutputStream() << "TAMANHO :" << sol.size() << std::endl;
 }
 
 

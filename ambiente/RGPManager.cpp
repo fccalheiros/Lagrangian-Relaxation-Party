@@ -3,6 +3,10 @@
 #include "RGPLagrangianRelaxation.h"
 
 #include <stdio.h>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
 #include <tuple>
 
 
@@ -77,7 +81,7 @@ void RGPManager::ReadProblem(char *arq) {
 
     FILE *fp = fopen(arq,"r");
     if ( fp == 0 ) {
-        fprintf(stderr,"File not found: %s\n",arq);
+        std::cerr << "File not found: " << arq << std::endl;
         exit(1);
     }
   
@@ -92,7 +96,7 @@ void RGPManager::ReadProblem(char *arq) {
 
     _instancePoints.FinalizaGrid(0,_gridSize,0,_gridSize);
 
-    std::cout << _instancePoints.Print();
+    _outputStream << _instancePoints.Print();
 
 	ExtractInstanceNumber(arq);
     
@@ -130,17 +134,17 @@ void RGPManager::CreateProblem() {
 
     PostGenerationConstraintsReduction();
 
-    char msg[20] = "";
-    sprintf(msg, "%10.0f", _nonZeroCount);
+    std::stringstream msg;
+    msg << std::fixed << std::setw(10) << std::setprecision(0) << _nonZeroCount;
 
-    std::cout << std::endl;
-    std::cout << "Points: " << _numPoints << std::endl;
-    std::cout << "Original Variables: " << _colunas << std::endl;
-    std::cout << "Variables after first reduction: " << _colunas2 << std::endl;
-    std::cout << "Variables after second reduction: " << _colunas3 << std::endl; 
-    std::cout << "Starting Variables: " << _colunas4 << std::endl; 
-    std::cout << "Constraints: " << _constraints.size() << std::endl;
-    std::cout << "Not Nulls: " << msg << std::endl;
+    _outputStream << std::endl;
+    _outputStream << "Points: " << _numPoints << std::endl;
+    _outputStream << "Original Variables: " << _colunas << std::endl;
+    _outputStream << "Variables after first reduction: " << _colunas2 << std::endl;
+    _outputStream << "Variables after second reduction: " << _colunas3 << std::endl; 
+    _outputStream << "Starting Variables: " << _colunas4 << std::endl; 
+    _outputStream << "Constraints: " << _constraints.size() << std::endl;
+    _outputStream << "Not Nulls: " << msg.str() << std::endl;
 
     _totalVariaveis = _colunas4;
 }
@@ -155,7 +159,7 @@ void RGPManager::PostProblemCreationPriceOut() {
 		 }
 	 }
 	 _totalVariaveis = _colunas4;
-     std::cout << "Variables after price out: " << _colunas4 << std::endl;
+     _outputStream << "Variables after price out: " << _colunas4 << std::endl;
 }
 
 bool RGPManager::VerificaTerminalDentro(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2) {
@@ -318,8 +322,8 @@ void RGPManager::PostGenerationConstraintsReduction() {
     int y,Iy,Ix, index;
 
     _instancePoints.LimiteGridX(x,fimx);
-    std::cout << std::endl;
-    std::cout << "Eliminated Constraints." << std::endl;
+    _outputStream << std::endl;
+    _outputStream << "Eliminated Constraints." << std::endl;
 
     for (x ++; x != ( fimx-1 ) ; x++) {
         y =  _instancePoints.retornaY(*x);
@@ -329,7 +333,7 @@ void RGPManager::PostGenerationConstraintsReduction() {
         index = (_numPoints + 1)*Iy + Ix;
 		// delegate memory managemenet to the base class, just mark the constraint for deletion
         _constraints[index]->LogicalDelete();
-        std::cout << "Indice: " << index << " " << *x << " " << y << std::endl;
+        _outputStream << "Indice: " << index << " " << *x << " " << y << std::endl;
     }
 
 } 
@@ -353,7 +357,7 @@ void RGPManager::CustomProcessing() {
 
         _JaImprimiu = true;
 
-        std::cout << "Gerou arquivo com lp reduzido" << std::endl;
+        _outputStream << "Gerou arquivo com lp reduzido" << std::endl;
 
     }
 }
@@ -392,15 +396,14 @@ int RGPManager::GuilhotinaRecursivo(int x1, int y1, int x2, int y2) {
 
 void RGPManager::PrintSolution(std::string filename) {
 
+    std::ofstream file(filename);
+    file << _numPoints << std::endl;
+    file << _gridSize << std::endl;
+
     PointsIterator it,last;
-
-    FILE *fp = fopen(filename.c_str(),"w");
-    fprintf(fp,"%d\n",_numPoints);
-    fprintf(fp,"%d\n",_gridSize);
-
     _instancePoints.LimitePontosX(it,last);
     for (; it != last; it++) {
-        fprintf(fp,"%d %d\n",(*it).first,(*it).second);
+        file << (*it).first << " " << (*it).second << std::endl;
     }
 
     VariableIterator vIt    = _incumbentSolution.begin();
@@ -409,24 +412,23 @@ void RGPManager::PrintSolution(std::string filename) {
     int x1,y1,x2,y2;
     for (;vIt != vLast; vIt++) {
         ((RGPVariable *)(*vIt))->getRectangle(x1,y1,x2,y2);
-        fprintf(fp, "x%d - ", (*vIt)->getName());
-        fprintf(fp,"%d %d %d %d\n",x1,y1,x2,y2);
+        file << "x" << (*vIt)->getName() << " - ";
+        file << x1 << " " << y1 << " " << x2 << " " << y2 << std::endl;
     }
-    fclose(fp);
 }
 
 void RGPManager::FinalStats() {
     LagrangianManager::FinalStats();
     RGPLagrangianRelaxation* l = (RGPLagrangianRelaxation*)_solver;
-    std::cout << "Vezes 1  = " << l->_vezes1 << std::endl << "Vezes 2 = " << l->_vezes2 << std::endl;
-    std::cout << "Fator Maior = " << l->_maximofator << std::endl;
-    std::cout << std::endl << "Best Solution Found: " << std::endl << PrintVariableVector(_incumbentSolution);
+    _outputStream << "Vezes 1  = " << l->_vezes1 << std::endl << "Vezes 2 = " << l->_vezes2 << std::endl;
+    _outputStream << "Fator Maior = " << l->_maximofator << std::endl;
+    _outputStream << std::endl << "Best Solution Found: " << std::endl << PrintVariableVector(_incumbentSolution);
 }
 
 std::string RGPManager::DefaultFilePrefix() {
-    char fileName[20] = "";
-    sprintf(fileName, "w%dh%dn%di%d", _gridSize, _gridSize, _numPoints,_instanceNumber);
-    return fileName;
+    std::stringstream fileName;
+    fileName << "w" << _gridSize << "h" << _gridSize << "n" << _numPoints << "i" << _instanceNumber;
+    return fileName.str();
 }
 
 void RGPManager::ExtractInstanceNumber(const char* filename)  {

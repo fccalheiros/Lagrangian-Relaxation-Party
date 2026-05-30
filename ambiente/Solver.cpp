@@ -1,4 +1,6 @@
 #include "Solver.h"
+#include "LagrangianManager.h"
+#include <iomanip>
 #include <iostream>
 
 
@@ -24,12 +26,10 @@ void Solver::Inicializacao() {
 };
 
 void Solver::Finalizacao() {
-	printf("Execution time : %3.2f s\n"
-		   "CPU time       : %3.2f s\n"
-		    "Iterations     : %d\n",
-		    _timer.ElapsedSeconds(),
-			_timer.CpuElapsedSeconds(),
-		    _iteracoes
-	);
+	_manager->GetOutputStream() << std::fixed << std::setprecision(2)
+		<< "Execution time : " << _timer.ElapsedSeconds() << " s" << std::endl
+		<< "CPU time       : " << _timer.CpuElapsedSeconds() << " s" << std::endl
+		<< std::defaultfloat
+		<< "Iterations     : " << _iteracoes << std::endl;
 }
 
