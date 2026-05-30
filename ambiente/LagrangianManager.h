@@ -8,7 +8,6 @@
 #include <Windows.h>
 #include <string>
 #include <sstream>
-#include <algorithm>
 
 #include "Variable.h"
 #include "Constraint.h"
@@ -95,6 +94,9 @@ protected:
     size_t _max_sort_depth;
     std::shared_ptr<ParallelSorter> _sorter;
 
+    // Output accumulated during node execution.
+    std::stringstream _outputStream;
+
 private:
     // ========================================================
     // Bounds
@@ -149,6 +151,9 @@ public:
     virtual ~LagrangianManager();
 
     inline void SetSolver(Solver* solver) { _solver = solver; }
+
+    std::stringstream& GetOutputStream();
+    void ClearOutputStream();
 
     // ========================================================
     // Solve
@@ -258,7 +263,11 @@ public:
     // ========================================================
     // Parallel execution control
     // ========================================================
-    void RequestFinalization() {_finalizationRequested.store(true); }
+    void RequestFinalization() {
+		PROFILE_COUNTER("STATS", "FinalizationRequested");
+        _finalizationRequested.store(true); 
+		_outputStream << "Finalization requested." << std::endl;
+    }
 
     bool IsFinalizationRequested() const { return _finalizationRequested.load(); }
 

@@ -10,6 +10,8 @@
 #include <functional>
 #include <atomic>
 
+#include "Time.h"
+
 
 enum class SortMode {
     AUTO,
@@ -57,11 +59,9 @@ public:
 			return;
 		}
 
-		std::lock_guard<std::mutex> lock(
-			_executionMutex
-		);
-
-		ThreadMergeSort( begin, end, comp, 0);
+		//std::lock_guard<std::mutex> lock(_executionMutex);
+        auto lock = AccumulatedScopedTimer::ProfileLockContention(_executionMutex,"ThreadMergeSort","ExecutionMutex");
+        ThreadMergeSort( begin, end, comp, 0);
 	};
 
 private:

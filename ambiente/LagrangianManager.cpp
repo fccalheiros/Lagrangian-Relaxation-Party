@@ -103,6 +103,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
 
     m->setUpperBound(getUpperBound());
     m->_variables.InitAllActive();
+    m->ClearOutputStream();
 
     return m;
 }
@@ -112,6 +113,15 @@ LagrangianManager::~LagrangianManager() {
     for (Variable* var : _incumbentSolution) {
         delete var;
 	}
+}
+
+std::stringstream& LagrangianManager::GetOutputStream() {
+    return _outputStream;
+}
+
+void LagrangianManager::ClearOutputStream() {
+    _outputStream.str("");
+    _outputStream.clear();
 }
 
 void LagrangianManager::ReleaseRuntimeResources() {
@@ -221,6 +231,8 @@ void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std
 
 void LagrangianManager::Solve(float InitialCost, float KnownBound ) { 
   
+	PROFILE("TOTAL", "Solve");
+
     bool shouldStop = false;
     bool columnsAdded = false;
     bool primalFound;
@@ -257,7 +269,7 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     }
 
     _solver->Finalizacao();
-    std::cout << std::endl << PrintVariableVector(relaxedSolution) << std::endl;
+    _outputStream << std::endl << PrintVariableVector(relaxedSolution) << std::endl;
     FinalStats();
 }
 
@@ -412,7 +424,7 @@ void LagrangianManager::CommitPriceIn() {
         }
     );
 
-    std::cout << "Commited Price In Variables: " << count << std::endl;
+    _outputStream << "Commited Price In Variables: " << count << std::endl;
 }
 
 void LagrangianManager::CommitPriceOut() {
@@ -423,7 +435,7 @@ void LagrangianManager::CommitPriceOut() {
         }
     );
 
-    std::cout << "Commited Price Out Variables: " << count << std::endl;
+    _outputStream << "Commited Price Out Variables: " << count << std::endl;
 }
 
 void LagrangianManager::InsertVariable(Variable *var) {
@@ -459,7 +471,7 @@ void LagrangianManager::MarkConstraintForDeletion(Variable* var) {
         set++;
     }
     _countConstraints = static_cast<int>(_constraints.size() - set);
-    std::cout << "Restricoes Marcadas: " << set << std::endl;
+    _outputStream << "Restricoes Marcadas: " << set << std::endl;
 }
 
 
@@ -572,113 +584,18 @@ void LagrangianManager::PrintLagrangian() {
         var = _variables[i];
         if ( ! var->IsFixed() ) {
             j++;
-            if ( (j % 12) == 0 )  std::cout << std::endl;
-            if ( ! prim )  std::cout << " + ";
+            if ( (j % 12) == 0 )  _outputStream << std::endl;
+            if ( ! prim )  _outputStream << " + ";
                 prim = false;
-            std::cout << var->_lagrangianCost << " x" << _variables[i]->getName();
+            _outputStream << var->_lagrangianCost << " x" << _variables[i]->getName();
         }
     }
 }
 
 
 void LagrangianManager::ImprimeLP(FILE *saida) {
-    unsigned int i = 0;
-    int j;
-    bool prim;
-    Variable *var;
-    SortActiveVariables( CompareNames <Variable *> () , SortMode::PARALLEL_MERGE );   
-   
-    fprintf(saida,"minimize\n");
-
-    j = 0;
-    prim = true;
-    for (i=0;i < _variables.size() ;i++) {
-        var = _variables[i];
-        if ( ! var->IsFixed() ) {
-            j++;
-            if ( (j % 12) == 0 )  
-                fprintf(saida,"\n");
-            if ( ! prim )  
-                fprintf(saida," + ");
-            prim = false;
-            fprintf(saida,"%1.0f x%d",var->getCost(),var->getName());
-        }
-    }
-    fprintf(saida,"\nsubject to\n");    
-    Constraint * rest;
-    VariableIterator it,itFim;
-
-    for (i=0; i < _constraintsND.size(); i++) {
-        prim = true;
-        rest = _constraintsND[i];
-        ((Constraint *)rest)->ConstraintIterators(it,itFim);
-        j = 0;
-        for ( ; it != itFim ; it++ ) {
-            var = (*it);
-            if ( ! var->IsFixed() )  {
-	            if ( ! prim ) fprintf(saida," + "); 
-	            prim = false; 
-	            fprintf(saida,"x%d",var->_name);
-	            j++;
-	            if ( (j%12) == 0 ) fprintf(saida,"\n");
-            }
-       }
-       fprintf(saida," = %2.2f\n",rest->getRHS()); 
-    }
-   //***********
-    std::vector < std::vector <int> > matriz;
-    matriz.resize(_constraints.size());
-    VariableIterator  vComeco, vFim;
-
-    for (j=0; j < (int)_variables.size() ;j++) {
-        var = _variables[j];   
-        if ( ! var->IsFixed() ) {
-	        for (i = 0; (int) i < var->getCoveredConstraints(); i++) {
-	            matriz[var->_constraints[i]->_index].push_back(var->_name);
-	        }
-        }
-    }
-
-    for (i=0; i < _constraints.size(); i++) {
-        prim = true;
-        for ( j=0; j < (int)matriz[i].size() ; j++ ) {
-	        if ( ! prim ) fprintf(saida," + "); 
-	        prim = false; 
-	        fprintf(saida,"x%d", matriz[i][j] );
-	        if ( ((j+1)%12) == 0 ) fprintf(saida,"\n");
-        }
-        fprintf(saida," = 1\n"); 
-    }
-   //********
-
-    for (i=0; i < _cuts.size(); i++) {
-        prim = true;
-        rest = _cuts[i];
-        ((Constraint *)rest)->ConstraintIterators(it,itFim);
-        j = 0;
-        for ( ; it != itFim ; it++ ) {
-	        var = (*it);
-	        if ( ! var->IsFixed() )  {
-	            if ( ! prim ) fprintf(saida," + "); 
-	            prim = false; 
-	            fprintf(saida,"x%d",var->_name);
-	            j++;
-	            if ( (j%12) == 0 ) fprintf(saida,"\n");
-	        }
-        }
-        fprintf(saida," <= %1.0f\n",rest->getRHS());
-    }
-    fprintf(saida,"binary\n");
-    j = 0;
-    for (i=0;i< _variables.size();i++) {
-        var = _variables[i];
-        if ( ! var->IsFixed() ) {
-            j++;
-            if ( (j % 12) == 0 )  fprintf(saida,"\n");
-            fprintf(saida,"x%d ",var->getName());
-        }
-    }
-    fprintf(saida,"end\n");
+    std::string output = PrintLP();
+    fwrite(output.c_str(), sizeof(char), output.size(), saida);
     fflush(saida);
 }
 
@@ -971,7 +888,7 @@ void LagrangianManager::CleanUpProblem() {
             if (!finish) cItEnd--;
     }  
 
-    std::cout << "CUTS after reduction: " << _cuts.size() << std::endl;
+    _outputStream << "CUTS after reduction: " << _cuts.size() << std::endl;
 }
 
 void LagrangianManager::Restart() {
@@ -995,17 +912,18 @@ void LagrangianManager::FinalStats() {
 
     float LI = getLowerBound();
     float LS = getUpperBound();
-    printf("Limite Superior: %3.0f\n",LS);
-    printf("Limite Inferior: %3.4f\n",LI);
-    printf("Cortes Submetidos: %d\n", _cutsFound);
-    printf("Cortes Inseridos:  %d\n", _cutsInserted);
-    printf("Cortes Removidos:  %d\n", _cutsRemoved);
-    printf("Cortes Finais:     %d\n", static_cast<int>(_cuts.size()));
+    _outputStream << "Limite Superior: " << std::fixed << std::setprecision(0) << LS << std::endl;
+    _outputStream << "Limite Inferior: " << std::fixed << std::setprecision(4) << LI << std::endl;
+    _outputStream << std::defaultfloat;
+    _outputStream << "Cortes Submetidos: " << _cutsFound << std::endl;
+    _outputStream << "Cortes Inseridos:  " << _cutsInserted << std::endl;
+    _outputStream << "Cortes Removidos:  " << _cutsRemoved << std::endl;
+    _outputStream << "Cortes Finais:     " << static_cast<int>(_cuts.size()) << std::endl;
 
     if ( (LS-LI) < _config->STOP_GAP) 
-        printf("Optimality proved \n");
+        _outputStream << "Optimality proved " << std::endl;
     else {
-        printf("Optimality not proved \n");   
+        _outputStream << "Optimality not proved " << std::endl;   
     }
 
 }
@@ -1060,7 +978,7 @@ void LagrangianManager::CheckConstraints(VariableSet& sol) {
 
     for (i = 0; i < size; i++) {
         if (! Check[i])
-            std::cout << "Constraint: " << i <<  std::endl;
+            _outputStream << "Constraint: " << i <<  std::endl;
         
     }
 
@@ -1100,8 +1018,8 @@ void LagrangianManager::TestVariableVector(){
     int active = 0;
     for (GetActiveVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if ((*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            std::cout << std::endl << "Achei uma variável errada na zona de ativas: ";
-            std::cout << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
+            _outputStream << std::endl << "Achei uma variável errada na zona de ativas: ";
+            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
             return;
         }
         active++;
@@ -1110,8 +1028,8 @@ void LagrangianManager::TestVariableVector(){
     int fixed = 0;
     for (GetZeroFixedVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if (!(*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            std::cout << std::endl << "Achei uma variável errada na zona de fixas" << std::endl;
-            std::cout << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut() ;
+            _outputStream << std::endl << "Achei uma variável errada na zona de fixas" << std::endl;
+            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut() ;
             return;
         }
         fixed++;
@@ -1120,12 +1038,12 @@ void LagrangianManager::TestVariableVector(){
     int pricedout = 0;
     for (GetPricedOutVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if ((*vIt)->IsFixed() || !(*vIt)->IsPricedOut()) {
-            std::cout << std::endl << "Achei uma variável errada na zona de priced out" << std::endl;
-            std::cout << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
+            _outputStream << std::endl << "Achei uma variável errada na zona de priced out" << std::endl;
+            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
             return;
         }
         pricedout++;
     }
-    std::cout << std::endl << "vector ok. Active: " << active << " Fixed: " << fixed << " PricedOut: " << pricedout << std::endl;
+    _outputStream << std::endl << "vector ok. Active: " << active << " Fixed: " << fixed << " PricedOut: " << pricedout << std::endl;
 }
 

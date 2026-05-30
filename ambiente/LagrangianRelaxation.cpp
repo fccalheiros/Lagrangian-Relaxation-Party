@@ -97,6 +97,7 @@ void LagrangianRelaxation::ComputeLagrangianCosts(float & multiplierSum) {
 // generic relaxation without any non dualized constraint
 void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float InitialCost) {
 
+	PROFILE("GLOBAL", "SolveRelaxation");
     ComputeLagrangianCosts(valor);
     valor += InitialCost;
     sol.erase(sol.begin(), sol.end());
@@ -104,9 +105,10 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
     bool naoOrdena = (_iteracoes > 100) && ((_iteracoes % 2) == 0);
 
     VariableIterator vIt, vEnd;
-    _manager->GetActiveVariablesRange(vIt, vEnd);
+    
 
     if (naoOrdena) {
+        _manager->GetActiveVariablesRange(vIt, vEnd);
         _ordenou = false;
         while (vIt != vEnd) {
             if ((*vIt)->_lagrangianCost <= 0) {
@@ -116,7 +118,8 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
         }
     }
     else {
-		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);   
+		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
+        _manager->GetActiveVariablesRange(vIt, vEnd);
         _ordenou = true;
         while ((*vIt)->_lagrangianCost <= 0) {
             sol.push_back(*vIt);
@@ -124,13 +127,15 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
         }
         
     }
-
-    std::cout << std::endl;
+    _manager->GetOutputStream() << std::endl;
 }
 
 
 
 void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){ 
+
+	PROFILE("GLOBAL", "UpdateSubgradient");
+
     int i = 0;
     int var;
     ConstraintIterator rest,fim, restLixo;
@@ -140,7 +145,7 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
     int solSize = static_cast<int>(sol.size());
 
     int tamanho = static_cast<int>(_manager->_constraints.size() + _manager->_cuts.size());
-    std::cout << "CUTS: " << _manager->_cuts.size() << std::endl; 
+    _manager->GetOutputStream() << "CUTS: " << _manager->_cuts.size() << std::endl; 
     std::vector <float> Gw(tamanho);
     float moduloGw = 0;
 
@@ -277,7 +282,7 @@ void LagrangianRelaxation::ClearHeuristicSolution(VariableSet& solution) {
 
 bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost) {
   
-    //return false;
+	PROFILE("GLOBAL", "RunPrimalHeuristic");
  
     float LI = _manager->getLowerBound();
     float LS = _manager->getUpperBound();
@@ -312,10 +317,10 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
     _manager->GetActiveVariablesRange(begin, end);
 
     if (particao) {
-        std::cout << "Primal Solution Found: " << valor << " --- " << std::distance(begin,It) << std::endl;
+        _manager->GetOutputStream() << "Primal Solution Found: " << valor << " --- " << std::distance(begin,It) << std::endl;
     }
     else
-        std::cout << "Primal Solution Fail:  " << descobertas << " Cost: " << valor << " --- " << std::distance(begin, It) << std::endl;
+        _manager->GetOutputStream() << "Primal Solution Fail:  " << descobertas << " Cost: " << valor << " --- " << std::distance(begin, It) << std::endl;
   
     return particao;
 
@@ -325,6 +330,8 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
 void LagrangianRelaxation::GenerateCuts(VariableSet &solRel) {
 
     if (!_config->CUT_GENERATION) return;
+
+	PROFILE("GLOBAL", "GenerateCuts");
 
     int i,j;
     int tamanho = (int) solRel.size();
@@ -341,7 +348,7 @@ void LagrangianRelaxation::GenerateCuts(VariableSet &solRel) {
         for (j=i+1; j < tamanho ; j++)
             if ( solRel[i]->Intersect(solRel[j]) ) {
                 g.InsertEdge(solRel[i],solRel[j]);
-                //std::cout << "Interceptou: " << solRel[i]->getName() << " - " << solRel[j]->getName() << std::endl;
+                //_manager->GetOutputStream() << "Interceptou: " << solRel[i]->getName() << " - " << solRel[j]->getName() << std::endl;
             }
     }
     //g.Imprime();
@@ -367,12 +374,12 @@ bool LagrangianRelaxation::Price(VariableSet& relaxed) {
     int count = 0;
     for (; vIt != vEnd; vIt++) {
         if ((*vIt)->getLagrangianCost() < max && (*vIt)->IsPricedOut()) {
-            std::cout << "x" << (*vIt)->getName() << " : " << (*vIt)->getLagrangianCost() << std::endl;
+            _manager->GetOutputStream() << "x" << (*vIt)->getName() << " : " << (*vIt)->getLagrangianCost() << std::endl;
             _manager->PriceInVariable(vIt);
             count++;
         }
     }
-    std::cout << "Pricing Variables Included: " << count << std::endl;
+    _manager->GetOutputStream() << "Pricing Variables Included: " << count << std::endl;
     return true;
  }
 
@@ -421,6 +428,7 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
     double bestRC = 0.0;
 
     if (PricingTrigger() || _manager->OptimalFound()  ) {
+		PROFILE("GLOBAL", "ColumnGeneration");
 		// Compute reduced costs for remaining variables. Assuming that active variables are already updated in the SolveRelaxation step.
 		ComputeReducedCosts(false);
 		

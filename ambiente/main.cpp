@@ -64,18 +64,18 @@ int originalMain (int argc, char * argv[]) {
 
 static void StartStats() {
 	globalTimer.Reset();    
-    std::cout << "------------------------------------------------------------------------------- " << std::endl;
+    std::cout << std::string(80, '-') << std::endl;
     std::cout << "Branch & Bound starting " << std::endl;
-    std::cout << "------------------------------------------------------------------------------- " << std::endl;
+    std::cout << std::string(80, '-') << std::endl;
 }
 static void EndStats() {
     std::cout << std::fixed << std::setprecision(3);
     std::cout << std::endl;
-    std::cout << "------------------------------------------------------------------------------- " << std::endl;
+    std::cout << std::string(80, '-') << std::endl;
     std::cout << "Branch & Bound finish stats" << std::endl;
     std::cout << "   Execution time: " << globalTimer.ElapsedSeconds()  << std::endl;
     std::cout << "   CPU time: " << globalTimer.CpuElapsedSeconds() << std::endl;
-    std::cout << "------------------------------------------------------------------------------- " << std::endl;
+    std::cout << std::string(80, '-') << std::endl;
     std::cout << std::flush;
 }
 
