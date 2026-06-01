@@ -46,8 +46,8 @@ public:
 	
 	explicit BBTreeNode(Configuration* config)
 	{
-        _lowerBound = config->MINUS00;
-        _upperBound = config->PLUS00;
+        _lowerBound = static_cast<float>(config->numerical.minusInfinity);
+        _upperBound = static_cast<float>(config->numerical.plusInfinity);
 	}
 
     BBTreeNode(const BBTreeNode& other)

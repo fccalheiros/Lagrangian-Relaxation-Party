@@ -158,6 +158,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\ambiente\external\json.hpp" />
     <ClInclude Include="..\ambiente\Graph.h" />
     <ClInclude Include="..\ambiente\Solver.h" />
     <ClInclude Include="..\ambiente\BBTree.h" />

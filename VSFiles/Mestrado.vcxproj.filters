@@ -9,6 +9,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="External">
+      <UniqueIdentifier>{ccd21f8d-0293-4322-a037-3079cae0592f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\ambiente\main.h">
@@ -64,6 +67,9 @@
     </ClInclude>
     <ClInclude Include="..\ambiente\Graph.h">
       <Filter>Arquivos de Cabe�alho</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ambiente\external\json.hpp">
+      <Filter>External</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

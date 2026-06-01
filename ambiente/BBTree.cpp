@@ -22,7 +22,7 @@ BBTree::BBTree(LagrangianManager* manager, Solver* solver, Configuration* config
       _priorityOpenNodes(NodePriorityComparator(this))
 {
     SetBranchStrategy();
-    _nodes.reserve(_config->MAX_NODES);
+    _nodes.reserve(_config->branchAndBound.maxNodes);
     createEmptyNode(-1);
     _nodes[0]._manager = manager;
     _nodes[0]._solver = solver;
@@ -30,16 +30,7 @@ BBTree::BBTree(LagrangianManager* manager, Solver* solver, Configuration* config
 }
 
 void BBTree::SetBranchStrategy() {
-    std::string upperStrategy = _config->getValue("BRANCHSTRATEGY");
-    for (char& c : upperStrategy) {
-        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-    }
-    _branchStrategy = SearchAlgorithm::NONE; // default
-    if (upperStrategy == "BFS")        _branchStrategy = SearchAlgorithm::BFS;
-    if (upperStrategy == "DFS")        _branchStrategy = SearchAlgorithm::DFS;
-    if (upperStrategy == "BEST_BOUND") _branchStrategy = SearchAlgorithm::BEST_BOUND;
-    if (upperStrategy == "CUSTOM")     _branchStrategy = SearchAlgorithm::CUSTOM;
-    if (upperStrategy == "NONE")       _branchStrategy = SearchAlgorithm::NONE;
+    _branchStrategy = _config->branchAndBound.searchAlgorithm;
 }
 
 BBTree::~BBTree()
@@ -64,7 +55,7 @@ BBTree::~BBTree()
 
 void BBTree::GO()
 {
-    if (_config->BB_THREADS > 0)
+    if (_config->branchAndBound.threads > 0)
         GOParallel();
     else
         GOSequential();
@@ -95,7 +86,7 @@ void BBTree::GOSequential()
 void BBTree::GOParallel()
 {
     _stopWorkers = false;
-    int threads = _config->BB_THREADS;
+    int threads = _config->branchAndBound.threads;
 
     for (int i = 0; i < threads; i++)
     {
@@ -313,10 +304,10 @@ bool BBTree::ShouldBranchNode(int node)
     if (_nodes[node]._optimalFound) 
         return false;
 
-    if (_nodes[node]._depth >= _config->MAX_DEPTH)
+    if (_nodes[node]._depth >= _config->branchAndBound.maxDepth)
         return false;
 
-    if (_nodesCount + 2 > _config->MAX_NODES)
+    if (_nodesCount + 2 > _config->branchAndBound.maxNodes)
         return false;
 
     return true;
@@ -357,7 +348,7 @@ void BBTree::PropagateBoundsToRoot(int nodeIndex)
 
         UpdateAncestorIncumbent(node, father, UB);
 
-        if ((UB - father->_lowerBound) < _config->STOP_GAP) {
+        if ((UB - father->_lowerBound) < _config->lagrangian.stopGap) {
             father->_optimalFound = true;
             pruneSubTree(father);
         }
@@ -382,7 +373,7 @@ void BBTree::UpdateAncestorIncumbent(BBTreeNode* node, BBTreeNode* father, float
 }
 
 bool BBTree::CheckGlobalOptimality() {
-    return ( getUpperBound() - getLowerBound() ) < _config->STOP_GAP;
+    return ( getUpperBound() - getLowerBound() ) < _config->lagrangian.stopGap;
 }
 
 void BBTree::UpdateNodePriority(int node) {
@@ -478,7 +469,7 @@ void BBTree::reBoundSubtree(int node)
         return;
 
     float UB = getUpperBound();
-    if ((UB - _nodes[node]._lowerBound) < _config->STOP_GAP) {
+    if ((UB - _nodes[node]._lowerBound) < _config->lagrangian.stopGap) {
         _nodes[node]._optimalFound = true;
         pruneSubTree(node);
     }
@@ -522,7 +513,7 @@ void BBTree::ReleaseNodeRuntime(BBTreeNode* node)
 float BBTree::evaluateLowerBound(int node)
 {
     if (node < 0)
-        return _config->MINUS00;
+        return static_cast<float>(_config->numerical.minusInfinity);
 
     float lbl = evaluateLowerBound(_nodes[node]._leftSon);
     float lbr = evaluateLowerBound(_nodes[node]._rightSon);
@@ -534,7 +525,7 @@ float BBTree::evaluateLowerBound(int node)
 float BBTree::evaluateUpperBound(int node)
 {
     if (node < 0)
-        return _config->PLUS00;
+        return static_cast<float>(_config->numerical.plusInfinity);
 
     float ubl = evaluateUpperBound(_nodes[node]._leftSon);
     float ubr = evaluateUpperBound(_nodes[node]._rightSon);

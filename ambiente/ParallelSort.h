@@ -121,7 +121,7 @@ private:
     std::atomic<bool> _allowParallelExecution = true;
     bool _stop;
 	int _max_depth = 4;
-	size_t _parallelThreshold = 2500;
+	size_t _parallelThreshold = 4096;
 	int _max_recursion_depth = 15;
 	int _min_set_size = 128;
 
