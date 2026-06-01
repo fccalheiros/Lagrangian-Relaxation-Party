@@ -20,8 +20,18 @@ enum class VariableSelection
     LOW_LAGRANGIAN
 };
 
+enum class MILPSolver
+{
+    GUROBI,
+    CBC,
+    SCIP,
+    CPLEX,
+    NONE
+};
+
 std::string SearchAlgorithmToString(SearchAlgorithm value);
 std::string VariableSelectionToString(VariableSelection value);
+std::string MILPSolverToString(MILPSolver value);
 
 struct RestartConfig
 {
@@ -76,6 +86,13 @@ struct NumericalConfig
 	double epsilon = 1e-6;
 };
 
+struct MILPConfig
+{
+    bool enabled = false;
+	int maxVariables = 2000;
+	MILPSolver solver = MILPSolver::GUROBI;
+};
+
 class Configuration
 {
 public:
@@ -86,6 +103,7 @@ public:
     FixingConfig fixing;
     CutConfig cuts;
     NumericalConfig numerical;
+	MILPConfig milp;
 
 public:
 
