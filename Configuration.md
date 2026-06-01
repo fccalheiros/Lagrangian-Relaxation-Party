@@ -1,6 +1,6 @@
 # Configuration Parameters
 
-## lagrangian
+## Lagrangian
 
 Parameters related to the Lagrangian relaxation procedure.
 
@@ -12,7 +12,7 @@ Parameters related to the Lagrangian relaxation procedure.
 | stopGap | Gap used as stopping criterion |
 | lambda | Subgradient lambda parameter |
 
-### restart
+### Restart
 
 | Parameter | Description |
 |------------|------------|
@@ -21,19 +21,19 @@ Parameters related to the Lagrangian relaxation procedure.
 
 ---
 
-## columnGeneration
+## Column Generation
 
 Parameters related to column generation and pricing.
 
 | Parameter | Description |
 |------------|------------|
-| startIteration | First iteration where pricing is allowed |
+| pricingFrequency | Number of iterations between pricing executions. |
 | priceOutRatio | Price-out ratio |
 | priceOutCutoff | Reduced cost cutoff used in pricing |
 
 ---
 
-## branchAndBound
+## Branch & Bound
 
 Parameters related to tree exploration.
 
@@ -47,20 +47,20 @@ Parameters related to tree exploration.
 
 ---
 
-## fixing
+## Fixing
 
 Parameters related to variable fixing heuristics.
 
 | Parameter | Description |
 |------------|------------|
-| ratio | Initial fixing ratio |
-| step | Ratio increment |
-| max | Maximum fixing ratio |
-| cleanFactor | Numerical threshold used during fixing |
+| activationGapRatio | Minimum LB/UB ratio required to start variable fixing. |
+| fixingStep | Maximum percentage of active variables considered for fixing. |
+| maxFixingRatio | Percentage increase applied between fixing attempts. |
+| cleanupRatio | Fixed-variable threshold that triggers variable cleanup.|
 
 ---
 
-## cuts
+## Cuts Generation
 
 Parameters related to cut generation.
 
@@ -70,7 +70,7 @@ Parameters related to cut generation.
 
 ---
 
-## numerical
+## Numerical
 
 General numerical constants.
 

@@ -2,43 +2,44 @@
 #include "external/json.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <fstream>
+#include <initializer_list>
 #include <sstream>
 
 using json = nlohmann::json;
 
-static std::string NormalizeToken(std::string value)
+static bool HasOnlyKeys(const json& object, std::initializer_list<const char*> allowedKeys)
 {
-    value.erase(std::remove(value.begin(), value.end(), '_'), value.end());
-    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) {
-        return static_cast<char>(std::toupper(c));
-    });
+    if (!object.is_object())
+        return false;
 
-    return value;
+    for (auto it = object.begin(); it != object.end(); ++it)
+    {
+        const std::string& key = it.key();
+        if (std::find(allowedKeys.begin(), allowedKeys.end(), key) == allowedKeys.end())
+            return false;
+    }
+
+    return true;
 }
 
-static SearchAlgorithm ParseSearchAlgorithm(const std::string& value)
+static bool TryParseSearchAlgorithm(const std::string& value, SearchAlgorithm& parsed)
 {
-    const std::string normalized = NormalizeToken(value);
+    if (value == "DFS") { parsed = SearchAlgorithm::DFS; return true; }
+    if (value == "BFS") { parsed = SearchAlgorithm::BFS; return true; }
+    if (value == "BEST_BOUND") { parsed = SearchAlgorithm::BEST_BOUND; return true; }
+    if (value == "CUSTOM") { parsed = SearchAlgorithm::CUSTOM; return true; }
+    if (value == "NONE") { parsed = SearchAlgorithm::NONE; return true; }
 
-    if (normalized == "DFS") return SearchAlgorithm::DFS;
-    if (normalized == "BESTBOUND") return SearchAlgorithm::BEST_BOUND;
-    if (normalized == "CUSTOM") return SearchAlgorithm::CUSTOM;
-    if (normalized == "NONE") return SearchAlgorithm::NONE;
-
-    return SearchAlgorithm::BFS;
+    return false;
 }
 
-static VariableSelection ParseVariableSelection(const std::string& value)
+static bool TryParseVariableSelection(const std::string& value, VariableSelection& parsed)
 {
-    const std::string normalized = NormalizeToken(value);
+    if (value == "HIGH_INCUMBENT_COST") { parsed = VariableSelection::HIGH_INCUMBENT_COST; return true; }
+    if (value == "LOW_LAGRANGIAN") { parsed = VariableSelection::LOW_LAGRANGIAN; return true; }
 
-    if (normalized == "LOWLAGRANGIAN") return VariableSelection::LOW_LAGRANGIAN;
-    if (normalized == "LOWLAGRANGEAN") return VariableSelection::LOW_LAGRANGIAN;
-    if (normalized == "HIGHINCUMBENTCOST") return VariableSelection::HIGH_INCUMBENT_COST;
-
-    return VariableSelection::HIGH_INCUMBENT_COST;
+    return false;
 }
 
 std::string SearchAlgorithmToString(SearchAlgorithm value)
@@ -78,9 +79,14 @@ bool Configuration::Load(const std::string& fileName)
         json j;
         file >> j;
 
+        if (!HasOnlyKeys(j, { "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical" }))
+            return false;
+
         if (j.contains("lagrangian"))
         {
             const json& lag = j["lagrangian"];
+            if (!HasOnlyKeys(lag, { "maxIterations", "initialAlpha", "changeAlphaIterations", "stopGap", "lambda", "restart" }))
+                return false;
 
             lagrangian.maxIterations = lag.value("maxIterations", lagrangian.maxIterations);
             lagrangian.initialAlpha = lag.value("initialAlpha", lagrangian.initialAlpha);
@@ -91,6 +97,8 @@ bool Configuration::Load(const std::string& fileName)
             if (lag.contains("restart"))
             {
                 const json& restart = lag["restart"];
+                if (!HasOnlyKeys(restart, { "enabled", "iterations" }))
+                    return false;
 
                 lagrangian.restart.enabled = restart.value("enabled", lagrangian.restart.enabled);
                 lagrangian.restart.iterations = restart.value("iterations", lagrangian.restart.iterations);
@@ -100,8 +108,10 @@ bool Configuration::Load(const std::string& fileName)
         if (j.contains("columnGeneration"))
         {
             const json& cg = j["columnGeneration"];
+            if (!HasOnlyKeys(cg, { "pricingFrequency", "priceOutRatio", "priceOutCutoff" }))
+                return false;
 
-            columnGeneration.startIteration = cg.value("startIteration", columnGeneration.startIteration);
+            columnGeneration.pricingFrequency = cg.value("pricingFrequency", columnGeneration.pricingFrequency);
             columnGeneration.priceOutRatio = cg.value("priceOutRatio", columnGeneration.priceOutRatio);
             columnGeneration.priceOutCutoff = cg.value("priceOutCutoff", columnGeneration.priceOutCutoff);
         }
@@ -109,36 +119,47 @@ bool Configuration::Load(const std::string& fileName)
         if (j.contains("branchAndBound"))
         {
             const json& bb = j["branchAndBound"];
+            if (!HasOnlyKeys(bb, { "searchAlgorithm", "variableSelection", "maxDepth", "maxNodes", "threads" }))
+                return false;
 
             branchAndBound.maxDepth = bb.value("maxDepth", branchAndBound.maxDepth);
             branchAndBound.maxNodes = bb.value("maxNodes", branchAndBound.maxNodes);
             branchAndBound.threads = bb.value("threads", branchAndBound.threads);
 
-            branchAndBound.searchAlgorithm =
-                ParseSearchAlgorithm(bb.value("searchAlgorithm", "BFS"));
+            if (bb.contains("searchAlgorithm") &&
+                !TryParseSearchAlgorithm(bb.value("searchAlgorithm", ""), branchAndBound.searchAlgorithm))
+                return false;
 
-            branchAndBound.variableSelection =
-                ParseVariableSelection(bb.value("variableSelection", "HIGH_INCUMBENT_COST"));
+            if (bb.contains("variableSelection") &&
+                !TryParseVariableSelection(bb.value("variableSelection", ""), branchAndBound.variableSelection))
+                return false;
         }
 
         if (j.contains("fixing"))
         {
             const json& fix = j["fixing"];
+            if (!HasOnlyKeys(fix, { "activationGapRatio", "fixingStep", "maxFixingRatio", "cleanupRatio" }))
+                return false;
 
-            fixing.ratio = fix.value("ratio", fixing.ratio);
-            fixing.step = fix.value("step", fixing.step);
-            fixing.max = fix.value("max", fixing.max);
-            fixing.cleanFactor = fix.value("cleanFactor", fixing.cleanFactor);
+            fixing.activationGapRatio = fix.value("activationGapRatio", fixing.activationGapRatio);
+            fixing.fixingStep = fix.value("fixingStep", fixing.fixingStep);
+            fixing.maxFixingRatio = fix.value("maxFixingRatio", fixing.maxFixingRatio);
+            fixing.cleanupRatio = fix.value("cleanupRatio", fixing.cleanupRatio);
         }
 
         if (j.contains("cuts"))
         {
+            if (!HasOnlyKeys(j["cuts"], { "enabled" }))
+                return false;
+
             cuts.enabled = j["cuts"].value("enabled", cuts.enabled);
         }
 
         if (j.contains("numerical"))
         {
             const json& num = j["numerical"];
+            if (!HasOnlyKeys(num, { "plusInfinity", "minusInfinity", "epsilon" }))
+                return false;
 
             numerical.plusInfinity = num.value("plusInfinity", numerical.plusInfinity);
             numerical.minusInfinity = num.value("minusInfinity", numerical.minusInfinity);
@@ -171,7 +192,7 @@ std::string Configuration::Print() const
     ss << "        restart.iterations=" << lagrangian.restart.iterations << "\n";
 
     ss << "\n    [columnGeneration]\n";
-    ss << "        startIteration=" << columnGeneration.startIteration << "\n";
+    ss << "        pricingFrequency=" << columnGeneration.pricingFrequency << "\n";
     ss << "        priceOutRatio=" << columnGeneration.priceOutRatio << "\n";
     ss << "        priceOutCutoff=" << columnGeneration.priceOutCutoff << "\n";
 
@@ -183,10 +204,10 @@ std::string Configuration::Print() const
     ss << "        threads=" << branchAndBound.threads << "\n";
 
     ss << "\n    [fixing]\n";
-    ss << "        ratio=" << fixing.ratio << "\n";
-    ss << "        step=" << fixing.step << "\n";
-    ss << "        max=" << fixing.max << "\n";
-    ss << "        cleanFactor=" << fixing.cleanFactor << "\n";
+    ss << "        activationGapRatio=" << fixing.activationGapRatio << "\n";
+    ss << "        fixingStep=" << fixing.fixingStep << "\n";
+    ss << "        maxFixingRatio=" << fixing.maxFixingRatio << "\n";
+    ss << "        cleanupRatio=" << fixing.cleanupRatio << "\n";
 
     ss << "\n    [cuts]\n";
     ss << "        enabled=" << cuts.enabled << "\n";

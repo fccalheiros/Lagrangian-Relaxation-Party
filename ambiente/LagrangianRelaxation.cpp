@@ -408,7 +408,8 @@ void LagrangianRelaxation::ComputeReducedCosts(bool onlyActiveVariables) {
 bool LagrangianRelaxation::PricingTrigger() {
 
     // only to test, decide later the best trigger for pricing
-	return (_iteracoes >= _config->columnGeneration.startIteration); 
+	return (_config->columnGeneration.pricingFrequency > 0) &&
+        (_iteracoes % _config->columnGeneration.pricingFrequency == 0); 
 }
 
 bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {

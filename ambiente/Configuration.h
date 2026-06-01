@@ -35,16 +35,13 @@ struct LagrangianConfig
     int initialAlpha = 2;
     int changeAlphaIterations = 400;
     int stopGap = 1;
-
     double lambda = 0.5;
-
     RestartConfig restart;
 };
 
 struct ColumnGenerationConfig
 {
-    int startIteration = 10001;
-
+    int pricingFrequency = 10001;
     double priceOutRatio = 0.0;
     double priceOutCutoff = 1073610756.0;
 };
@@ -61,11 +58,10 @@ struct BranchAndBoundConfig
 
 struct FixingConfig
 {
-    double ratio = 0.9;
-    double step = 0.05;
-    double max = 0.5;
-
-    double cleanFactor = 0.0000001;
+    double activationGapRatio = 0.9;
+    double fixingStep = 0.05;
+    double maxFixingRatio = 0.5;
+    double cleanupRatio = 0.0000001;
 };
 
 struct CutConfig
