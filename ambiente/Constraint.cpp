@@ -7,7 +7,7 @@ Constraint::Constraint()
 
 Constraint::Constraint(float rhs, ConstraintSign sign = ConstraintSign::Equal, float ml = 0, int varCount = 50):
     _rhs(rhs),
-    _direction(sign),
+    _sense(sign),
     _lagrangian(ml),
     _index(0),
     _deleted(false),
@@ -18,7 +18,7 @@ Constraint::Constraint(float rhs, ConstraintSign sign = ConstraintSign::Equal, f
 }
 
 Constraint::Constraint(Constraint* r)
-    : Constraint(r->_rhs, r->_direction, 0.0f, static_cast<int>(r->_variables.size()))
+    : Constraint(r->_rhs, r->_sense, 0.0f, static_cast<int>(r->_variables.size()))
 {
     _index = r->_index;
     _deleted = r->_deleted;
@@ -33,7 +33,7 @@ Constraint* Constraint::CopyAndClean(Constraint* r)
     }
     else {
         r->_rhs = _rhs;
-        r->_direction = _direction;
+        r->_sense = _sense;
         r->_lagrangian = 0;
         r->_index = _index;
         r->_covered = _covered;
@@ -56,13 +56,13 @@ int Constraint::Degree() {
 
 
 bool Constraint::setDirection(ConstraintSign dir) {
-    _direction = dir;
+    _sense = dir;
     return true;
 }
 
 void Constraint::setLagrangian(float ml) {
     _lagrangian = ml;
-    if ( _direction  == ConstraintSign::LowerEqual ) {
+    if ( _sense  == ConstraintSign::LowerEqual ) {
         if ( _lagrangian > 0 )
             _lagrangian = 0;
     }
@@ -172,7 +172,7 @@ void Constraint::Print(FILE* fp) {
         fprintf(fp, " + x%d", (*it)->getName());
         i++;
     }
-    if (_direction == ConstraintSign::LowerEqual)
+    if (_sense == ConstraintSign::LowerEqual)
         fprintf(fp, "<");
 
     fprintf(fp, "= %f\n", _rhs);

@@ -4,9 +4,8 @@
 #include <iomanip>
 #include <fstream>
 
-LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std::shared_ptr<ParallelSorter> sorter, Direction direction, size_t max_sort_depth, size_t estimated_variable_count):
-    _solver(solver),
-    _direction(direction),
+LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction, size_t max_sort_depth, size_t estimated_variable_count):
+    Manager(config, solver, direction),
     _countConstraints(0),
     _countConstraintsND(0),
     _cutsInserted(0),
@@ -14,8 +13,7 @@ LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std
     _cutsRemoved(0),
     _countFixed(0),
     _countFixedPartial(0),
-    _totalVariaveis(0),
-    _config(config),
+    _variableCount(0),
 	_max_sort_depth(max_sort_depth),
     _sorter(sorter)
 {   
@@ -26,19 +24,20 @@ LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std
 }
 
 LagrangianManager::LagrangianManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter)
-    : LagrangianManager(config, nullptr, sorter, Direction::MINIMIZE, 4) {
+    : LagrangianManager(config, nullptr, sorter, ObjectiveSense ::MINIMIZE, 4) {
 }
 
 
 LagrangianManager::LagrangianManager(LagrangianManager* m)
-    : LagrangianManager(m->_config, m->_solver, m->_sorter, m->_direction, m->_max_sort_depth)
+    : LagrangianManager(m->_config, m->_solver, m->_sorter, m->_sense, m->_max_sort_depth)
 {
     _nonZeroCount = m->_nonZeroCount;
-    _totalVariaveis = m->_totalVariaveis; // ajuste específico
+    _variableCount = m->_variableCount; // ajuste específico
 }
 
 
-LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
+LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager) {
+    LagrangianManager* m = static_cast<LagrangianManager*>(manager);
     if (m == NULL) {
         m = new LagrangianManager(this);
     }
@@ -47,7 +46,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
         m->_upperBound           = static_cast<float>(_config->numerical.plusInfinity);
         m->_lowerBound           = static_cast<float>(_config->numerical.minusInfinity);
         m->_solver               = _solver;
-        m->_direction            = _direction;
+        m->_sense            = _sense;
         m->_countConstraints     = 0;
         m->_countConstraintsND   = 0;
         m->_cutsInserted         = 0;
@@ -55,7 +54,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
         m->_cutsRemoved          = 0;
         m->_countFixed           = 0;
         m->_countFixedPartial    = 0;
-        m->_totalVariaveis       = _totalVariaveis;
+        m->_variableCount       = _variableCount;
         m->_config               = _config;
     }
 
@@ -115,14 +114,6 @@ LagrangianManager::~LagrangianManager() {
 	}
 }
 
-std::stringstream& LagrangianManager::GetOutputStream() {
-    return _outputStream;
-}
-
-void LagrangianManager::ClearOutputStream() {
-    _outputStream.str("");
-    _outputStream.clear();
-}
 
 void LagrangianManager::ReleaseRuntimeResources() {
 
@@ -208,7 +199,7 @@ void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std
 
     float LI = getLowerBound();
 
-    if ( _direction == Direction::MINIMIZE ) {   
+    if ( _sense == ObjectiveSense ::MINIMIZE ) {   
         if ( valRelaxado > LI ) 
             setLowerBound(valRelaxado);
         if ( resHeuristica ) 
@@ -737,9 +728,9 @@ void LagrangianManager::CleanUp() {
    
     if (getActiveVariablesCount() < 1000) return;
    
-    if ( ( (float)_countFixedPartial/(float)_totalVariaveis ) > _config->fixing.cleanupRatio) {
+    if ( ( (float)_countFixedPartial/(float)_variableCount ) > _config->fixing.cleanupRatio) {
        CleanUpProblem();
-        _totalVariaveis -= _countFixedPartial;
+        _variableCount -= _countFixedPartial;
         _countFixedPartial = 0;
     }
 }

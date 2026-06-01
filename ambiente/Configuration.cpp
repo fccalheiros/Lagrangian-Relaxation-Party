@@ -5,6 +5,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <sstream>
+#include <iostream>
 
 using json = nlohmann::json;
 
@@ -93,8 +94,9 @@ bool Configuration::Load(const std::string& fileName)
 {
     std::ifstream file(fileName);
 
-    if (!file.is_open())
+    if (!file.is_open()) {
         return false;
+    }
 
     try
     {
@@ -202,8 +204,11 @@ bool Configuration::Load(const std::string& fileName)
                 return false;
 			}
     }
-    catch (...)
+    catch (const std::exception& ex)
     {
+        std::cout << "Configuration parse error: "
+            << ex.what()
+            << std::endl;
         return false;
     }
 
@@ -252,6 +257,11 @@ std::string Configuration::Print() const
     ss << "        plusInfinity=" << numerical.plusInfinity << "\n";
     ss << "        minusInfinity=" << numerical.minusInfinity << "\n";
 	ss << "        epsilon=" << numerical.epsilon << "\n";
+
+    ss << "\n    [milp]\n";
+    ss << "        enabled=" << milp.enabled << "\n";
+    ss << "        maxVariables=" << milp.maxVariables << "\n";
+    ss << "        solver = " << MILPSolverToString(milp.solver) << "\n";
 
     ss << "------------------------------------------------------\n";
 

@@ -12,11 +12,11 @@
 
 
 RGPManager::RGPManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter)
-    : RGPManager(config, nullptr,sorter, Direction::MINIMIZE) 
+    : RGPManager(config, nullptr,sorter, ObjectiveSense ::MINIMIZE) 
 {
 }
 
-RGPManager::RGPManager(Configuration* config,  Solver* solver, std::shared_ptr<ParallelSorter> sorter, Direction direction) :
+RGPManager::RGPManager(Configuration* config,  Solver* solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction) :
   LagrangianManager(config, solver, sorter, direction, 4, 0),
     _colunas(0),
     _colunas2(0),
@@ -43,7 +43,8 @@ RGPManager::RGPManager(RGPManager* m) :
 
 }
 
-LagrangianManager* RGPManager::CopyAndClean(LagrangianManager* m) {
+LagrangianManager* RGPManager::CopyAndClean(Manager* manager) {
+    LagrangianManager* m = static_cast<LagrangianManager*>(manager);
 
     RGPManager* m1;
     if (m == NULL) {
@@ -146,7 +147,7 @@ void RGPManager::CreateProblem() {
     _outputStream << "Constraints: " << _constraints.size() << std::endl;
     _outputStream << "Not Nulls: " << msg.str() << std::endl;
 
-    _totalVariaveis = _colunas4;
+    _variableCount = _colunas4;
 }
 
 void RGPManager::PostProblemCreationPriceOut() {
@@ -158,7 +159,7 @@ void RGPManager::PostProblemCreationPriceOut() {
              _colunas4--;
 		 }
 	 }
-	 _totalVariaveis = _colunas4;
+	 _variableCount = _colunas4;
      _outputStream << "Variables after price out: " << _colunas4 << std::endl;
 }
 
