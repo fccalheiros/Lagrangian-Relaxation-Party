@@ -79,3 +79,14 @@ General numerical constants.
 | plusInfinity | Positive sentinel value |
 | minusInfinity | Negative sentinel value |
 | epsilon | Numerical comparison tolerance |
+
+
+## MILP
+
+Parameters related to solve residual MILP
+
+| Parameter | Description |
+|------------|------------|
+| enabled | Enables the residual MILP solver. |
+| maxVariables | Maximum number of active variables allowed to trigger MILP solving. |
+| solver | MILP solver backend to use. Currently only GUROBI is supported.|

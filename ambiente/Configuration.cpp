@@ -42,6 +42,16 @@ static bool TryParseVariableSelection(const std::string& value, VariableSelectio
     return false;
 }
 
+static bool TryParseMILPSolver(const std::string& value, MILPSolver& parsed)
+{
+    if (value == "GUROBI") { parsed = MILPSolver::GUROBI; return true; }
+    if (value == "CBC") { parsed = MILPSolver::CBC; return true; }
+    if (value == "SCIP") { parsed = MILPSolver::SCIP; return true; }
+    if (value == "CPLEX") { parsed = MILPSolver::CPLEX; return true; }
+    if (value == "NONE") { parsed = MILPSolver::NONE; return true; }
+    return false;
+}
+
 std::string SearchAlgorithmToString(SearchAlgorithm value)
 {
     switch (value)
@@ -67,6 +77,18 @@ std::string VariableSelectionToString(VariableSelection value)
     return "HIGH_INCUMBENT_COST";
 }
 
+std::string MILPSolverToString(MILPSolver value)
+{
+    switch (value)
+    {
+    case MILPSolver::GUROBI: return "GUROBI";
+    case MILPSolver::CBC: return "CBC";
+    case MILPSolver::SCIP: return "SCIP";
+    case MILPSolver::CPLEX: return "CPLEX";
+    }
+    return "NONE";
+}
+
 bool Configuration::Load(const std::string& fileName)
 {
     std::ifstream file(fileName);
@@ -79,7 +101,7 @@ bool Configuration::Load(const std::string& fileName)
         json j;
         file >> j;
 
-        if (!HasOnlyKeys(j, { "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical" }))
+        if (!HasOnlyKeys(j, { "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical", "milp" }))
             return false;
 
         if (j.contains("lagrangian"))
@@ -165,6 +187,20 @@ bool Configuration::Load(const std::string& fileName)
             numerical.minusInfinity = num.value("minusInfinity", numerical.minusInfinity);
 			numerical.epsilon = num.value("epsilon", numerical.epsilon);
         }
+
+        if (j.contains("milp"))
+        {
+            const json& lp = j["milp"];
+            if (!HasOnlyKeys(lp, { "enabled", "maxVariables", "solver" }))
+                return false;
+
+            //lagrangian.restart.enabled = restart.value("enabled", lagrangian.restart.enabled);
+            milp.enabled = lp.value("enabled", milp.enabled);
+            milp.maxVariables = lp.value("maxVariables", milp.maxVariables);
+            if (lp.contains("solver") && 
+                !TryParseMILPSolver(lp.value("solver", ""), milp.solver))
+                return false;
+			}
     }
     catch (...)
     {
