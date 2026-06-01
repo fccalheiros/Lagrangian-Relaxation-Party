@@ -160,6 +160,7 @@
   <ItemGroup>
     <ClInclude Include="..\ambiente\external\json.hpp" />
     <ClInclude Include="..\ambiente\Graph.h" />
+    <ClInclude Include="..\ambiente\Manager.h" />
     <ClInclude Include="..\ambiente\Solver.h" />
     <ClInclude Include="..\ambiente\BBTree.h" />
     <ClInclude Include="..\ambiente\BBTreeNode.h" />
@@ -183,6 +184,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\ambiente\Graph.cpp" />
+    <ClCompile Include="..\ambiente\Manager.cpp" />
     <ClCompile Include="..\ambiente\Solver.cpp" />
     <ClCompile Include="..\ambiente\BBTree.cpp" />
     <ClCompile Include="..\ambiente\Configuration.cpp" />

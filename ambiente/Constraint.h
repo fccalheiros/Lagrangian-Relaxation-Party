@@ -26,7 +26,7 @@ public:
 protected:
 
 	float _rhs;
-	ConstraintSign _direction;
+	ConstraintSign _sense;
 	bool _deleted;
 	bool _covered;
 	int _key;
@@ -60,7 +60,7 @@ public:
 
 
 	float getRHS() const  { return _rhs; }
-	ConstraintSign  getDirection()  const { return _direction; }
+	ConstraintSign  getDirection()  const { return _sense; }
 	float getLagrangian() const { return _lagrangian; }
 	int getKey() const { return _key; }
 

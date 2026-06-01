@@ -71,6 +71,9 @@
     <ClInclude Include="..\ambiente\external\json.hpp">
       <Filter>External</Filter>
     </ClInclude>
+    <ClInclude Include="..\ambiente\Manager.h">
+      <Filter>Arquivos de Cabe�alho</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Mestrado.rc">
@@ -93,5 +96,6 @@
     <ClCompile Include="..\ambiente\Configuration.cpp" />
     <ClCompile Include="..\ambiente\ParallelSort.cpp" />
     <ClCompile Include="..\ambiente\Graph.cpp" />
+    <ClCompile Include="..\ambiente\Manager.cpp" />
   </ItemGroup>
 </Project>

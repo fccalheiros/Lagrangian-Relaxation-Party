@@ -1,8 +1,8 @@
 {
   "lagrangian": {
-    "maxIterations": 8000,
+    "maxIterations": 2000,
     "initialAlpha": 2,
-    "changeAlphaIterations": 300,
+    "changeAlphaIterations": 80,
     "stopGap": 2,
     "lambda": 0.5,
     "restart": {
@@ -34,5 +34,10 @@
   "numerical": {
     "plusInfinity": 1073610756.0,
     "minusInfinity": -1073610755.0
+  },
+  "milp": {
+	"enabled": true,
+	"maxVariables": 2000,
+	"solver":"GUROBI"
   }
 }

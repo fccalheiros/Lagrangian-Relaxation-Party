@@ -11,6 +11,7 @@
 
 #include "Variable.h"
 #include "Constraint.h"
+#include "Manager.h"
 #include "Solver.h"
 #include "ParallelSort.h"
 #include "PartitionedVector.h"
@@ -23,14 +24,6 @@ using VariableVector = PartitionedVector<Variable*, VariablePartitionPolicy>;
 using VariableIterator = VariableVector::iterator;
 
 typedef std::vector<Constraint*>::iterator ConstraintIterator;
-
-// =====================
-// Enums
-// =====================
-enum class Direction {
-    MAXIMIZE,
-    MINIMIZE
-};
 
 // =====================
 // Helper functor wrapper
@@ -50,7 +43,7 @@ public:
 // ============================================================
 // LagrangianManager
 // ============================================================
-class LagrangianManager {
+class LagrangianManager : public Manager {
 
 public:
     // ========================================================
@@ -65,8 +58,6 @@ public:
 
     std::vector<Variable*> _incumbentSolution;
 
-    Solver* _solver;
-
     // ========================================================
     // Counters
     // ========================================================
@@ -77,37 +68,16 @@ public:
     int _cutsFound;
     int _cutsRemoved;
 
-    int _totalVariaveis;
+    int _variableCount;
     int _countFixed;
     int _countFixedPartial;
 
     double _nonZeroCount = 0;
 
 protected:
-    // ========================================================
-    // Configuration
-    // ========================================================
-    Direction _direction;
-    Configuration* _config;
-
     // Sorting control
     size_t _max_sort_depth;
     std::shared_ptr<ParallelSorter> _sorter;
-
-    // Output accumulated during node execution.
-    std::stringstream _outputStream;
-
-private:
-    // ========================================================
-    // Bounds
-    // ========================================================
-    float _upperBound;
-    float _lowerBound;
-
-	// ========================================================
-	// Parallel execution control
-	// ========================================================
-    std::atomic<bool> _finalizationRequested = false;
 
 protected:
     
@@ -139,60 +109,26 @@ public:
     LagrangianManager(Configuration* config,
         Solver* solver,
         std::shared_ptr<ParallelSorter> sorter,
-        Direction direction = Direction::MINIMIZE,
+        ObjectiveSense  direction = ObjectiveSense ::MINIMIZE,
         size_t max_sort_depth = 4,
 		size_t estimated_variable_count = 50000
     );
 
     LagrangianManager(LagrangianManager* m);
 
-    virtual LagrangianManager* CopyAndClean(LagrangianManager* m);
+    LagrangianManager* CopyAndClean(Manager* m = nullptr) override;
 
     virtual ~LagrangianManager();
-
-    inline void SetSolver(Solver* solver) { _solver = solver; }
-
-    std::stringstream& GetOutputStream();
-    void ClearOutputStream();
 
     // ========================================================
     // Solve
     // ========================================================
-    virtual void Solve(float InitialCost, float KnownBound);
+    virtual void Solve(float InitialCost, float KnownBound) override;
 
-    inline bool OptimalFound() {
+    inline bool OptimalFound() override {
         return ((getUpperBound() - getLowerBound()) < _config->lagrangian.stopGap);
     }
-    // ========================================================
-    // Bound helpers
-    // ========================================================
-    inline void setUpperBound(float UB) { _upperBound = UB; }
-    inline void setLowerBound(float LB) { _lowerBound = LB; }
-
-    inline void setPrimalBound(float B) {
-        if (_direction == Direction::MINIMIZE) setUpperBound(B);
-        else setLowerBound(B);
-    }
-
-    inline void setDualBound(float B) {
-        if (_direction == Direction::MINIMIZE) setLowerBound(B);
-        else setUpperBound(B);
-    }
-
-    inline float getUpperBound() const { return _upperBound; }
-    inline float getLowerBound() const { return _lowerBound; }
-
-    inline float getPrimalBound() const {
-        if (_direction == Direction::MINIMIZE) return getUpperBound();
-        else return getLowerBound();
-    }
-
-    inline float getDualBound() const {
-        if (_direction == Direction::MINIMIZE) return getLowerBound();
-        else return getUpperBound();
-    }
-
-    inline Direction getDirection() const { return _direction; }
+    inline ObjectiveSense getDirection() const { return getObjectiveSense(); }
 
     // ========================================================
     // Variable operations
@@ -254,7 +190,7 @@ public:
     // ========================================================
     void StoreIncumbentfromBranchAndBound(VariableSet& set) { StoreIncumbent(set); }
     void AddToIncumbentfromBranchAndBound(Variable* var) { AddToIncumbent(var); }
-    virtual void SetVariableForBranch(Variable* v, short int value);
+    virtual void SetVariableForBranch(Variable* v, short int value) override;
 	virtual float ComputeChildPriority(Variable* v, short int value) const { 
 		float priority = value == 0 ?  (std::max)(- v->_lagrangianCost, 0.0f) : (std::max)(v->_lagrangianCost, 0.0f);
         return ( getLowerBound() + priority ); 
@@ -263,20 +199,11 @@ public:
     // ========================================================
     // Parallel execution control
     // ========================================================
-    void RequestFinalization() {
-		PROFILE_COUNTER("STATS", "FinalizationRequested");
-        _finalizationRequested.store(true); 
-		_outputStream << "Finalization requested." << std::endl;
-    }
-
-    bool IsFinalizationRequested() const { return _finalizationRequested.load(); }
-
-
     // ========================================================
     // Memory / lifecycle
     // ========================================================
-    void ReleaseRuntimeResources();
-    void GenerateProblem(char* arq);
+    void ReleaseRuntimeResources() override;
+    void GenerateProblem(char* arq) override;
 
     void CleanupDeletedConstraints();
     void CleanUpProblem();
@@ -293,11 +220,11 @@ public:
     void PrintLP(std::string filename);
     std::string PrintVariableVector(VariableSet s);
     void PrintLagrangian();
-    virtual void PrintSolution() {};
-    virtual void FinalStats();
-    inline double TotalRunTime() const { return _solver->TotalRunTime(); }
+    void PrintSolution() override {};
+    virtual void FinalStats() override;
+    inline double TotalRunTime() const override { return _solver->TotalRunTime(); }
 
-    inline virtual std::string DefaultFilePrefix() { return "LagrangianManager"; }
+    inline virtual std::string DefaultFilePrefix() override { return "LagrangianManager"; }
 
     void CheckConstraints(VariableSet& sol);
 
