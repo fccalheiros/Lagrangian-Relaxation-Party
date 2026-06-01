@@ -11,7 +11,7 @@
     }
   },
   "columnGeneration": {
-    "startIteration": 10001,
+    "pricingFrequency": 10001,
     "priceOutRatio": 0,
     "priceOutCutoff": 1073610756.0
   },
@@ -23,10 +23,10 @@
     "threads": 8
   },
   "fixing": {
-    "ratio": 0.91,
-    "step": 0.05,
-    "max": 0.5,
-    "cleanFactor": 0.0000001
+    "activationGapRatio": 0.91,
+    "fixingStep": 0.05,
+    "maxFixingRatio": 0.5,
+    "cleanupRatio": 0.0000001
   },
   "cuts": {
     "enabled": true

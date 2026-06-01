@@ -135,7 +135,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	if ( valor < LI ) 
 			return;               
 	_vezes1++;
-	if ( (LI/LS)  < _config->fixing.ratio) 
+	if ( (LI/LS)  < _config->fixing.activationGapRatio) 
 			return;
 	_vezes2++;
 	if ( ( LS - valor)  < static_cast<float>(_config->lagrangian.stopGap) ) 
@@ -172,11 +172,11 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	varInicioTeste  = varTeste;
 	varTesteAnt     = varFimTeste;
 	size_t total    = std::distance(varTeste, varFimTeste);
-	float passo     = static_cast<float>(_config->fixing.step);
+	float passo     = static_cast<float>(_config->fixing.fixingStep);
 	float acumulado = passo;
 	bool fixou      = true;
    
-	while ( fixou && (acumulado <= _config->fixing.max) ) {
+	while ( fixou && (acumulado <= _config->fixing.maxFixingRatio) ) {
 		fixou       = false;
 		varTeste = varInicioTeste + static_cast<size_t>(total * (1 - acumulado));
 		varFimTeste = varTesteAnt; 

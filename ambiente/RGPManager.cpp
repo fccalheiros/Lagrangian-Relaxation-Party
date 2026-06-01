@@ -271,17 +271,6 @@ void RGPManager::CreateVariable(GridIterator x1, GridIterator y1, GridIterator x
     var = new RGPVariable((float) custo,nome,*x1,*y1,*x2,*y2);
     CalculaSegmentos(var,*x1,*y1,*x2,*y2);
 
-    //float ratio = _config->columnGeneration.priceOutRatio;
-    //float factor = ((float)segVertical / (float)segHorizontal);
-
-    //to be reviewed - use a price out method
-    // at this time the price out method can only be called when all variables are already generated.
-    //if ( (factor < ratio) || ( (1/factor) < ratio) )
-    //   var->setPricedOut();
-    //else {
-    //    var->unsetPricedOut();
-    //    _colunas4++;
-    //}
     _colunas4++;
     InsertVariable(var);
     InsertVariableIntoConstraint(var);

@@ -737,7 +737,7 @@ void LagrangianManager::CleanUp() {
    
     if (getActiveVariablesCount() < 1000) return;
    
-    if ( ( (float)_countFixedPartial/(float)_totalVariaveis ) > _config->fixing.cleanFactor) {
+    if ( ( (float)_countFixedPartial/(float)_totalVariaveis ) > _config->fixing.cleanupRatio) {
        CleanUpProblem();
         _totalVariaveis -= _countFixedPartial;
         _countFixedPartial = 0;
