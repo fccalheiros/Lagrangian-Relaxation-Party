@@ -54,7 +54,6 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {
 
 	bool isAnyVariablePricedIn = false;
-	const double EPS = 1e-6;
 	std::priority_queue<float> heap;
 	float RelaxedSolutionCost = 0.0;
 	float limit = 0.0;
@@ -91,7 +90,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 				bestVar = vIt;
 			}
 
-			if (var->_lagrangianCost < limit - EPS) {
+			if (var->_lagrangianCost < limit - _config->numerical.epsilon) {
 				_manager->GetOutputStream() << "x" << var->getName() << " : " << var->getCost() << " -> " << var->_lagrangianCost << std::endl;
 				var->logicalPriceIn();
 				isAnyVariablePricedIn = true;
@@ -136,10 +135,10 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	if ( valor < LI ) 
 			return;               
 	_vezes1++;
-	if ( (LI/LS)  < _config->RATIO_TRY_FIX) 
+	if ( (LI/LS)  < _config->fixing.ratio) 
 			return;
 	_vezes2++;
-	if ( ( LS - valor)  < (float)_config->STOP_GAP ) 
+	if ( ( LS - valor)  < static_cast<float>(_config->lagrangian.stopGap) ) 
 			return;
 
 	PROFILE("GLOBAL", "FixVariables");
@@ -156,7 +155,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 
 	// disabled
 	//at first run a lowcost fixation algorithm
-	//float V2 = LS - (valor - _manager->GetMaxLagrangian(solRel)) - _config->STOP_GAP;
+	//float V2 = LS - (valor - _manager->GetMaxLagrangian(solRel)) - _config->lagrangian.stopGap;
 	VariableIterator vIt, vDummy;
 	_manager->GetActiveVariablesRange(vDummy, vIt);
 	size_t InitialTotal = std::distance(vDummy, vIt);
@@ -173,11 +172,11 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	varInicioTeste  = varTeste;
 	varTesteAnt     = varFimTeste;
 	size_t total    = std::distance(varTeste, varFimTeste);
-	float passo     = _config->STEP_TRY_FIX;
+	float passo     = static_cast<float>(_config->fixing.step);
 	float acumulado = passo;
 	bool fixou      = true;
    
-	while ( fixou && (acumulado <= _config->MAX_TRY_FIX) ) {
+	while ( fixou && (acumulado <= _config->fixing.max) ) {
 		fixou       = false;
 		varTeste = varInicioTeste + static_cast<size_t>(total * (1 - acumulado));
 		varFimTeste = varTesteAnt; 
@@ -197,11 +196,11 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 						soma += (*var)->_lagrangianCost;
 						contaVar++;
 						if (contaVar == CardinalityRestriction) break;
-						if (soma > LS - _config->STOP_GAP) break;
+						if (soma > LS - _config->lagrangian.stopGap) break;
 					}
 				}
 			}
-			if ( soma > LS - _config->STOP_GAP) {
+			if ( soma > LS - _config->lagrangian.stopGap) {
 				_manager->FixVariable(varTeste);
 				contaFixadas++;
 				fixou = true; 

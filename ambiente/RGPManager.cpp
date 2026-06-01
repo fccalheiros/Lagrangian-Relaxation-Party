@@ -26,8 +26,8 @@ RGPManager::RGPManager(Configuration* config,  Solver* solver, std::shared_ptr<P
     _numPoints(0),
     _gridSize(0)
 {
-    _cutoffForPricing = static_cast<float>(config->getIntegerValue("PRICEOUTCUTOFF"));
-    if (_cutoffForPricing == 0) _cutoffForPricing = config->PLUS00;
+    _cutoffForPricing = static_cast<float>(config->columnGeneration.priceOutCutoff);
+    if (_cutoffForPricing == 0) _cutoffForPricing = static_cast<float>(config->numerical.plusInfinity);
 }
 
 RGPManager::RGPManager(RGPManager* m) :
@@ -271,7 +271,7 @@ void RGPManager::CreateVariable(GridIterator x1, GridIterator y1, GridIterator x
     var = new RGPVariable((float) custo,nome,*x1,*y1,*x2,*y2);
     CalculaSegmentos(var,*x1,*y1,*x2,*y2);
 
-    //float ratio = stof(_config->getValue("PRICEOUTRATIO"));
+    //float ratio = _config->columnGeneration.priceOutRatio;
     //float factor = ((float)segVertical / (float)segHorizontal);
 
     //to be reviewed - use a price out method

@@ -11,10 +11,10 @@
 LagrangianRelaxation::LagrangianRelaxation(Configuration *config):
   Solver(config)
 {
-    _alfa = (float)config->INI_ALFA;
-    _lambda = config->LAMBDA;
+    _alfa = (float)config->lagrangian.initialAlpha;
+    _lambda = static_cast<float>(config->lagrangian.lambda);
     _naoMudouLI = 0;
-    _ultimoLI = config->MINUS00;
+    _ultimoLI = static_cast<float>(config->numerical.minusInfinity);
     _ultimoLIHeuristica = _ultimoLI;
     _fracionario = 0;
     _reStart = false;
@@ -187,7 +187,7 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
         _ultimoLI = LI;
     }
   
-    if ( _naoMudouLI == _config->ITERATIONS_CHANGE_ALFA ) {   
+    if ( _naoMudouLI == _config->lagrangian.changeAlphaIterations ) {   
         _alfa = _lambda * _alfa;
         _naoMudouLI = 0;
     }
@@ -234,16 +234,6 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
 /* Comeco da heuristica para obtencao de solucao viavel */
 /********************************************************/
 
-//bool LagrangianRelaxation::TemIntercessao(VariableSet &solHeu, Variable *var) {
-//
-//   for (unsigned int i=0; i < solHeu.size(); i++) {
-//
-//       if ( var->Intersect( solHeu[i] ) ) 
-//           return true;
-//   }
-//   return false;
-//
-//
 bool LagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 
     ConstraintIterator begin, end;
@@ -329,7 +319,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
 
 void LagrangianRelaxation::GenerateCuts(VariableSet &solRel) {
 
-    if (!_config->CUT_GENERATION) return;
+    if (!_config->cuts.enabled) return;
 
 	PROFILE("GLOBAL", "GenerateCuts");
 
@@ -362,7 +352,7 @@ bool LagrangianRelaxation::Price(VariableSet& relaxed) {
 
     VariableIterator vIt = relaxed.begin();
     VariableIterator vEnd = relaxed.end();
-    float max = _config->MINUS00;
+    float max = static_cast<float>(_config->numerical.minusInfinity);
 
     for (; vIt != vEnd; vIt++) {
         if ((*vIt)->_lagrangianCost > max)
@@ -418,12 +408,11 @@ void LagrangianRelaxation::ComputeReducedCosts(bool onlyActiveVariables) {
 bool LagrangianRelaxation::PricingTrigger() {
 
     // only to test, decide later the best trigger for pricing
-	return (_iteracoes % _config->ITERATIONS_COLUMN_GENERATION == 0); 
+	return (_iteracoes >= _config->columnGeneration.startIteration); 
 }
 
 bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {
 	bool isAnyVariablePricedIn = false;
-    const double EPS = 1e-6;
     VariableIterator bestVar;
     double bestRC = 0.0;
 
@@ -442,7 +431,7 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
                 bestRC = rc;
                 bestVar = vFirst;
             }
-            if (rc < -EPS) {
+            if (rc < -_config->numerical.epsilon) {
 				_manager->MarkVariableForPriceIn(vFirst);
 				isAnyVariablePricedIn = true;
             }
@@ -464,13 +453,13 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
 /************* Teste de parada do Solver lagrangiano ************/
 bool LagrangianRelaxation::CheckStopCondition() { 
 
-    //if  ( ((_manager->getUpperBound() - _manager->getLowerBound()) < (float) _config->STOP_GAP) ||
-     if ( (_manager->OptimalFound()) || (_iteracoes > _config->MAX_ITERATIONS) ) {
+    //if  ( ((_manager->getUpperBound() - _manager->getLowerBound()) < (float) _config->lagrangian.stopGap) ||
+     if ( (_manager->OptimalFound()) || (_iteracoes > _config->lagrangian.maxIterations) ) {
         return true; 
     }
 
-    else if (_config->RESTART) {
-        if ((_iteracoes % _config->RESTART_ITERATIONS) == 0)
+    else if (_config->lagrangian.restart.enabled) {
+        if ((_iteracoes % _config->lagrangian.restart.iterations) == 0)
             Restart();
     }
 
@@ -478,10 +467,10 @@ bool LagrangianRelaxation::CheckStopCondition() {
 };
 
 void LagrangianRelaxation::Restart() {
-    _alfa = (float)_config->INI_ALFA;
-    _lambda = _config->LAMBDA;
+    _alfa = (float)_config->lagrangian.initialAlpha;
+    _lambda = static_cast<float>(_config->lagrangian.lambda);
     _naoMudouLI = 0;
-    _ultimoLI = _config->MINUS00;
+    _ultimoLI = static_cast<float>(_config->numerical.minusInfinity);
     _ultimoLIHeuristica = _ultimoLI;
     _fracionario = 0;   
     _reStart = true;
@@ -492,7 +481,7 @@ void LagrangianRelaxation::Restart() {
 Variable* LagrangianRelaxation::ChooseBranchVariableLowLagrangian() {
 
     VariableIterator vIt, vEnd, vSelected;
-    float MIN = _config->PLUS00;
+    float MIN = static_cast<float>(_config->numerical.plusInfinity);
 
     _manager->GetActiveVariablesRange(vIt, vEnd);
 
@@ -534,7 +523,7 @@ Variable* LagrangianRelaxation::ChooseBranchVariableHighIncumbentCost() {
 
  Variable* LagrangianRelaxation::ChooseBranchVariable() {
 
-     if (_config->getValue("VARIABLESTRATEGY").compare("LOWLAGRANGIAN") == 0)
+     if (_config->branchAndBound.variableSelection == VariableSelection::LOW_LAGRANGIAN)
          return ChooseBranchVariableLowLagrangian();
 
      return ChooseBranchVariableHighIncumbentCost();

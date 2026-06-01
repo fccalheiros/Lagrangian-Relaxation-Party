@@ -19,8 +19,8 @@ LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std
 	_max_sort_depth(max_sort_depth),
     _sorter(sorter)
 {   
-    setLowerBound(_config->MINUS00);
-    setUpperBound(_config->PLUS00);
+    setLowerBound(static_cast<float>(_config->numerical.minusInfinity));
+    setUpperBound(static_cast<float>(_config->numerical.plusInfinity));
     _variables.reserve(estimated_variable_count);
    
 }
@@ -44,8 +44,8 @@ LagrangianManager* LagrangianManager::CopyAndClean(LagrangianManager* m) {
     }
     else 
     {
-        m->_upperBound           = _config->PLUS00;
-        m->_lowerBound           = _config->MINUS00;
+        m->_upperBound           = static_cast<float>(_config->numerical.plusInfinity);
+        m->_lowerBound           = static_cast<float>(_config->numerical.minusInfinity);
         m->_solver               = _solver;
         m->_direction            = _direction;
         m->_countConstraints     = 0;
@@ -201,7 +201,7 @@ void LagrangianManager::ResetLagrangianCosts() {
     for (; cIt != cEnd; cIt++) {
 		(*cIt)->setLagrangian(0.0f);
     }
-	setDualBound(_config->MINUS00);
+	setDualBound(static_cast<float>(_config->numerical.minusInfinity));
 }
 
 void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std::vector <Variable *> &solHeu, bool resHeuristica){
@@ -737,7 +737,7 @@ void LagrangianManager::CleanUp() {
    
     if (getActiveVariablesCount() < 1000) return;
    
-    if ( ( (float)_countFixedPartial/(float)_totalVariaveis ) > _config->CLEANFACTOR) {
+    if ( ( (float)_countFixedPartial/(float)_totalVariaveis ) > _config->fixing.cleanFactor) {
        CleanUpProblem();
         _totalVariaveis -= _countFixedPartial;
         _countFixedPartial = 0;
@@ -893,7 +893,7 @@ void LagrangianManager::CleanUpProblem() {
 
 void LagrangianManager::Restart() {
 
-    setLowerBound(_config->MINUS00);
+    setLowerBound(static_cast<float>(_config->numerical.minusInfinity));
     ConstraintIterator cIt,cItEnd;  
 
     GetConstraintRange(cIt,cItEnd);
@@ -920,7 +920,7 @@ void LagrangianManager::FinalStats() {
     _outputStream << "Cortes Removidos:  " << _cutsRemoved << std::endl;
     _outputStream << "Cortes Finais:     " << static_cast<int>(_cuts.size()) << std::endl;
 
-    if ( (LS-LI) < _config->STOP_GAP) 
+    if ( (LS-LI) < _config->lagrangian.stopGap) 
         _outputStream << "Optimality proved " << std::endl;
     else {
         _outputStream << "Optimality not proved " << std::endl;   

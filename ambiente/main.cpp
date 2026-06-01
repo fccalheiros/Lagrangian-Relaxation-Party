@@ -32,7 +32,7 @@ int originalMain (int argc, char * argv[]) {
         bbTree.GO();
         EndStats();
         AccumulatedScopedTimer::PrintReport();
-		std::string prefix = manager->DefaultFilePrefix() + "." + config->getValue("BRANCHSTRATEGY");
+		std::string prefix = manager->DefaultFilePrefix() + "." + SearchAlgorithmToString(config->branchAndBound.searchAlgorithm);
         std::string filename = prefix + ".txt";
         bbTree.Print(filename);
 		filename = prefix + ".sol";
@@ -101,7 +101,7 @@ Configuration* LoadConfig(const char* configFile) {
     Configuration* config = new Configuration();
 
     try {
-        if (!config->PARSE(configFile)) {
+        if (!config->Load(configFile)) {
             std::cout << "Unable to Parse File: " << configFile << std::endl;
             std::cout << "Using default values: " << std::endl;
         }

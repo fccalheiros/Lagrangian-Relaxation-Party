@@ -161,7 +161,7 @@ public:
     virtual void Solve(float InitialCost, float KnownBound);
 
     inline bool OptimalFound() {
-        return ((getUpperBound() - getLowerBound()) < _config->STOP_GAP);
+        return ((getUpperBound() - getLowerBound()) < _config->lagrangian.stopGap);
     }
     // ========================================================
     // Bound helpers

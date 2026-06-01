@@ -1,20 +1,38 @@
 {
-"MAX_ITERATIONS": "2000",
-"INI_ALFA":"2",
-"ITERATIONS_CHANGE_ALFA":"150",
-"STOP_GAP":"2",
-"MAX_DEPTH":"10",
-"RESTART":"false",
-"RESTART_ITERATIONS":"1001",
-"LAMBDA":"0.5",
-"RATIO_TRY_FIX":"0.91",
-"STEP_TRY_FIX":"0.05",
-"MAX_TRY_FIX": "0.5",
-"PLUS00":"1073610756.0",	
-"MINUS00":"-1073610755.0",
-"CLEANFACTOR":"0.0000001",
-"CUT_GENERATION":"true",
-"BRANCHSTRATEGY":"BFS",
-"VARIABLESTRATEGY":"HIGHINCUMBENTCOST",
-"PRICEOUTRATIO": "0"
+  "lagrangian": {
+    "maxIterations": 2000,
+    "initialAlpha": 2,
+    "changeAlphaIterations": 150,
+    "stopGap": 2,
+    "lambda": 0.5,
+    "restart": {
+      "enabled": false,
+      "iterations": 1001
+    }
+  },
+  "columnGeneration": {
+    "startIteration": 10001,
+    "priceOutRatio": 0,
+    "priceOutCutoff": 1073610756.0
+  },
+  "branchAndBound": {
+    "searchAlgorithm": "BFS",
+    "variableSelection": "HIGH_INCUMBENT_COST",
+    "maxDepth": 10,
+    "maxNodes": 500,
+    "threads": 0
+  },
+  "fixing": {
+    "ratio": 0.91,
+    "step": 0.05,
+    "max": 0.5,
+    "cleanFactor": 0.0000001
+  },
+  "cuts": {
+    "enabled": true
+  },
+  "numerical": {
+    "plusInfinity": 1073610756.0,
+    "minusInfinity": -1073610755.0
+  }
 }
