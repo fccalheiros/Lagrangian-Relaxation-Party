@@ -28,9 +28,6 @@ LagrangianRelaxation::~LagrangianRelaxation()
 {
 }
 
-void LagrangianRelaxation::setLagrangianManager(LagrangianManager *mes) {
-    Solver::setLagrangianManager(mes);
-}
 
 void LagrangianRelaxation::Inicializacao() {
   Solver::Inicializacao();
@@ -454,7 +451,6 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
 /************* Teste de parada do Solver lagrangiano ************/
 bool LagrangianRelaxation::CheckStopCondition() { 
 
-    //if  ( ((_manager->getUpperBound() - _manager->getLowerBound()) < (float) _config->lagrangian.stopGap) ||
      if ( (_manager->OptimalFound()) || (_iteracoes > _config->lagrangian.maxIterations) ) {
         return true; 
     }

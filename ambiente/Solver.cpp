@@ -1,5 +1,5 @@
 #include "Solver.h"
-#include "LagrangianManager.h"
+#include "Manager.h"
 #include <iomanip>
 #include <iostream>
 
@@ -17,8 +17,8 @@ Solver::Solver(Configuration * config) :
 
 Solver::~Solver() {}
 
-void Solver::setLagrangianManager(LagrangianManager *mes){
-	_manager = mes;
+void Solver::SetManager(LagrangianManager *manager){
+	_manager = manager;
 }
 
 void Solver::Inicializacao() { 
@@ -26,7 +26,7 @@ void Solver::Inicializacao() {
 };
 
 void Solver::Finalizacao() {
-	_manager->GetOutputStream() << std::fixed << std::setprecision(2)
+	((Manager *)_manager)->GetOutputStream() << std::fixed << std::setprecision(2)
 		<< "Execution time : " << _timer.ElapsedSeconds() << " s" << std::endl
 		<< "CPU time       : " << _timer.CpuElapsedSeconds() << " s" << std::endl
 		<< std::defaultfloat

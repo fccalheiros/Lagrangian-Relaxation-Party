@@ -24,8 +24,7 @@ BBTree::BBTree(LagrangianManager* manager, Solver* solver, Configuration* config
     SetBranchStrategy();
     _nodes.reserve(_config->branchAndBound.maxNodes);
     createEmptyNode(-1);
-    _nodes[0]._manager = manager;
-    _nodes[0]._solver = solver;
+    _nodes[0].Attach(manager, solver);
 	_priorityOpenNodes.push(0);
 }
 
@@ -190,9 +189,8 @@ void BBTree::PrepareNodeExecution(int node)
     if (node != 0) {
         int father = getFather(node);
         v = _nodes[father]._branchVariable;
-        _nodes[node]._manager = _nodes[father]._manager->CopyAndClean(NULL);
-        _nodes[node]._solver =  _nodes[father]._solver->getNew();
-        _nodes[node]._manager->SetSolver(_nodes[node]._solver);
+        _nodes[node].Attach(_nodes[father]._manager->CopyAndClean(NULL),
+                            _nodes[father]._solver->getNew());
         _nodes[node]._manager->SetVariableForBranch(v,_nodes[node]._value);
 		_nodes[node]._upperBound = getUpperBound();
         _nodes[node]._state = NodeState::EXECUTING;

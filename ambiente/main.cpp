@@ -22,7 +22,6 @@ int originalMain (int argc, char * argv[]) {
     RGPLagrangianRelaxation* solver = new RGPLagrangianRelaxation(config);
     auto sorter = std::make_shared<ParallelSorter>();
     RGPManager *manager = new RGPManager(config, solver, sorter);
-    solver->setLagrangianManager(manager);
     manager->GenerateProblem(argv[1]);
 
     BBTree bbTree(manager, solver, config);
