@@ -4,13 +4,13 @@
 #include <sstream>
 
 #include "Configuration.h"
+#include "LagrangianManager.h"
+#include "Solver.h"
 // ============================================================
 // Forward declarations
 // ============================================================
 
 class Variable;
-class LagrangianManager;
-class Solver;
 
 // ============================================================
 // BBTreeNode
@@ -127,6 +127,18 @@ public:
     void ClearOutputStream() {
         _outputStream.str("");
         _outputStream.clear();
+    }
+
+    // ========================================================
+    // Problem instances
+    // ========================================================
+
+    // Stores the node's manager/solver pair and links them in both directions.
+    void Attach(LagrangianManager* manager, Solver* solver) {
+        _manager = manager;
+        _solver = solver;
+        _manager->SetSolver(_solver);
+        _solver->SetManager(_manager);
     }
 
 protected:

@@ -195,4 +195,104 @@ struct VariablePartitionPolicy {
     }
 };
 
+
+template <class T> struct  CoverageEfficiencyComparator {
+public:
+    CoverageEfficiencyComparator() {}
+
+    bool  operator() (Variable* v1, Variable* v2) {
+        // Deve verificar se v1 e v2 sao "ativas" 
+        float cost1 = v1->_lagrangianCost / v1->getCoveredConstraints();
+        float cost2 = v2->_lagrangianCost / v2->getCoveredConstraints();
+
+        if (cost1 < cost2) {
+            if (cost2 > 0)
+                return true;
+        }
+        else if (cost2 < cost1) {
+            if (cost1 < 0)
+                return true;
+        }
+        else if (v1->_name < v2->_name)
+            return true;
+
+        return false;
+    }
+
+};
+
+
+template <class T = Variable*> struct  LessCost {
+public:
+
+    bool  operator() (Variable* v1, Variable* v2) {
+
+        float cost1 = v1->_cost;
+        float cost2 = v2->_cost;
+
+        if (cost1 < cost2) return true;
+
+        if (cost1 == cost2)
+            if (v1->_name < v2->_name) return true;
+
+        return false;
+    }
+
+};
+
+template <class T = Variable*> struct  GreaterCost {
+public:
+
+    bool  operator() (Variable* v1, Variable* v2) {
+        float cost1 = v1->_cost;
+        float cost2 = v2->_cost;
+
+        if (cost1 > cost2) return true;
+
+        if (cost1 == cost2)
+            if (v1->_name < v2->_name) return true;
+
+        return false;
+    }
+
+};
+
+template <class T = Variable*> struct  CompareLagrangian {
+public:
+
+    bool  operator() (Variable* v1, Variable* v2) {
+
+        // Deve verificar se v1 e v2 sao "ativas" 
+        float cost1 = v1->_lagrangianCost;
+        float cost2 = v2->_lagrangianCost;
+
+        if (cost1 < cost2) return true;
+
+        if (cost1 == cost2)
+            if (v1->_name < v2->_name) return true;
+
+        return false;
+    }
+
+};
+
+template <class T = Variable*> struct  NotCompareLagrangian {
+public:
+
+    bool  operator() (Variable* v1, Variable* v2) {
+        float cost1 = v1->_lagrangianCost;
+        float cost2 = v2->_lagrangianCost;
+
+        if (cost1 > cost2) return true;
+
+        if (cost1 == cost2)
+            if (v1->_name < v2->_name) return true;
+
+        return false;
+    }
+
+};
+
+
+
 #endif

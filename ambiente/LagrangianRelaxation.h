@@ -10,8 +10,6 @@ public:
 	LagrangianRelaxation(Configuration * config);
 
 	virtual ~LagrangianRelaxation();
-
-	virtual void setLagrangianManager(LagrangianManager *mes);
   
 	virtual void Inicializacao();
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);

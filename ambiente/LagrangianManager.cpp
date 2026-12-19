@@ -29,7 +29,7 @@ LagrangianManager::LagrangianManager(Configuration* config, std::shared_ptr<Para
 
 
 LagrangianManager::LagrangianManager(LagrangianManager* m)
-    : LagrangianManager(m->_config, m->_solver, m->_sorter, m->_sense, m->_max_sort_depth)
+    : LagrangianManager(m->_config, nullptr, m->_sorter, m->_sense, m->_max_sort_depth)
 {
     _nonZeroCount = m->_nonZeroCount;
     _variableCount = m->_variableCount; // ajuste específico
@@ -45,7 +45,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager) {
     {
         m->_upperBound           = static_cast<float>(_config->numerical.plusInfinity);
         m->_lowerBound           = static_cast<float>(_config->numerical.minusInfinity);
-        m->_solver               = _solver;
+        m->_solver               = nullptr;
         m->_sense            = _sense;
         m->_countConstraints     = 0;
         m->_countConstraintsND   = 0;
@@ -233,7 +233,7 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     float primalValue;
 	float newLowerBound;
       
-    _solver->setLagrangianManager(this);  
+    _solver->SetManager(this);  
     _solver->Inicializacao();
     setPrimalBound(KnownBound);
 
