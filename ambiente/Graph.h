@@ -9,7 +9,7 @@
 #include "Variable.h"
 #include "restricao_hash.h"
 
-class LagrangianManager;
+class Manager;
 
 /*
  * Auxiliary structure used by graph traversal algorithms.
@@ -64,8 +64,8 @@ public:
     void InsertEdge(int node1, int node2);
     void InsertEdge(Variable* node1, Variable* node2);
 
-    void FindCliques(LagrangianManager* manager, int minimum = 3);
-    void FindOddHoles(LagrangianManager* manager);
+    void FindCliques(Manager* manager, int minimum = 3);
+    void FindOddHoles(Manager* manager);
 
     void Print();
     void PrintNodes();

@@ -11,8 +11,8 @@
 
 
 
-RGPManager::RGPManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter)
-    : RGPManager(config, nullptr,sorter, ObjectiveSense ::MINIMIZE) 
+RGPManager::RGPManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction)
+    : RGPManager(config, nullptr, sorter, direction)
 {
 }
 
