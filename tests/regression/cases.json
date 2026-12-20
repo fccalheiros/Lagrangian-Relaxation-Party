@@ -6,6 +6,8 @@
     { "name": "w20h20n17i4__default",   "instance": "w20h20n17i4.pt", "config": "default.json" },
     { "name": "w20h20n18i5__default",   "instance": "w20h20n18i5.pt", "config": "default.json" },
     { "name": "w20h20n19i6__default",   "instance": "w20h20n19i6.pt", "config": "default.json" },
-    { "name": "w20h20n17i4__branching", "instance": "w20h20n17i4.pt", "config": "branching.json" }
+    { "name": "w20h20n17i4__branching", "instance": "w20h20n17i4.pt", "config": "branching.json" },
+    { "name": "w20h20n17i4__custom",    "instance": "w20h20n17i4.pt", "config": "custom.json" },
+    { "name": "w20h20n17i4__dfs",       "instance": "w20h20n17i4.pt", "config": "dfs.json" }
   ]
 }

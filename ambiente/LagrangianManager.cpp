@@ -5,17 +5,8 @@
 #include <fstream>
 
 LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction, size_t max_sort_depth, size_t estimated_variable_count):
-    Manager(config, solver, direction),
-    _countConstraints(0),
-    _countConstraintsND(0),
-    _cutsInserted(0),
-    _cutsFound(0),
-    _cutsRemoved(0),
-    _countFixed(0),
-    _countFixedPartial(0),
-    _variableCount(0),
-	_max_sort_depth(max_sort_depth),
-    _sorter(sorter)
+    Manager(config, solver, direction, sorter, max_sort_depth),
+    _countConstraintsND(0)
 {   
     setLowerBound(static_cast<float>(_config->numerical.minusInfinity));
     setUpperBound(static_cast<float>(_config->numerical.plusInfinity));
@@ -23,8 +14,8 @@ LagrangianManager::LagrangianManager(Configuration* config, Solver * solver, std
    
 }
 
-LagrangianManager::LagrangianManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter)
-    : LagrangianManager(config, nullptr, sorter, ObjectiveSense ::MINIMIZE, 4) {
+LagrangianManager::LagrangianManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction)
+    : LagrangianManager(config, nullptr, sorter, direction, 4) {
 }
 
 
@@ -109,9 +100,6 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager) {
 
 LagrangianManager::~LagrangianManager() {
     ReleaseRuntimeResources();
-    for (Variable* var : _incumbentSolution) {
-        delete var;
-	}
 }
 
 
@@ -284,6 +272,7 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
     vEnd = _incumbentSolution.end();
     for (; vIt != vEnd; vIt++) {
         if ((*vBranch)->_name == (*vIt)->_name) {
+            delete *vIt;
             _incumbentSolution.erase(vIt);
             break;
         }
@@ -369,127 +358,9 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
 }
 
 
-void LagrangianManager::FixVariable(VariableIterator var) {
-    _variables.MoveActiveToFixed(var);
-    _countFixed++;
-    _countFixedPartial++;
-}
-
-void LagrangianManager::UnfixVariable(VariableIterator var) {
-    auto* v = *var;
-
-    // Do nothing if variable is not fixed
-    if (!v->IsFixed()) return;
-
-    _variables.MoveFixedToActive(var);
-
-    _countFixed--;
-    _countFixedPartial--;
-}
-
-void LagrangianManager::PriceOutVariable(VariableIterator var) {
-    _variables.MoveActiveToPricedOut(var);
-}
-
-void LagrangianManager::PriceInVariable(VariableIterator var) {
-    auto* v = *var;
-
-    // Do nothing if variable is not priced-out
-    if (!v->IsPricedOut()) return;
-
-    _variables.MovePricedOutToActive(var);
-}
-
-void LagrangianManager::MarkVariableForPriceIn(VariableIterator var) {
-    (*var)->logicalPriceIn();
-}
-void LagrangianManager::MarkVariableForPriceOut(VariableIterator var) {
-    (*var)->logicalPriceOut();
-}
-
-void LagrangianManager::CommitPriceIn() {
-
-    auto count = _variables.CommitPriceIn(
-        [](Variable* v) {
-            return v->ShouldBeCommitted();
-        }
-    );
-
-    _outputStream << "Commited Price In Variables: " << count << std::endl;
-}
-
-void LagrangianManager::CommitPriceOut() {
-
-    auto count = _variables.CommitPriceOut(
-        [](Variable* v) {
-            return v->ShouldBeCommitted();
-        }
-    );
-
-    _outputStream << "Commited Price Out Variables: " << count << std::endl;
-}
-
-void LagrangianManager::InsertVariable(Variable *var) {
-    size_t i = _variables.size();
-    size_t j = _variables.capacity();
-    if ( i == j ) {
-        i = static_cast<size_t>(2 * i);
-        _variables.reserve(i);
-    }
-    _variables.push_back(var);
-}
-
-void LagrangianManager::InsertConstraint(Constraint *restricao) {
-    _constraints.push_back(restricao);
-    _countConstraints++;
-}
-
 void LagrangianManager::InsertConstraintND(Constraint *restricao) {
     _constraintsND.push_back(restricao);
     _countConstraintsND++;
-}
-
-// Use only with regular constraints 
-// Dont use with cuts
-void LagrangianManager::MarkConstraintForDeletion(Variable* var) {
-
-    int set = 0;
-    ConstraintIterator it = var->_constraints.begin();
-    ConstraintIterator end = var->_constraints.end();
-
-    for (; it != end; it++) {
-        (*it)->LogicalDelete();
-        set++;
-    }
-    _countConstraints = static_cast<int>(_constraints.size() - set);
-    _outputStream << "Restricoes Marcadas: " << set << std::endl;
-}
-
-
-void LagrangianManager::InsertCut(Constraint *constraint) {
-    ConstraintIterator begin;
-    ConstraintIterator end;
-    _cutsFound++;
-
-    for (GetCutsRange(begin, end); begin != end; begin++) {
-        if ( (*begin)->Compare(constraint) )
-            return; 
-    }
-
-    constraint->SortVariablesByName();
-    _cutsInserted++;
-    _cuts.push_back(constraint);
-}
-
-void LagrangianManager::RemoveVariable(VariableIterator &it) {
-      delete *it;
-      _variables.erase(it);
-}
-
-void LagrangianManager::RemoveConstraint(ConstraintIterator &it) {
-    delete *it;
-    _constraints.erase(it);
-    _countConstraints--;
 }
 
 void LagrangianManager::RemoveConstraintND(ConstraintIterator &it) {
@@ -498,71 +369,14 @@ void LagrangianManager::RemoveConstraintND(ConstraintIterator &it) {
     _countConstraintsND--;
 }
 
-void LagrangianManager::RemoveCut(ConstraintIterator &it) {
-    delete *it;
-    _cuts.erase(it);
-    _cutsRemoved++;
-}
-
-void LagrangianManager::GetActiveVariablesRange(VariableIterator& begin, VariableIterator& end   )
-{
-    auto range = _variables.ActiveRange();
-    begin = range.first;
-    end = range.second;
-}
-void LagrangianManager::GetZeroFixedVariablesRange(VariableIterator& begin, VariableIterator& end) {
-    auto range = _variables.FixedRange();
-    begin = range.first;
-    end = range.second;
-}
-
-void LagrangianManager::GetPricedOutVariablesRange(VariableIterator& begin, VariableIterator& end) {
-    auto range = _variables.PricedOutRange();
-    begin = range.first;
-    end = range.second;
-}
-
-void LagrangianManager::GetConstraintRange(ConstraintIterator &begin, ConstraintIterator &end){
-    begin = _constraints.begin();
-    end    = _constraints.end();
-}
-
 void LagrangianManager::GetNDConstraintRange(ConstraintIterator &begin, ConstraintIterator &end){
     begin = _constraintsND.begin();
     end    = _constraintsND.end();
 }
 
-void LagrangianManager::GetCutsRange(ConstraintIterator &begin, ConstraintIterator &end){
-    begin = _cuts.begin();
-    end    = _cuts.end();
-}
-
-Constraint * LagrangianManager::getConstraint (int i) {
-    return _constraints[i];
-}
-
 Constraint * LagrangianManager::getConstraintND (int i) {
     return _constraintsND[i];
 }
-
-Constraint * LagrangianManager::getCut (int i) {
-    return _cuts[i];
-}
-
-void LagrangianManager::CoveredConstraints(Variable *var, std::vector <Constraint *> &linhas) {
-
-    ConstraintIterator rest,fim;
-
-    linhas.erase(linhas.begin(),linhas.end());
-    GetConstraintRange(rest,fim); 
-
-    for (; rest != fim; rest++) {
-        if ( (*rest)->getCoefficient(var) != 0 ) 
-            linhas.push_back( (*rest) );
-    }
-
-}
-
 
 void LagrangianManager::PrintLagrangian() {
     unsigned int i = 0;
@@ -588,16 +402,6 @@ void LagrangianManager::ImprimeLP(FILE *saida) {
     std::string output = PrintLP();
     fwrite(output.c_str(), sizeof(char), output.size(), saida);
     fflush(saida);
-}
-
-std::string LagrangianManager::PrintVariableVector(VariableSet s) {
-    std::stringstream work;
-
-    VariableIterator vIt = s.begin();
-    for (; vIt != s.end(); vIt++) {
-        work << "x" << (*vIt)->getName() << " : " << (*vIt)->getCost() << " : " << (*vIt)->getLagrangianCost() <<  std::endl;
-    }
-    return work.str();
 }
 
 void LagrangianManager::PrintLP(std::string filename) {
@@ -733,43 +537,6 @@ void LagrangianManager::CleanUp() {
         _variableCount -= _countFixedPartial;
         _countFixedPartial = 0;
     }
-}
-
-void LagrangianManager::CleanupDeletedConstraints() {
-    
-    VariableIterator vIt, vEnd;
-    ConstraintIterator cIt, cFirst;
-	
-    // Remove from variables
-    for (GetActiveVariablesRange(vIt, vEnd); vIt != vEnd; ++vIt) {
-
-        auto& constraints = (*vIt)->_constraints;
-            
-        for (auto it = constraints.begin(); it != constraints.end(); ) {
-            if ((*it)->LogicalDeleted()) {
-                it = constraints.erase(it);
-            }
-            else {
-                ++it;
-            }
-        }
-    }
-
-	//remove from regular constraints
-    GetConstraintRange(cFirst, cIt);
-    for (; cIt != _constraints.begin(); ) {
-		auto current = std::prev(cIt);
-        if ((*current)->LogicalDeleted()) {
-            cIt =_constraints.erase(current);
-            --_countConstraints;
-        }
-        else
-        {
-            cIt = current;
-        }
-    
-    }
-
 }
 
 void LagrangianManager::CleanUpProblem() {
@@ -919,24 +686,6 @@ void LagrangianManager::FinalStats() {
 
 }
 
-void LagrangianManager::StoreIncumbent(VariableSet &sol) {
-
-    VariableIterator It;
-    
-    for (It = _incumbentSolution.begin(); It != _incumbentSolution.end(); It++)
-        delete* It;
-
-    _incumbentSolution.erase(_incumbentSolution.begin(), _incumbentSolution.end());
-
-    for (It = sol.begin(); It != sol.end(); It++)
-        _incumbentSolution.push_back((*It)->CopyAndClean(NULL));
-
-}
-
-void LagrangianManager::AddToIncumbent(Variable *var) {
-    _incumbentSolution.push_back(var->CopyAndClean(NULL));
-}
-
 
 void LagrangianManager::CheckConstraints(VariableSet& sol) {
 
@@ -973,68 +722,5 @@ void LagrangianManager::CheckConstraints(VariableSet& sol) {
         
     }
 
-}
-void LagrangianManager::TestVariableVector(){
-
-    VariableIterator vBegin, vIt, vEnd;
-    int i = 1;
-    for (GetActiveVariablesRange(vBegin, vIt); vIt != vBegin; vIt--) {
-        if (i % 7 == 0) {
-            FixVariable(vIt);
-        }
-        else if (i % 13 == 0) {
-            PriceOutVariable(vIt);
-        }
-        i++;
-    }
-
-    i = 1;
-    for (GetPricedOutVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
-        if (i % 11 == 0) {
-            MarkVariableForPriceIn(vIt);
-        }	
-        i++;    
-    }
-    CommitPriceIn();
-
-    i = 1;
-    for (GetActiveVariablesRange(vBegin, vIt); vIt != vBegin; vIt--) {
-        if (i % 23 == 0) {
-            MarkVariableForPriceOut(vIt);
-        }
-        i++;
-    }
-    CommitPriceOut();
-
-    int active = 0;
-    for (GetActiveVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
-        if ((*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de ativas: ";
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
-            return;
-        }
-        active++;
-    }
-
-    int fixed = 0;
-    for (GetZeroFixedVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
-        if (!(*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de fixas" << std::endl;
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut() ;
-            return;
-        }
-        fixed++;
-    }
-
-    int pricedout = 0;
-    for (GetPricedOutVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
-        if ((*vIt)->IsFixed() || !(*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de priced out" << std::endl;
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
-            return;
-        }
-        pricedout++;
-    }
-    _outputStream << std::endl << "vector ok. Active: " << active << " Fixed: " << fixed << " PricedOut: " << pricedout << std::endl;
 }
 

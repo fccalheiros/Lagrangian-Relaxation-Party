@@ -1,6 +1,6 @@
 #include "Graph.h"
 #include "Constraint.h"
-#include "LagrangianManager.h"
+#include "Manager.h"
 
 typedef std::map<Variable*, int, lessVariavel<Variable*>>::iterator VariableNodeIterator;
 
@@ -123,7 +123,7 @@ void Graph::DFS(int node) {
  * Iteratively selects high-degree nodes and attempts
  * to build maximal cliques from their neighborhoods.
  */
-void Graph::FindCliques(LagrangianManager* manager, int minimum) {
+void Graph::FindCliques(Manager* manager, int minimum) {
 
 	EnsureEdgeCapacity();
 
@@ -216,7 +216,7 @@ void Graph::FindCliques(LagrangianManager* manager, int minimum) {
 /*                Odd Cycle Cut                  */
 /*************************************************/
 
-void Graph::FindOddHoles(LagrangianManager* manager) {
+void Graph::FindOddHoles(Manager* manager) {
 
     
     int node;

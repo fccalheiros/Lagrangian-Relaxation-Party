@@ -496,13 +496,13 @@ Variable* LagrangianRelaxation::ChooseBranchVariableHighIncumbentCost() {
     VariableIterator vIt, vEnd, vSelected;
     VariableIterator vItAll, vEndAll;
 
-    if (_manager->_incumbentSolution.size() > 0) {
+    if (_manager->GetIncumbentSolution().size() > 0) {
 
-        std::sort(_manager->_incumbentSolution.begin(), _manager->_incumbentSolution.end(), GreaterCost <Variable*>());
+        std::sort(_manager->GetIncumbentSolution().begin(), _manager->GetIncumbentSolution().end(), GreaterCost <Variable*>());
 
         VariableIterator vIt, vEnd;
-        vIt = _manager->_incumbentSolution.begin();
-        vEnd = _manager->_incumbentSolution.end();
+        vIt = _manager->GetIncumbentSolution().begin();
+        vEnd = _manager->GetIncumbentSolution().end();
 
         for (; vIt != vEnd; vIt++) {
             _manager->GetActiveVariablesRange(vItAll, vEndAll);

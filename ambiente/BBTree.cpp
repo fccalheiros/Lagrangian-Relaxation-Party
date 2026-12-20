@@ -363,9 +363,9 @@ void BBTree::UpdateAncestorIncumbent(BBTreeNode* node, BBTreeNode* father, float
 
     if (UB < father->_upperBound) {
         father->_upperBound = UB;
-        father->_manager->StoreIncumbentfromBranchAndBound(node->_manager->_incumbentSolution);
+        father->_manager->StoreIncumbent(node->_manager->GetIncumbentSolution());
         if (node->_value == 1)
-            father->_manager->AddToIncumbentfromBranchAndBound(father->_branchVariable);
+            father->_manager->AddToIncumbent(father->_branchVariable);
     }
 
 }
@@ -380,7 +380,7 @@ void BBTree::UpdateNodePriority(int node) {
         return;
     }
     if ( _branchStrategy == SearchAlgorithm::DFS) {
-        _nodes[node]._priority = static_cast<float>(-(_nodes[node]._depth + 1/(_nodesCount+1))) ;
+        _nodes[node]._priority = static_cast<float>(-(_nodes[node]._depth - 1.0f/(_nodesCount+1))) ;
         return;
 	}
     if ( _branchStrategy == SearchAlgorithm::BEST_BOUND) {

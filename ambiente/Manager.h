@@ -1,12 +1,36 @@
 #pragma once
 
 #include <atomic>
+#include <algorithm>
+#include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
+
+#include "Variable.h"
+#include "PartitionedVector.h"
+#include "ParallelSort.h"
 
 class Solver;
 class Configuration;
-class Variable;
+
+using VariableVector = PartitionedVector<Variable*, VariablePartitionPolicy>;
+using VariableIterator = VariableVector::iterator;
+
+// =====================
+// Helper functor wrapper
+// =====================
+template<class Tp, class _Function>
+struct ConstraintVisitor {
+public:
+    ConstraintVisitor(_Function f) : _f(f) {}
+
+    void operator()(Tp& constraint) {
+        _f(constraint);
+    }
+
+    _Function _f;
+};
 
 enum class ObjectiveSense {
     MAXIMIZE,
@@ -29,9 +53,36 @@ protected:
 
     std::stringstream _outputStream;
 
+    std::vector<Variable*> _incumbentSolution;
+
+    // Sorting control
+    size_t _max_sort_depth;
+    std::shared_ptr<ParallelSorter> _sorter;
+
 public:
 
-    Manager(Configuration* config, Solver* solver = nullptr, ObjectiveSense sense = ObjectiveSense::MINIMIZE);
+    // Problem variables, partitioned into active, fixed-to-zero and priced-out ranges.
+    VariableVector _variables;
+
+    int _variableCount;
+    int _countFixed;
+    int _countFixedPartial;
+
+    std::vector<Constraint*> _constraints;
+
+    int _countConstraints;
+
+    std::vector<Constraint*> _cuts;
+
+    int _cutsInserted;
+    int _cutsFound;
+    int _cutsRemoved;
+
+    Manager(Configuration* config,
+        Solver* solver = nullptr,
+        ObjectiveSense sense = ObjectiveSense::MINIMIZE,
+        std::shared_ptr<ParallelSorter> sorter = nullptr,
+        size_t max_sort_depth = 4);
 
     virtual ~Manager();
 
@@ -53,7 +104,13 @@ public:
 
     virtual void SetVariableForBranch(Variable* v,short int value) = 0;
 
+    // Priority of the child created by fixing v to value; lower values are explored first.
+    virtual float ComputeChildPriority(Variable* v, short int value) const { return getLowerBound(); }
+
     virtual void PrintSolution() {}
+
+    // Resets the method state so the node can be solved again from scratch.
+    virtual void Restart() = 0;
 
     virtual void FinalStats() = 0;
 
@@ -88,6 +145,157 @@ public:
     float getDualBound() const;
 
     ObjectiveSense getObjectiveSense() const;
+
+    // =====================================================
+    // Variables
+    // =====================================================
+
+    void InsertVariable(Variable* var);
+
+    void RemoveVariable(VariableIterator& it);
+
+    void FixVariable(VariableIterator var);
+
+    void UnfixVariable(VariableIterator var);
+
+    void PriceOutVariable(VariableIterator var);
+
+    void PriceInVariable(VariableIterator var);
+
+    void MarkVariableForPriceIn(VariableIterator var);
+
+    void MarkVariableForPriceOut(VariableIterator var);
+
+    void CommitPriceIn();
+
+    void CommitPriceOut();
+
+    int getActiveVariablesCount() const { return _variables.ActiveCount(); }
+
+    int getZeroFixedVariablesCount() const { return _variables.FixedCount(); }
+
+    int getPricedOutVariablesCount() const { return _variables.PricedOutCount(); }
+
+    void GetActiveVariablesRange(VariableIterator& begin, VariableIterator& end);
+
+    void GetZeroFixedVariablesRange(VariableIterator& begin, VariableIterator& end);
+
+    void GetPricedOutVariablesRange(VariableIterator& begin, VariableIterator& end);
+
+    void TestVariableVector();
+
+    std::string PrintVariableVector(const std::vector<Variable*>& s);
+
+    // =====================================================
+    // Variable sorting utilities
+    // =====================================================
+
+    template <class StrictWeakOrdering>
+    void NthElementCustom(int rank, StrictWeakOrdering comp) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        if (std::distance(begin, end) > rank) {
+            std::nth_element(begin, begin + rank, end, comp);
+            std::sort(begin, begin + rank, comp);
+        }
+        else
+            std::sort(begin, end, comp);
+    }
+
+    template <class StrictWeakOrdering>
+    void SortActiveVariables(StrictWeakOrdering comp, SortMode mode = SortMode::SEQUENTIAL_MERGE) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        _sorter->Sort(begin, end, comp, mode);
+    }
+
+    template <class RandomAccessIterator, class StrictWeakOrdering>
+    void pop_heap_t(RandomAccessIterator last, StrictWeakOrdering comp) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        std::pop_heap(begin, last, comp);
+    }
+
+    template <class StrictWeakOrdering>
+    void make_heap_t(StrictWeakOrdering comp) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        std::make_heap(begin, end, comp);
+    }
+
+    template <class StrictWeakOrdering>
+    void sort_heap_t(StrictWeakOrdering comp) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        std::sort_heap(begin, end, comp);
+    }
+
+    template <class F>
+    F for_each_variable(F f) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        return for_each(begin, end, f);
+    }
+
+    // =====================================================
+    // Constraints
+    // =====================================================
+
+    void InsertConstraint(Constraint* restricao);
+
+    void RemoveConstraint(ConstraintIterator& it);
+
+    void MarkConstraintForDeletion(Variable* var);
+
+    void CleanupDeletedConstraints();
+
+    void GetConstraintRange(ConstraintIterator& begin, ConstraintIterator& end);
+
+    Constraint* getConstraint(int i);
+
+    void CoveredConstraints(Variable* var, std::vector<Constraint*>& linhas);
+
+    template <class _Function>
+    _Function for_each_constraint(_Function __f) {
+        ConstraintIterator begin, end;
+        GetConstraintRange(begin, end);
+        ConstraintVisitor<Constraint*, _Function> tmp =
+            for_each(begin, end, ConstraintVisitor<Constraint*, _Function>(__f));
+        return tmp._f;
+    }
+
+    // =====================================================
+    // Cuts
+    // =====================================================
+
+    void InsertCut(Constraint* constraint);
+
+    void RemoveCut(ConstraintIterator& it);
+
+    void GetCutsRange(ConstraintIterator& begin, ConstraintIterator& end);
+
+    Constraint* getCut(int i);
+
+    template <class _Function>
+    _Function for_each_cut(_Function __f) {
+        ConstraintIterator begin, end;
+        GetCutsRange(begin, end);
+        ConstraintVisitor<Constraint*, _Function> tmp =
+            for_each(begin, end, ConstraintVisitor<Constraint*, _Function>(__f));
+        return tmp._f;
+    }
+
+    // =====================================================
+    // Incumbent
+    // =====================================================
+
+    // Replaces the incumbent with copies of the given variables.
+    void StoreIncumbent(const std::vector<Variable*>& solution);
+
+    // Appends a copy of the variable to the incumbent.
+    void AddToIncumbent(Variable* var);
+
+    std::vector<Variable*>& GetIncumbentSolution();
 
     // =====================================================
     // Output

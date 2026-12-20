@@ -41,6 +41,10 @@ Variable* Variable::CopyAndClean(Variable* v) {
     return v;
 }
 
+void Variable::Print(std::ostream& out) const {
+    out << "x" << _name << " : " << _cost << " : " << _lagrangianCost << std::endl;
+}
+
 void Variable::addConstraint(Constraint* constraint) {
 
     if (_constraints.size() == _constraints.capacity()) {
