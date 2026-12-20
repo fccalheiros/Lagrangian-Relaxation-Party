@@ -1,0 +1,50 @@
+Fantasy Number: 4
+Index:0 Left: 1 Right: 2
+Branch Variable: 175
+Value:45
+UB: 398
+LB: 394.831
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 2
+Index:1 Left: 3 Right: 4
+Branch Variable: 3050
+Value:44
+UB: 398
+LB: 395.041
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 1
+Index:3 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 401.561
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 3
+Index:4 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 398.286
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 5
+Index:2 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 398.194
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------

@@ -1,0 +1,334 @@
+<#
+.SYNOPSIS
+    Regression test: runs every case listed in cases.json and compares the
+    normalized outputs against a baseline.
+
+.DESCRIPTION
+    Each case runs in its own folder under output\<case>. The tree (.txt),
+    solution (.sol) and console output are normalized (timings, thread ids,
+    wall-clock times and the profiling report are removed) and compared with
+    the baseline. A summary (status, value, nodes, iterations) is also
+    extracted and compared.
+
+    Baseline sources:
+      - default: the stored references in references\<case>;
+      - -BaselineCommit: the given commit is extracted, built (Release x64)
+        and run in a temporary folder, which is deleted at the end. Cases,
+        configs and instances always come from the current working tree.
+
+    With -UpdateReferences the normalized outputs replace the stored
+    references. Previous references are deleted first: all of them when no
+    -Case filter is given, otherwise only the selected cases.
+
+    Exit code: 0 when every case matches, 1 otherwise.
+
+.PARAMETER Exe
+    Path to the Mestrado executable to test (use a Release build).
+
+.PARAMETER UpdateReferences
+    Regenerate the stored references instead of comparing.
+
+.PARAMETER BaselineCommit
+    Commit (hash, branch or tag) used as baseline instead of the stored references.
+
+.PARAMETER WindowsSdkVersion
+    Windows SDK used to build the baseline commit. Default: latest installed.
+
+.PARAMETER Case
+    Optional list of case names (as in cases.json) to run.
+
+.EXAMPLE
+    .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe
+
+.EXAMPLE
+    .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe -BaselineCommit c04aee7
+
+.EXAMPLE
+    .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe -UpdateReferences
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Exe,
+
+    [switch]$UpdateReferences,
+
+    [string]$BaselineCommit,
+
+    [string]$WindowsSdkVersion,
+
+    [string[]]$Case
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+if ($UpdateReferences -and $BaselineCommit) {
+    throw '-UpdateReferences and -BaselineCommit cannot be used together.'
+}
+
+$root          = $PSScriptRoot
+$repoRoot      = (Resolve-Path (Join-Path $root '..\..')).Path
+$instancesDir  = Join-Path $repoRoot 'Instances'
+$configsDir    = Join-Path $root 'configs'
+$referencesDir = Join-Path $root 'references'
+$outputDir     = Join-Path $root 'output'
+$exePath       = (Resolve-Path $Exe).Path
+
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$ansi      = [System.Text.Encoding]::Default
+
+$normalizedFiles = @('tree.txt', 'solution.sol', 'stdout.txt', 'summary.json')
+
+# Returns the lines of a program output file without run-dependent content.
+function Get-NormalizedLines([string]$path) {
+    $result = New-Object System.Collections.Generic.List[string]
+    foreach ($line in [System.IO.File]::ReadAllLines($path, $ansi)) {
+        if ($line -match '={5,} PROFILING ={5,}') { break }
+        if ($line -match '(?i)(execution|cpu|run) time\s*:') { continue }
+        $result.Add(($line -replace '\[Thread \d+\] \d{2}:\d{2}:\d{2}\.\d+', '[Thread]'))
+    }
+    return ,$result.ToArray()
+}
+
+# Extracts the comparable results of a run from its raw console output.
+function Get-Summary([string]$stdoutPath, [int]$exitCode) {
+    $text = [System.IO.File]::ReadAllText($stdoutPath, $ansi)
+
+    $status = 'UNKNOWN'
+    $value  = $null
+    if ($text -match 'Branch End - Optimality proved : (\S+)') {
+        $status = 'PROVED'
+        $value  = $Matches[1]
+    }
+    elseif ($text -match 'Branch End - Optimality not proved - Best Bound: (\S+)') {
+        $status = 'NOT_PROVED'
+        $value  = $Matches[1]
+    }
+
+    $nodes = $null
+    if ($text -match 'Number of Nodes: (\d+)') { $nodes = [int]$Matches[1] }
+
+    $iterations = $null
+    if ($text -match '(?m)^GLOBAL\s+SolveRelaxation\s+(\d+)') { $iterations = [int]$Matches[1] }
+
+    return [ordered]@{
+        exitCode   = $exitCode
+        status     = $status
+        value      = $value
+        nodes      = $nodes
+        iterations = $iterations
+    }
+}
+
+function Write-Lines([string]$path, [string[]]$lines) {
+    [System.IO.File]::WriteAllLines($path, $lines, $utf8NoBom)
+}
+
+# Returns $null when both files are equal, otherwise a short description of the first difference.
+function Compare-NormalizedFile([string]$referencePath, [string]$actualPath) {
+    if (-not (Test-Path $referencePath)) { return 'missing reference' }
+    if (-not (Test-Path $actualPath))    { return 'missing output' }
+
+    $expected = [System.IO.File]::ReadAllLines($referencePath, $utf8NoBom)
+    $actual   = [System.IO.File]::ReadAllLines($actualPath, $utf8NoBom)
+    $count = [Math]::Min($expected.Length, $actual.Length)
+    for ($i = 0; $i -lt $count; $i++) {
+        if ($expected[$i] -ne $actual[$i]) { return "line $($i + 1)" }
+    }
+    if ($expected.Length -ne $actual.Length) {
+        return "length $($expected.Length) vs $($actual.Length)"
+    }
+    return $null
+}
+
+# Runs one case with the given executable in <outputRoot>\<case> and writes the normalized outputs there.
+function Invoke-Case($case, [string]$executable, [string]$outputRoot) {
+    $runDir = Join-Path $outputRoot $case.name
+    if (Test-Path $runDir) { Remove-Item $runDir -Recurse -Force }
+    New-Item -ItemType Directory -Path $runDir | Out-Null
+
+    $instancePath = Join-Path $instancesDir $case.instance
+    $configPath   = Join-Path $configsDir $case.config
+    $stdoutRaw    = Join-Path $runDir 'stdout.raw.log'
+    $stderrRaw    = Join-Path $runDir 'stderr.raw.log'
+
+    $process = Start-Process -FilePath $executable `
+        -ArgumentList @("`"$instancePath`"", "`"$configPath`"") `
+        -WorkingDirectory $runDir `
+        -RedirectStandardOutput $stdoutRaw `
+        -RedirectStandardError $stderrRaw `
+        -NoNewWindow -Wait -PassThru
+
+    $tree     = Get-ChildItem -Path $runDir -Filter '*.txt' | Select-Object -First 1
+    $solution = Get-ChildItem -Path $runDir -Filter '*.sol' | Select-Object -First 1
+
+    if ($tree)     { Write-Lines (Join-Path $runDir 'tree.txt')     (Get-NormalizedLines $tree.FullName) }
+    if ($solution) { Write-Lines (Join-Path $runDir 'solution.sol') (Get-NormalizedLines $solution.FullName) }
+    Write-Lines (Join-Path $runDir 'stdout.txt') (Get-NormalizedLines $stdoutRaw)
+
+    $summary = Get-Summary $stdoutRaw $process.ExitCode
+    Write-Lines (Join-Path $runDir 'summary.json') @(($summary | ConvertTo-Json))
+
+    return [pscustomobject]@{ RunDir = $runDir; Summary = $summary }
+}
+
+# Copies the normalized outputs of a run into a reference folder.
+function Save-Reference([string]$runDir, [string]$refDir) {
+    New-Item -ItemType Directory -Path $refDir -Force | Out-Null
+    foreach ($f in $normalizedFiles) {
+        $source = Join-Path $runDir $f
+        if (Test-Path $source) { Copy-Item $source (Join-Path $refDir $f) }
+    }
+}
+
+function Find-MSBuild {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (-not (Test-Path $vswhere)) { throw "vswhere not found: $vswhere" }
+    $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' |
+        Select-Object -First 1
+    if (-not $msbuild) { throw 'MSBuild not found.' }
+    return $msbuild
+}
+
+function Find-LatestWindowsSdk {
+    $includeDir = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Include'
+    $latest = Get-ChildItem -Path $includeDir -Directory |
+        Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+        Sort-Object { [version]$_.Name } -Descending |
+        Select-Object -First 1
+    if (-not $latest) { throw "No Windows SDK found in $includeDir" }
+    return $latest.Name
+}
+
+# Extracts the commit into <workDir>\src, builds it (Release x64) and returns the executable path.
+function Build-Commit([string]$commit, [string]$workDir) {
+    $sha = (& git -C $repoRoot rev-parse --verify "$commit^{commit}")
+    if ($LASTEXITCODE -ne 0 -or -not $sha) { throw "Invalid commit: $commit" }
+
+    $srcDir  = Join-Path $workDir 'src'
+    $zipPath = Join-Path $workDir 'src.zip'
+    & git -C $repoRoot archive --format=zip -o $zipPath $sha
+    if ($LASTEXITCODE -ne 0) { throw "git archive failed for $commit" }
+    Expand-Archive -Path $zipPath -DestinationPath $srcDir
+    Remove-Item $zipPath -Force
+
+    $sdk = $WindowsSdkVersion
+    if (-not $sdk) { $sdk = Find-LatestWindowsSdk }
+
+    $project = Join-Path $srcDir 'VSFiles\Mestrado.vcxproj'
+    $outDir  = Join-Path $workDir 'build\out\'
+    $intDir  = Join-Path $workDir 'build\obj\'
+
+    Write-Host "Building $commit ($sha) with Windows SDK $sdk ..."
+    $msbuild = Find-MSBuild
+    $buildLog = & $msbuild $project /t:Build /p:Configuration=Release /p:Platform=x64 `
+        "/p:WindowsTargetPlatformVersion=$sdk" "/p:OutDir=$outDir" "/p:IntDir=$intDir" /m /nologo /v:m
+    if ($LASTEXITCODE -ne 0) {
+        $buildLog | Write-Host
+        throw "Build failed for $commit"
+    }
+
+    $baselineExe = Join-Path $outDir 'Mestrado.exe'
+    if (-not (Test-Path $baselineExe)) { throw "Executable not found after build: $baselineExe" }
+    return [pscustomobject]@{ Sha = $sha; Exe = $baselineExe }
+}
+
+# ------------------------------------------------------------
+# Main
+# ------------------------------------------------------------
+
+$cases = (Get-Content -Raw -Path (Join-Path $root 'cases.json') | ConvertFrom-Json).cases
+if ($Case) {
+    $unknown = $Case | Where-Object { $cases.name -notcontains $_ }
+    if ($unknown) { throw "Unknown case(s): $($unknown -join ', ')" }
+    $cases = $cases | Where-Object { $Case -contains $_.name }
+}
+
+$tempDir = $null
+$failed = $false
+
+try {
+    $baselineDir = $referencesDir
+    $baselineLabel = 'stored references'
+
+    if ($BaselineCommit) {
+        $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ('lrp-regression-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $tempDir | Out-Null
+
+        $baseline = Build-Commit $BaselineCommit $tempDir
+        $baselineDir = Join-Path $tempDir 'references'
+        $baselineOutput = Join-Path $tempDir 'output'
+        $baselineLabel = "commit $BaselineCommit ($($baseline.Sha))"
+
+        foreach ($c in $cases) {
+            Write-Host "Running baseline $($c.name) ..."
+            $run = Invoke-Case $c $baseline.Exe $baselineOutput
+            Save-Reference $run.RunDir (Join-Path $baselineDir $c.name)
+        }
+    }
+
+    if ($UpdateReferences) {
+        if (-not $Case -and (Test-Path $referencesDir)) {
+            Remove-Item $referencesDir -Recurse -Force
+        }
+        foreach ($c in $cases) {
+            $refDir = Join-Path $referencesDir $c.name
+            if (Test-Path $refDir) { Remove-Item $refDir -Recurse -Force }
+        }
+    }
+
+    $rows = @()
+
+    foreach ($c in $cases) {
+        Write-Host "Running $($c.name) ..."
+        $run = Invoke-Case $c $exePath $outputDir
+        $result = 'EQUAL'
+
+        if ($UpdateReferences) {
+            Save-Reference $run.RunDir (Join-Path $referencesDir $c.name)
+            $result = 'UPDATED'
+        }
+        else {
+            $refDir = Join-Path $baselineDir $c.name
+            $differences = @()
+            foreach ($f in $normalizedFiles) {
+                $diff = Compare-NormalizedFile (Join-Path $refDir $f) (Join-Path $run.RunDir $f)
+                if ($diff) { $differences += "$f ($diff)" }
+            }
+            if ($differences.Count -gt 0) {
+                $result = 'DIFFERENT: ' + ($differences -join '; ')
+                $failed = $true
+            }
+        }
+
+        $s = $run.Summary
+        $rows += [pscustomobject]@{
+            Case       = $c.name
+            Exit       = $s.exitCode
+            Status     = $s.status
+            Value      = $s.value
+            Nodes      = $s.nodes
+            Iterations = $s.iterations
+            Result     = $result
+        }
+    }
+
+    Write-Host ''
+    if ($UpdateReferences) {
+        Write-Host "References updated from: $exePath"
+    }
+    else {
+        Write-Host "Baseline : $baselineLabel"
+        Write-Host "Candidate: $exePath"
+    }
+    $rows | Format-Table -AutoSize | Out-String -Width 4096 | Write-Host
+}
+finally {
+    if ($tempDir -and (Test-Path $tempDir)) {
+        Remove-Item $tempDir -Recurse -Force
+    }
+}
+
+if ($failed) { exit 1 }
+exit 0

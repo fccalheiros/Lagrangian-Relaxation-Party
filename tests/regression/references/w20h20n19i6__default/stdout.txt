@@ -1,0 +1,3215 @@
+------------------------------------------------------
+Parameters
+------------------------------------------------------
+
+    [lagrangian]
+        maxIterations=2000
+        initialAlpha=2
+        changeAlphaIterations=80
+        stopGap=2
+        lambda=0.5
+        restart.enabled=0
+        restart.iterations=1001
+
+    [columnGeneration]
+        pricingFrequency=10001
+        priceOutRatio=0
+        priceOutCutoff=1.07361e+09
+
+    [branchAndBound]
+        searchAlgorithm=BFS
+        variableSelection=HIGH_INCUMBENT_COST
+        maxDepth=10
+        maxNodes=500
+        threads=1
+
+    [fixing]
+        activationGapRatio=0.91
+        fixingStep=0.05
+        maxFixingRatio=0.5
+        cleanupRatio=1e-07
+
+    [cuts]
+        enabled=1
+
+    [numerical]
+        plusInfinity=1.07361e+09
+        minusInfinity=-1.07361e+09
+        epsilon=1e-06
+
+    [milp]
+        enabled=1
+        maxVariables=2000
+        solver = GUROBI
+------------------------------------------------------
+--------------------------------------------------------------------------------
+Branch & Bound starting 
+--------------------------------------------------------------------------------
+
+----------------------------------------------------------------
+   Starting root node [Thread]
+----------------------------------------------------------------
+Points 
+1 10
+2 3
+3 5
+4 13
+5 8
+6 18
+7 4
+8 7
+9 2
+10 12
+11 15
+12 11
+13 9
+14 17
+15 16
+16 1
+17 19
+18 14
+19 6
+X Grid
+0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
+Y Grid
+0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 
+
+Eliminated Constraints.
+Indice: 201 1 10
+Indice: 62 2 3
+Indice: 103 3 5
+Indice: 264 4 13
+Indice: 165 5 8
+Indice: 366 6 18
+Indice: 87 7 4
+Indice: 148 8 7
+Indice: 49 9 2
+Indice: 250 10 12
+Indice: 311 11 15
+Indice: 232 12 11
+Indice: 193 13 9
+Indice: 354 14 17
+Indice: 335 15 16
+Indice: 36 16 1
+Indice: 397 17 19
+Indice: 298 18 14
+Indice: 139 19 6
+
+Points: 19
+Original Variables: 15994
+Variables after first reduction: 13202
+Variables after second reduction: 5821
+Starting Variables: 5821
+Constraints: 400
+Not Nulls:      98917
+Variables after price out: 5821
+Commited Price Out Variables: 0
+
+0 : 1.07361e+09 --- -1.07361e+09 --- 0 --- 86 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 472 --- 5695
+CUTS: 9
+
+1 : 472 --- 86 --- 7.92684 --- 116.064 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 478 --- 5668
+CUTS: 16
+
+2 : 472 --- 116.064 --- 17.5561 --- 134.542 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 510 --- 5668
+CUTS: 22
+
+3 : 472 --- 134.542 --- 38.2879 --- 151.511 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 526 --- 5668
+CUTS: 26
+
+4 : 472 --- 151.511 --- 56.576 --- 173.898 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 466 --- 5695
+CUTS: 31
+
+5 : 466 --- 173.898 --- 82.3224 --- 206.254 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 496 --- 5668
+CUTS: 37
+
+6 : 466 --- 206.254 --- 115.548 --- 242.418 ---> 2
+Variables : 0 5821 5821
+CUTS: 44
+
+7 : 466 --- 242.418 --- 141.796 --- 185.255 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 522 --- 5765
+CUTS: 46
+
+8 : 466 --- 242.418 --- 137.151 --- 263.392 ---> 2
+Variables : 0 5821 5821
+CUTS: 56
+
+9 : 466 --- 263.392 --- 150.414 --- 271.46 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 482 --- 5695
+CUTS: 60
+
+10 : 466 --- 271.46 --- 160.374 --- 276.599 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 502 --- 5765
+CUTS: 66
+
+11 : 466 --- 276.599 --- 159.29 --- 282.696 ---> 2
+Variables : 0 5821 5821
+CUTS: 71
+
+12 : 466 --- 282.696 --- 163.013 --- 285.448 ---> 2
+Variables : 0 5821 5821
+CUTS: 77
+
+13 : 466 --- 285.448 --- 159.264 --- 285.097 ---> 2
+Variables : 0 5821 5821
+CUTS: 82
+
+14 : 466 --- 285.448 --- 177.777 --- 289.661 ---> 2
+Variables : 0 5821 5821
+CUTS: 81
+
+15 : 466 --- 289.661 --- 178.454 --- 300.656 ---> 2
+Variables : 0 5821 5821
+CUTS: 88
+
+16 : 466 --- 300.656 --- 196.843 --- 309.479 ---> 2
+Variables : 0 5821 5821
+CUTS: 83
+
+17 : 466 --- 309.479 --- 189.935 --- 311.041 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 474 --- 5675
+CUTS: 90
+
+18 : 466 --- 311.041 --- 221.436 --- 309.027 ---> 2
+Variables : 0 5821 5821
+CUTS: 86
+
+19 : 466 --- 311.041 --- 219.458 --- 319.584 ---> 2
+Variables : 0 5821 5821
+CUTS: 88
+
+20 : 466 --- 319.584 --- 209.766 --- 313.059 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 498 --- 5751
+CUTS: 94
+
+21 : 466 --- 319.584 --- 202.189 --- 319.532 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 460 --- 5527
+CUTS: 97
+
+22 : 460 --- 319.584 --- 234.969 --- 333.303 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 486 --- 5759
+CUTS: 86
+
+23 : 460 --- 333.303 --- 228.171 --- 340.823 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 464 --- 5695
+CUTS: 93
+
+24 : 460 --- 340.823 --- 238.13 --- 318.495 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 452 --- 5745
+CUTS: 89
+
+25 : 452 --- 340.823 --- 233.973 --- 328.629 ---> 2
+Variables : 0 5821 5821
+CUTS: 92
+
+26 : 452 --- 340.823 --- 222.274 --- 333.994 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 454 --- 5668
+CUTS: 95
+
+27 : 452 --- 340.823 --- 236.736 --- 316.514 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 502 --- 5668
+CUTS: 87
+
+28 : 452 --- 340.823 --- 231.094 --- 335.827 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 466 --- 5538
+CUTS: 90
+
+29 : 452 --- 340.823 --- 228.603 --- 339.064 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 482 --- 5582
+CUTS: 93
+
+30 : 452 --- 340.823 --- 235.942 --- 326.9 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 450 --- 5125
+CUTS: 79
+
+31 : 450 --- 340.823 --- 230.57 --- 339.998 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 478 --- 5125
+CUTS: 84
+
+32 : 450 --- 340.823 --- 244.96 --- 330.759 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 466 --- 5125
+CUTS: 79
+
+33 : 450 --- 340.823 --- 237.482 --- 349.066 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 472 --- 5125
+CUTS: 84
+
+34 : 450 --- 349.066 --- 268.699 --- 275.181 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 482 --- 5759
+CUTS: 77
+
+35 : 450 --- 349.066 --- 254.768 --- 324.568 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 3205
+CUTS: 80
+
+36 : 442 --- 349.066 --- 250.26 --- 328.721 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 4095
+CUTS: 85
+
+37 : 442 --- 349.066 --- 245.663 --- 341.522 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 450 --- 4800
+CUTS: 89
+
+38 : 442 --- 349.066 --- 250.326 --- 329.883 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 458 --- 5668
+CUTS: 81
+
+39 : 442 --- 349.066 --- 245.282 --- 349.337 ---> 2
+Variables : 0 5821 5821
+CUTS: 83
+
+40 : 442 --- 349.337 --- 276.816 --- 343.455 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3573
+CUTS: 69
+
+41 : 434 --- 349.337 --- 250.017 --- 316.895 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 2907
+CUTS: 71
+
+42 : 428 --- 349.337 --- 244.847 --- 331.593 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 456 --- 5125
+CUTS: 68
+
+43 : 428 --- 349.337 --- 241.449 --- 340.432 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 458 --- 5125
+CUTS: 69
+
+44 : 428 --- 349.337 --- 252.126 --- 316.971 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 456 --- 4375
+CUTS: 57
+
+45 : 428 --- 349.337 --- 246.373 --- 341.389 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 458 --- 5668
+CUTS: 60
+
+46 : 428 --- 349.337 --- 299.396 --- 249.908 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 446 --- 3788
+CUTS: 48
+
+47 : 428 --- 349.337 --- 287.545 --- 295.058 ---> 2
+Variables : 0 5821 5821
+CUTS: 51
+
+48 : 428 --- 349.337 --- 279.978 --- 333.697 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 5044
+CUTS: 53
+
+49 : 428 --- 349.337 --- 274.084 --- 325.986 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 472 --- 5125
+CUTS: 50
+
+50 : 428 --- 349.337 --- 262.648 --- 338.513 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 454 --- 5064
+CUTS: 54
+
+51 : 428 --- 349.337 --- 260.54 --- 337.604 ---> 2
+Variables : 0 5821 5821
+CUTS: 54
+
+52 : 428 --- 349.337 --- 253.225 --- 345.269 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 4799
+CUTS: 57
+
+53 : 428 --- 349.337 --- 274.179 --- 292.403 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 4863
+CUTS: 56
+
+54 : 428 --- 349.337 --- 256.976 --- 337.563 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 5540
+CUTS: 61
+
+55 : 428 --- 349.337 --- 272.184 --- 351.439 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 3867
+CUTS: 54
+
+56 : 428 --- 351.439 --- 259.733 --- 350.002 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3867
+CUTS: 61
+
+57 : 428 --- 351.439 --- 271.165 --- 301.842 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 450 --- 5540
+CUTS: 55
+
+58 : 428 --- 351.439 --- 255.718 --- 321.528 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 5569
+CUTS: 58
+
+59 : 428 --- 351.439 --- 254.726 --- 344.891 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 492 --- 5668
+CUTS: 63
+
+60 : 428 --- 351.439 --- 278.823 --- 292.805 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 448 --- 5436
+CUTS: 57
+
+61 : 428 --- 351.439 --- 266.015 --- 320.103 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 5436
+CUTS: 59
+
+62 : 428 --- 351.439 --- 264.499 --- 328.995 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 5569
+CUTS: 59
+
+63 : 428 --- 351.439 --- 243.145 --- 320.675 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3867
+CUTS: 61
+
+64 : 428 --- 351.439 --- 240.811 --- 332.432 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 3867
+CUTS: 66
+
+65 : 428 --- 351.439 --- 282.318 --- 318.779 ---> 2
+Variables : 0 5821 5821
+CUTS: 53
+
+66 : 428 --- 351.439 --- 271.513 --- 355.037 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3527
+CUTS: 61
+
+67 : 428 --- 355.037 --- 260.149 --- 320.13 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 5758
+CUTS: 57
+
+68 : 428 --- 355.037 --- 249.16 --- 338.762 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 452 --- 4869
+CUTS: 63
+
+69 : 428 --- 355.037 --- 267.779 --- 294.644 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 3214
+CUTS: 57
+
+70 : 428 --- 355.037 --- 260.608 --- 351.377 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 456 --- 5071
+CUTS: 62
+
+71 : 428 --- 355.037 --- 265.454 --- 332.772 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 2330
+CUTS: 62
+
+72 : 422 --- 355.037 --- 260.989 --- 344.173 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 440 --- 3299
+CUTS: 65
+
+73 : 422 --- 355.037 --- 277.711 --- 319.317 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 454 --- 4464
+CUTS: 63
+
+74 : 422 --- 355.037 --- 268.389 --- 341.236 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 458 --- 5665
+CUTS: 64
+
+75 : 422 --- 355.037 --- 264.695 --- 346.916 ---> 2
+Variables : 0 5821 5821
+CUTS: 71
+
+76 : 422 --- 355.037 --- 253.15 --- 343.845 ---> 2
+Variables : 0 5821 5821
+CUTS: 70
+
+77 : 422 --- 355.037 --- 303.291 --- 320.096 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 444 --- 4939
+CUTS: 54
+
+78 : 422 --- 355.037 --- 292.544 --- 348.502 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 440 --- 4911
+CUTS: 59
+
+79 : 422 --- 355.037 --- 276.97 --- 357.641 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 2372
+CUTS: 60
+
+80 : 422 --- 357.641 --- 275.805 --- 355.954 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 2394
+CUTS: 65
+
+81 : 422 --- 357.641 --- 278.132 --- 289.619 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 444 --- 5064
+CUTS: 57
+
+82 : 422 --- 357.641 --- 266.899 --- 336.512 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 3401
+CUTS: 62
+
+83 : 422 --- 357.641 --- 270.927 --- 355.642 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 3252
+CUTS: 60
+
+84 : 422 --- 357.641 --- 277.324 --- 329.893 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 3449
+CUTS: 53
+
+85 : 420 --- 357.641 --- 269.507 --- 353.989 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3451
+CUTS: 59
+
+86 : 420 --- 357.641 --- 275.063 --- 351.672 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3437
+CUTS: 62
+
+87 : 420 --- 357.641 --- 264.202 --- 353.52 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 3263
+CUTS: 64
+
+88 : 420 --- 357.641 --- 313.412 --- 253.474 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 452 --- 5220
+CUTS: 51
+
+89 : 420 --- 357.641 --- 301.172 --- 313.613 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 3768
+CUTS: 53
+
+90 : 420 --- 357.641 --- 292.201 --- 351.254 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 3874
+CUTS: 58
+
+91 : 420 --- 357.641 --- 292.059 --- 347.019 ---> 2
+Variables : 0 5821 5821
+CUTS: 59
+
+92 : 420 --- 357.641 --- 282.749 --- 362.545 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 1653
+CUTS: 65
+
+93 : 420 --- 362.545 --- 280.584 --- 348.542 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 476 --- 5751
+CUTS: 61
+
+94 : 420 --- 362.545 --- 269.157 --- 350.641 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 458 --- 5751
+CUTS: 64
+
+95 : 420 --- 362.545 --- 288.811 --- 344.307 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3033
+CUTS: 58
+
+96 : 420 --- 362.545 --- 279.421 --- 361.914 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 444 --- 4145
+CUTS: 64
+
+97 : 420 --- 362.545 --- 282.954 --- 353.59 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 444 --- 5803
+CUTS: 63
+
+98 : 420 --- 362.545 --- 269.434 --- 356.298 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 424 --- 5803
+CUTS: 66
+
+99 : 420 --- 362.545 --- 291.272 --- 337.938 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 3269
+CUTS: 62
+
+100 : 420 --- 362.545 --- 273.718 --- 353.719 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 424 --- 5600
+CUTS: 67
+
+101 : 420 --- 362.545 --- 283.639 --- 333.173 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 424 --- 3423
+CUTS: 65
+
+102 : 420 --- 362.545 --- 270.939 --- 356.777 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 3305
+CUTS: 72
+
+103 : 420 --- 362.545 --- 300.351 --- 336.839 ---> 2
+Variables : 0 5821 5821
+CUTS: 62
+
+104 : 420 --- 362.545 --- 287.269 --- 365.592 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 3271
+CUTS: 65
+
+105 : 420 --- 365.592 --- 281.707 --- 371.16 ---> 2
+Variables : 0 5821 5821
+CUTS: 69
+
+106 : 420 --- 371.16 --- 322.257 --- 293.976 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 2602
+CUTS: 53
+
+107 : 420 --- 371.16 --- 311.256 --- 345.567 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 3811
+CUTS: 57
+
+108 : 420 --- 371.16 --- 303.428 --- 329.097 ---> 2
+Variables : 0 5821 5821
+CUTS: 55
+
+109 : 420 --- 371.16 --- 297.761 --- 359.129 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 454 --- 5665
+CUTS: 59
+
+110 : 420 --- 371.16 --- 290.27 --- 368.462 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 3034
+CUTS: 63
+
+111 : 420 --- 371.16 --- 297.691 --- 361.054 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 2699
+CUTS: 55
+
+112 : 420 --- 371.16 --- 290.246 --- 367.816 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 2163
+CUTS: 59
+
+113 : 420 --- 371.16 --- 289.823 --- 365.434 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 450 --- 5751
+CUTS: 59
+
+114 : 420 --- 371.16 --- 281.951 --- 369.781 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 468 --- 5751
+CUTS: 63
+
+115 : 420 --- 371.16 --- 308.308 --- 332.262 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 418 --- 2655
+CUTS: 57
+
+116 : 418 --- 371.16 --- 302.354 --- 361.698 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 3949
+CUTS: 57
+
+117 : 418 --- 371.16 --- 295.94 --- 372.386 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 446 --- 5299
+CUTS: 58
+
+118 : 418 --- 372.386 --- 297.192 --- 341.302 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 3150
+CUTS: 57
+
+119 : 418 --- 372.386 --- 285.355 --- 364.279 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 2974
+CUTS: 61
+
+120 : 418 --- 372.386 --- 293.559 --- 374.643 ---> 2
+Variables : 0 5821 5821
+CUTS: 65
+
+121 : 418 --- 374.643 --- 289.917 --- 370.638 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 5288
+CUTS: 70
+
+122 : 418 --- 374.643 --- 278.415 --- 360.676 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 4917
+CUTS: 73
+
+123 : 418 --- 374.643 --- 276.941 --- 364.625 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 440 --- 3784
+CUTS: 76
+
+124 : 418 --- 374.643 --- 284.117 --- 368.396 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 2180
+CUTS: 76
+
+125 : 418 --- 374.643 --- 286.674 --- 368.485 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 2933
+CUTS: 75
+
+126 : 418 --- 374.643 --- 289.123 --- 338.688 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 3911
+CUTS: 67
+
+127 : 418 --- 374.643 --- 284.095 --- 361.065 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 3661
+CUTS: 72
+
+128 : 418 --- 374.643 --- 287.904 --- 374.297 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3441
+CUTS: 76
+
+129 : 418 --- 374.643 --- 296.731 --- 322.238 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 3044
+CUTS: 61
+
+130 : 418 --- 374.643 --- 291.6 --- 358.343 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 2396
+CUTS: 66
+
+131 : 418 --- 374.643 --- 290.99 --- 368.613 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 2985
+CUTS: 64
+
+132 : 418 --- 374.643 --- 285.63 --- 371.986 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 444 --- 5319
+CUTS: 68
+
+133 : 418 --- 374.643 --- 302.364 --- 350.894 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 3820
+CUTS: 58
+
+134 : 418 --- 374.643 --- 293.742 --- 367.886 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 3841
+CUTS: 64
+
+135 : 418 --- 374.643 --- 291.745 --- 377.365 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3820
+CUTS: 71
+
+136 : 418 --- 377.365 --- 296.766 --- 339.492 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 432 --- 4952
+CUTS: 68
+
+137 : 418 --- 377.365 --- 291.777 --- 368.252 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3775
+CUTS: 71
+
+138 : 418 --- 377.365 --- 296.925 --- 368.166 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 5034
+CUTS: 75
+
+139 : 418 --- 377.365 --- 287.724 --- 367.122 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 4918
+CUTS: 82
+
+140 : 418 --- 377.365 --- 295.377 --- 374.92 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 3764
+CUTS: 84
+
+141 : 418 --- 377.365 --- 285.871 --- 372.461 ---> 2
+Variables : 0 5821 5821
+CUTS: 88
+
+142 : 418 --- 377.365 --- 302.389 --- 346.171 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3733
+CUTS: 84
+
+143 : 418 --- 377.365 --- 293.518 --- 375.572 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 424 --- 3899
+CUTS: 92
+
+144 : 418 --- 377.365 --- 296.828 --- 355.648 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 2863
+CUTS: 84
+
+145 : 418 --- 377.365 --- 291.298 --- 370.852 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 436 --- 3763
+CUTS: 86
+
+146 : 418 --- 377.365 --- 294.881 --- 357.367 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 2563
+CUTS: 87
+
+147 : 418 --- 377.365 --- 290.3 --- 374.442 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 422 --- 3442
+CUTS: 95
+
+148 : 418 --- 377.365 --- 305.769 --- 362.358 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 1751
+CUTS: 81
+
+149 : 418 --- 377.365 --- 295.534 --- 377.171 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 416 --- 3455
+CUTS: 82
+
+150 : 416 --- 377.365 --- 306.659 --- 361.15 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 442 --- 2515
+CUTS: 81
+
+151 : 416 --- 377.365 --- 298.314 --- 377.726 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 420 --- 2394
+CUTS: 89
+
+152 : 416 --- 377.726 --- 296.129 --- 377.481 ---> 2
+Variables : 0 5821 5821
+CUTS: 83
+
+153 : 416 --- 377.726 --- 292.517 --- 378.323 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 438 --- 5296
+CUTS: 87
+
+154 : 416 --- 378.323 --- 291.949 --- 371.991 ---> 2
+Variables : 0 5821 5821
+CUTS: 89
+
+155 : 416 --- 378.323 --- 286.95 --- 369.645 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 3024
+CUTS: 88
+
+156 : 416 --- 378.323 --- 288.149 --- 367.527 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 4829
+CUTS: 89
+
+157 : 416 --- 378.323 --- 282.249 --- 368.986 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 430 --- 2970
+CUTS: 92
+
+158 : 416 --- 378.323 --- 321.876 --- 363.427 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 426 --- 2278
+CUTS: 76
+
+159 : 416 --- 378.323 --- 313.218 --- 368.671 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 2100
+CUTS: 75
+
+160 : 416 --- 378.323 --- 306.456 --- 383.287 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 434 --- 3139
+CUTS: 78
+
+161 : 416 --- 383.287 --- 307.315 --- 380.986 ---> 2
+Variables : 0 5821 5821
+Primal Solution Found: 428 --- 2308
+CUTS: 78
+
+162 : 416 --- 383.287 --- 300.456 --- 386.116 ---> 2
+Variables : 0 5821 5821
+** Fixa Variaveis **
+Fixadas: 145
+Maior porcentual 0.0249098
+Primeira Fixacao - Fator =  0.921363
+Total: 5821
+Primal Solution Found: 440 --- 4058
+CUTS: 82
+CUTS after reduction: 69
+
+163 : 416 --- 386.116 --- 312.289 --- 357.636 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 434 --- 4322
+CUTS: 74
+
+164 : 416 --- 386.116 --- 306.897 --- 383.138 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 424 --- 2178
+CUTS: 78
+
+165 : 416 --- 386.116 --- 302.49 --- 380.805 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 418 --- 2200
+CUTS: 81
+
+166 : 416 --- 386.116 --- 298.503 --- 382.214 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 438 --- 4058
+CUTS: 87
+
+167 : 416 --- 386.116 --- 294.956 --- 382.744 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 422 --- 2544
+CUTS: 94
+
+168 : 416 --- 386.116 --- 323.333 --- 367.476 ---> 2
+Variables : 145 5676 5676
+Primal Solution Found: 438 --- 3070
+CUTS: 74
+
+169 : 416 --- 386.116 --- 318.507 --- 389.805 ---> 2
+Variables : 145 5676 5676
+** Fixa Variaveis **
+Fixadas: 487
+Maior porcentual 0.0857999
+Total: 5676
+Primal Solution Found: 428 --- 3445
+CUTS: 77
+CUTS after reduction: 65
+
+170 : 416 --- 389.805 --- 318.166 --- 389.957 ---> 2
+Variables : 632 5189 5189
+** Fixa Variaveis **
+Fixadas: 125
+Porcentual 0.0240894
+Total: 5189
+Primal Solution Found: 422 --- 2325
+CUTS: 71
+CUTS after reduction: 65
+
+171 : 416 --- 389.957 --- 303.058 --- 377.17 ---> 2
+Variables : 757 5064 5064
+CUTS: 73
+
+172 : 416 --- 389.957 --- 307.631 --- 376.746 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 438 --- 4573
+CUTS: 71
+
+173 : 416 --- 389.957 --- 302.2 --- 385.292 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 440 --- 3024
+CUTS: 74
+
+174 : 416 --- 389.957 --- 317.519 --- 375.587 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 436 --- 3813
+CUTS: 72
+
+175 : 416 --- 389.957 --- 310.595 --- 387.214 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 432 --- 2016
+CUTS: 78
+
+176 : 416 --- 389.957 --- 302.963 --- 386.341 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 442 --- 3922
+CUTS: 79
+
+177 : 416 --- 389.957 --- 310.423 --- 383.576 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 422 --- 2187
+CUTS: 75
+
+178 : 416 --- 389.957 --- 306.551 --- 387.692 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 426 --- 4342
+CUTS: 80
+
+179 : 416 --- 389.957 --- 299.912 --- 382.434 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 418 --- 2431
+CUTS: 81
+
+180 : 416 --- 389.957 --- 299.188 --- 381.294 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 422 --- 2713
+CUTS: 88
+
+181 : 416 --- 389.957 --- 296.315 --- 380.636 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 426 --- 4185
+CUTS: 89
+
+182 : 416 --- 389.957 --- 325.663 --- 367.25 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 426 --- 2556
+CUTS: 75
+
+183 : 416 --- 389.957 --- 317.24 --- 382.648 ---> 2
+Variables : 757 5064 5064
+Primal Solution Found: 432 --- 2091
+CUTS: 78
+
+184 : 416 --- 389.957 --- 309.56 --- 391.193 ---> 2
+Variables : 757 5064 5064
+** Fixa Variaveis **
+Fixadas: 72
+Porcentual 0.014218
+Total: 5064
+Primal Solution Found: 430 --- 4051
+CUTS: 84
+CUTS after reduction: 67
+
+185 : 416 --- 391.193 --- 315.918 --- 363.939 ---> 2
+Variables : 829 4992 4992
+Primal Solution Found: 428 --- 2322
+CUTS: 72
+
+186 : 416 --- 391.193 --- 310.905 --- 391.819 ---> 2
+Variables : 829 4992 4992
+** Fixa Variaveis **
+Fixadas: 36
+Porcentual 0.00721154
+Total: 4992
+Primal Solution Found: 436 --- 4062
+CUTS: 77
+CUTS after reduction: 66
+
+187 : 416 --- 391.819 --- 307.156 --- 383.667 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 420 --- 2204
+CUTS: 72
+
+188 : 416 --- 391.819 --- 302.977 --- 389.336 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 3954
+CUTS: 78
+
+189 : 416 --- 391.819 --- 318.436 --- 372.371 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 426 --- 3005
+CUTS: 68
+
+190 : 416 --- 391.819 --- 310.286 --- 383.982 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 416 --- 2993
+CUTS: 70
+
+191 : 416 --- 391.819 --- 306.974 --- 387.462 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 428 --- 2623
+CUTS: 72
+
+192 : 416 --- 391.819 --- 301.469 --- 386.494 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 2697
+CUTS: 78
+
+193 : 416 --- 391.819 --- 301.235 --- 388.512 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 442 --- 3670
+CUTS: 85
+
+194 : 416 --- 391.819 --- 318.763 --- 378.797 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 432 --- 3064
+CUTS: 78
+
+195 : 416 --- 391.819 --- 309.237 --- 383.154 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 426 --- 3716
+CUTS: 80
+
+196 : 416 --- 391.819 --- 314.295 --- 378.763 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 3221
+CUTS: 78
+
+197 : 416 --- 391.819 --- 308.973 --- 388.494 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 424 --- 1619
+CUTS: 83
+
+198 : 416 --- 391.819 --- 310.871 --- 391.367 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 424 --- 2702
+CUTS: 84
+
+199 : 416 --- 391.819 --- 298.766 --- 386.61 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 422 --- 2527
+CUTS: 87
+
+200 : 416 --- 391.819 --- 333.526 --- 350.855 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 426 --- 2398
+CUTS: 64
+
+201 : 416 --- 391.819 --- 325.362 --- 391.368 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 432 --- 3307
+CUTS: 68
+
+202 : 416 --- 391.819 --- 317.052 --- 389.581 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 422 --- 2398
+CUTS: 63
+
+203 : 416 --- 391.819 --- 308.256 --- 388.778 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 3055
+CUTS: 69
+
+204 : 416 --- 391.819 --- 317.318 --- 371.656 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 2497
+CUTS: 63
+
+205 : 416 --- 391.819 --- 312.572 --- 390.376 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 420 --- 2392
+CUTS: 72
+
+206 : 416 --- 391.819 --- 308.144 --- 380.423 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 2207
+CUTS: 70
+
+207 : 416 --- 391.819 --- 304.72 --- 389.539 ---> 2
+Variables : 865 4956 4956
+CUTS: 73
+
+208 : 416 --- 391.819 --- 325.656 --- 380.617 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 418 --- 2118
+CUTS: 70
+
+209 : 416 --- 391.819 --- 318.096 --- 390.771 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 422 --- 1481
+CUTS: 68
+
+210 : 416 --- 391.819 --- 310.311 --- 384.774 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 432 --- 3140
+CUTS: 65
+
+211 : 416 --- 391.819 --- 307.689 --- 383.822 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 432 --- 4029
+CUTS: 68
+
+212 : 416 --- 391.819 --- 304.704 --- 389.93 ---> 2
+Variables : 865 4956 4956
+CUTS: 73
+
+213 : 416 --- 391.819 --- 320.669 --- 384.174 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 424 --- 2943
+CUTS: 67
+
+214 : 416 --- 391.819 --- 305.904 --- 381.658 ---> 2
+Variables : 865 4956 4956
+CUTS: 73
+
+215 : 416 --- 391.819 --- 302.766 --- 388.721 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 416 --- 2044
+CUTS: 79
+
+216 : 416 --- 391.819 --- 319.714 --- 382.429 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 428 --- 1995
+CUTS: 75
+
+217 : 416 --- 391.819 --- 310.308 --- 388.644 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 420 --- 1551
+CUTS: 78
+
+218 : 416 --- 391.819 --- 308.925 --- 384.116 ---> 2
+Variables : 865 4956 4956
+CUTS: 78
+
+219 : 416 --- 391.819 --- 308.967 --- 386.738 ---> 2
+Variables : 865 4956 4956
+Primal Solution Found: 430 --- 3439
+CUTS: 78
+
+220 : 416 --- 391.819 --- 305.417 --- 392.172 ---> 2
+Variables : 865 4956 4956
+** Fixa Variaveis **
+Fixadas: 7
+Porcentual 0.00141243
+Total: 4956
+Primal Solution Found: 426 --- 4244
+CUTS: 84
+CUTS after reduction: 66
+
+221 : 416 --- 392.172 --- 328.515 --- 363.439 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 426 --- 1838
+CUTS: 71
+
+222 : 416 --- 392.172 --- 323.358 --- 389.892 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 438 --- 4394
+CUTS: 74
+
+223 : 416 --- 392.172 --- 315.617 --- 374.707 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 428 --- 3814
+CUTS: 73
+
+224 : 416 --- 392.172 --- 305.628 --- 388.627 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 428 --- 3636
+CUTS: 82
+
+225 : 416 --- 392.172 --- 317.569 --- 390.622 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 430 --- 2562
+CUTS: 78
+
+226 : 416 --- 392.172 --- 303.352 --- 382.384 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 418 --- 1613
+CUTS: 81
+
+227 : 416 --- 392.172 --- 304.043 --- 385.768 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 424 --- 1505
+CUTS: 82
+
+228 : 416 --- 392.172 --- 300.789 --- 388.309 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 422 --- 1497
+CUTS: 88
+
+229 : 416 --- 392.172 --- 324.139 --- 381.317 ---> 2
+Variables : 872 4949 4949
+Primal Solution Found: 422 --- 2906
+CUTS: 75
+
+230 : 416 --- 392.172 --- 317.976 --- 393.717 ---> 2
+Variables : 872 4949 4949
+** Fixa Variaveis **
+Fixadas: 188
+Porcentual 0.0379875
+Total: 4949
+Primal Solution Found: 424 --- 1987
+CUTS: 79
+CUTS after reduction: 67
+
+231 : 416 --- 393.717 --- 313.392 --- 390.989 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 430 --- 2060
+CUTS: 75
+
+232 : 416 --- 393.717 --- 310.306 --- 380.879 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 428 --- 3182
+CUTS: 70
+
+233 : 416 --- 393.717 --- 302.419 --- 387.138 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 430 --- 3260
+CUTS: 73
+
+234 : 416 --- 393.717 --- 311.969 --- 387.827 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 416 --- 2506
+CUTS: 75
+
+235 : 416 --- 393.717 --- 306.71 --- 391.741 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 414 --- 1381
+CUTS: 81
+
+236 : 414 --- 393.717 --- 306.599 --- 390.702 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 426 --- 3272
+CUTS: 83
+
+237 : 414 --- 393.717 --- 305.806 --- 386.563 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 430 --- 4237
+CUTS: 82
+
+238 : 414 --- 393.717 --- 310.877 --- 388.62 ---> 2
+Variables : 1060 4761 4761
+CUTS: 76
+
+239 : 414 --- 393.717 --- 306.843 --- 392.382 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 420 --- 1855
+CUTS: 78
+
+240 : 414 --- 393.717 --- 321.569 --- 378.427 ---> 2
+Variables : 1060 4761 4761
+CUTS: 75
+
+241 : 414 --- 393.717 --- 313.589 --- 392.117 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 422 --- 2658
+CUTS: 80
+
+242 : 414 --- 393.717 --- 314.553 --- 390.415 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 440 --- 4456
+CUTS: 82
+
+243 : 414 --- 393.717 --- 304.562 --- 387.338 ---> 2
+Variables : 1060 4761 4761
+Primal Solution Found: 442 --- 4713
+CUTS: 85
+
+244 : 414 --- 393.717 --- 307.984 --- 394.366 ---> 2
+Variables : 1060 4761 4761
+** Fixa Variaveis **
+Fixadas: 133
+Porcentual 0.0279353
+Total: 4761
+Primal Solution Found: 424 --- 2977
+CUTS: 86
+CUTS after reduction: 61
+
+245 : 414 --- 394.366 --- 326.37 --- 373.62 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Fail:  14 Cost: 403 --- 4628
+CUTS: 67
+
+246 : 414 --- 394.366 --- 317.781 --- 390.559 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 416 --- 2163
+CUTS: 68
+
+247 : 414 --- 394.366 --- 314.78 --- 380.331 ---> 2
+Variables : 1193 4628 4628
+CUTS: 69
+
+248 : 414 --- 394.366 --- 311.001 --- 392.437 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 420 --- 1759
+CUTS: 74
+
+249 : 414 --- 394.366 --- 315.682 --- 393.278 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 436 --- 3904
+CUTS: 72
+
+250 : 414 --- 394.366 --- 307.146 --- 386.29 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 426 --- 3677
+CUTS: 78
+
+251 : 414 --- 394.366 --- 308.474 --- 389.802 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 420 --- 1937
+CUTS: 83
+
+252 : 414 --- 394.366 --- 304.676 --- 392.055 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 426 --- 2977
+CUTS: 87
+
+253 : 414 --- 394.366 --- 322.278 --- 374.14 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 422 --- 2748
+CUTS: 79
+
+254 : 414 --- 394.366 --- 318.326 --- 389.613 ---> 2
+Variables : 1193 4628 4628
+Primal Solution Found: 434 --- 4580
+CUTS: 81
+
+255 : 414 --- 394.366 --- 316.015 --- 395.689 ---> 2
+Variables : 1193 4628 4628
+** Fixa Variaveis **
+Fixadas: 311
+Porcentual 0.0671997
+Total: 4628
+Primal Solution Found: 420 --- 3496
+CUTS: 80
+CUTS after reduction: 61
+
+256 : 414 --- 395.689 --- 314.924 --- 380.326 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Found: 426 --- 2734
+CUTS: 65
+
+257 : 414 --- 395.689 --- 310.429 --- 391.072 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Found: 422 --- 2731
+CUTS: 75
+
+258 : 414 --- 395.689 --- 317.544 --- 384.307 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Found: 426 --- 2028
+CUTS: 74
+
+259 : 414 --- 395.689 --- 311.414 --- 394.429 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Fail:  9 Cost: 411 --- 4317
+CUTS: 80
+
+260 : 414 --- 395.689 --- 322.092 --- 381.523 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Found: 430 --- 3344
+CUTS: 75
+
+261 : 414 --- 395.689 --- 313.915 --- 393.497 ---> 2
+Variables : 1504 4317 4317
+Primal Solution Found: 428 --- 3446
+CUTS: 79
+
+262 : 414 --- 395.689 --- 313.274 --- 397.322 ---> 2
+Variables : 1504 4317 4317
+** Fixa Variaveis **
+Fixadas: 322
+Porcentual 0.0745888
+Total: 4317
+Primal Solution Found: 428 --- 2863
+CUTS: 84
+CUTS after reduction: 76
+
+263 : 414 --- 397.322 --- 315.164 --- 394.046 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 434 --- 2087
+CUTS: 83
+
+264 : 414 --- 397.322 --- 309.31 --- 389.127 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 422 --- 1524
+CUTS: 83
+
+265 : 414 --- 397.322 --- 309.547 --- 390.419 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 426 --- 3941
+CUTS: 85
+
+266 : 414 --- 397.322 --- 307.652 --- 394.172 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 430 --- 2950
+CUTS: 90
+
+267 : 414 --- 397.322 --- 335.948 --- 375.467 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 426 --- 3468
+CUTS: 67
+
+268 : 414 --- 397.322 --- 329.542 --- 392.98 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 422 --- 2579
+CUTS: 73
+
+269 : 414 --- 397.322 --- 326.02 --- 391.789 ---> 2
+Variables : 1826 3995 3995
+Primal Solution Found: 426 --- 2483
+CUTS: 72
+
+270 : 414 --- 397.322 --- 319.414 --- 398.674 ---> 2
+Variables : 1826 3995 3995
+** Fixa Variaveis **
+Fixadas: 221
+Porcentual 0.0553191
+Total: 3995
+Primal Solution Found: 418 --- 1592
+CUTS: 76
+CUTS after reduction: 63
+
+271 : 414 --- 398.674 --- 325.344 --- 377.342 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 2344
+CUTS: 67
+
+272 : 414 --- 398.674 --- 319.654 --- 396.627 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 3664
+CUTS: 71
+
+273 : 414 --- 398.674 --- 316.643 --- 386.646 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 422 --- 2451
+CUTS: 74
+
+274 : 414 --- 398.674 --- 310.018 --- 394.088 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 436 --- 3210
+CUTS: 80
+
+275 : 414 --- 398.674 --- 320.302 --- 396.478 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 1270
+CUTS: 80
+
+276 : 414 --- 398.674 --- 313.915 --- 398.217 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Fail:  10 Cost: 407 --- 3774
+CUTS: 83
+
+277 : 414 --- 398.674 --- 324.405 --- 378.929 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 416 --- 2250
+CUTS: 72
+
+278 : 414 --- 398.674 --- 318.579 --- 396.201 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1906
+CUTS: 76
+
+279 : 414 --- 398.674 --- 314.866 --- 389.843 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 1395
+CUTS: 80
+
+280 : 414 --- 398.674 --- 310.886 --- 396.1 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 3041
+CUTS: 84
+
+281 : 414 --- 398.674 --- 318.766 --- 393.066 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 2803
+CUTS: 78
+
+282 : 414 --- 398.674 --- 314.17 --- 388.529 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 3580
+CUTS: 79
+
+283 : 414 --- 398.674 --- 312.204 --- 396.373 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Fail:  14 Cost: 413 --- 3774
+CUTS: 85
+
+284 : 414 --- 398.674 --- 322.364 --- 394.534 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 931
+CUTS: 90
+
+285 : 414 --- 398.674 --- 312.734 --- 396.002 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1445
+CUTS: 93
+
+286 : 414 --- 398.674 --- 317.701 --- 391.594 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 1798
+CUTS: 88
+
+287 : 414 --- 398.674 --- 312.402 --- 397.635 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 424 --- 3695
+CUTS: 94
+
+288 : 414 --- 398.674 --- 322.788 --- 386.075 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 428 --- 2815
+CUTS: 84
+
+289 : 414 --- 398.674 --- 321.242 --- 393.268 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 428 --- 2644
+CUTS: 88
+
+290 : 414 --- 398.674 --- 309.952 --- 391.127 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 424 --- 1915
+CUTS: 90
+
+291 : 414 --- 398.674 --- 317.979 --- 394.256 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 424 --- 2671
+CUTS: 90
+
+292 : 414 --- 398.674 --- 314.362 --- 393.967 ---> 2
+Variables : 2047 3774 3774
+CUTS: 91
+
+293 : 414 --- 398.674 --- 314.533 --- 398.233 ---> 2
+Variables : 2047 3774 3774
+CUTS: 97
+
+294 : 414 --- 398.674 --- 319.153 --- 383.776 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1531
+CUTS: 83
+
+295 : 414 --- 398.674 --- 312.826 --- 395.211 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 428 --- 3189
+CUTS: 86
+
+296 : 414 --- 398.674 --- 319.695 --- 393.553 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 422 --- 2628
+CUTS: 78
+
+297 : 414 --- 398.674 --- 315.93 --- 398.534 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 422 --- 2815
+CUTS: 86
+
+298 : 414 --- 398.674 --- 317.29 --- 383.868 ---> 2
+Variables : 2047 3774 3774
+CUTS: 85
+
+299 : 414 --- 398.674 --- 311.21 --- 395.399 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 428 --- 2006
+CUTS: 88
+
+300 : 414 --- 398.674 --- 316.15 --- 391.305 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 428 --- 3572
+CUTS: 88
+
+301 : 414 --- 398.674 --- 312.034 --- 397.751 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 2130
+CUTS: 91
+
+302 : 414 --- 398.674 --- 328.657 --- 371.11 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 422 --- 1719
+CUTS: 76
+
+303 : 414 --- 398.674 --- 324.046 --- 391.853 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 1459
+CUTS: 80
+
+304 : 414 --- 398.674 --- 317.88 --- 396.653 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 420 --- 1520
+CUTS: 85
+
+305 : 414 --- 398.674 --- 321.127 --- 388.683 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 430 --- 3580
+CUTS: 82
+
+306 : 414 --- 398.674 --- 314.584 --- 395.95 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 414 --- 1309
+CUTS: 88
+
+307 : 414 --- 398.674 --- 323.17 --- 391.523 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1766
+CUTS: 78
+
+308 : 414 --- 398.674 --- 316.8 --- 397.696 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1766
+CUTS: 86
+
+309 : 414 --- 398.674 --- 308.322 --- 393.376 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 424 --- 3356
+CUTS: 82
+
+310 : 414 --- 398.674 --- 332.193 --- 374.214 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 434 --- 3552
+CUTS: 76
+
+311 : 414 --- 398.674 --- 328.558 --- 393.107 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Fail:  27 Cost: 406 --- 3774
+CUTS: 83
+
+312 : 414 --- 398.674 --- 322.485 --- 397.841 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 438 --- 3552
+CUTS: 87
+
+313 : 414 --- 398.674 --- 315.413 --- 390.041 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 434 --- 3586
+CUTS: 83
+
+314 : 414 --- 398.674 --- 312.725 --- 395.643 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 432 --- 2504
+CUTS: 87
+
+315 : 414 --- 398.674 --- 314.573 --- 390.452 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1056
+CUTS: 85
+
+316 : 414 --- 398.674 --- 310.239 --- 394.812 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1707
+CUTS: 87
+
+317 : 414 --- 398.674 --- 324.701 --- 387.567 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 2034
+CUTS: 78
+
+318 : 414 --- 398.674 --- 317.05 --- 396.53 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 426 --- 3623
+CUTS: 78
+
+319 : 414 --- 398.674 --- 317.649 --- 394.367 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 418 --- 1881
+CUTS: 81
+
+320 : 414 --- 398.674 --- 308.007 --- 393.686 ---> 2
+Variables : 2047 3774 3774
+Primal Solution Found: 432 --- 3123
+CUTS: 80
+
+321 : 414 --- 398.674 --- 329.408 --- 372.044 ---> 2
+Variables : 2047 3774 3774
+CUTS: 72
+
+322 : 414 --- 398.674 --- 324.502 --- 399.528 ---> 2
+Variables : 2047 3774 3774
+** Fixa Variaveis **
+Fixadas: 383
+Maior porcentual 0.101484
+Total: 3774
+Primal Solution Found: 418 --- 2075
+CUTS: 79
+CUTS after reduction: 68
+
+323 : 414 --- 399.528 --- 316.305 --- 395.663 ---> 2
+Variables : 2430 3391 3391
+Primal Solution Found: 422 --- 1466
+CUTS: 75
+
+324 : 414 --- 399.528 --- 322.767 --- 379.218 ---> 2
+Variables : 2430 3391 3391
+CUTS: 69
+
+325 : 414 --- 399.528 --- 319.192 --- 398.746 ---> 2
+Variables : 2430 3391 3391
+Primal Solution Found: 428 --- 1631
+CUTS: 77
+
+326 : 414 --- 399.528 --- 317.066 --- 386.843 ---> 2
+Variables : 2430 3391 3391
+Primal Solution Fail:  10 Cost: 406 --- 3391
+CUTS: 77
+
+327 : 414 --- 399.528 --- 311.732 --- 395.159 ---> 2
+Variables : 2430 3391 3391
+CUTS: 83
+
+328 : 414 --- 399.528 --- 322.638 --- 396.142 ---> 2
+Variables : 2430 3391 3391
+Primal Solution Found: 432 --- 2613
+CUTS: 81
+
+329 : 414 --- 399.528 --- 317.463 --- 401.226 ---> 2
+Variables : 2430 3391 3391
+** Fixa Variaveis **
+Fixadas: 206
+Porcentual 0.060749
+Total: 3391
+CUTS: 89
+CUTS after reduction: 67
+
+330 : 414 --- 401.226 --- 325.124 --- 395.83 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 416 --- 1362
+CUTS: 75
+
+331 : 414 --- 401.226 --- 318.095 --- 397.843 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 418 --- 2422
+CUTS: 81
+
+332 : 414 --- 401.226 --- 314.844 --- 390.282 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 424 --- 2577
+CUTS: 80
+
+333 : 414 --- 401.226 --- 311.085 --- 396.101 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 424 --- 2577
+CUTS: 87
+
+334 : 414 --- 401.226 --- 332.599 --- 380.37 ---> 2
+Variables : 2636 3185 3185
+CUTS: 71
+
+335 : 414 --- 401.226 --- 326.474 --- 397.14 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 426 --- 2529
+CUTS: 78
+
+336 : 414 --- 401.226 --- 319.987 --- 399.49 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 422 --- 2811
+CUTS: 82
+
+337 : 414 --- 401.226 --- 322.237 --- 394.196 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 416 --- 1227
+CUTS: 82
+
+338 : 414 --- 401.226 --- 315.381 --- 397.81 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 416 --- 1201
+CUTS: 86
+
+339 : 414 --- 401.226 --- 320.61 --- 393.765 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 422 --- 2068
+CUTS: 82
+
+340 : 414 --- 401.226 --- 316.036 --- 400.626 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 416 --- 880
+CUTS: 89
+
+341 : 414 --- 401.226 --- 326.385 --- 392.859 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 418 --- 1314
+CUTS: 77
+
+342 : 414 --- 401.226 --- 320.447 --- 395.845 ---> 2
+Variables : 2636 3185 3185
+CUTS: 84
+
+343 : 414 --- 401.226 --- 315.192 --- 396.665 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Fail:  38 Cost: 397 --- 3185
+CUTS: 88
+
+344 : 414 --- 401.226 --- 312.712 --- 398.845 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 430 --- 2119
+CUTS: 91
+
+345 : 414 --- 401.226 --- 328.514 --- 394.835 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 418 --- 1819
+CUTS: 81
+
+346 : 414 --- 401.226 --- 322.188 --- 398.349 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 420 --- 2695
+CUTS: 85
+
+347 : 414 --- 401.226 --- 320.813 --- 390.747 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 418 --- 1909
+CUTS: 83
+
+348 : 414 --- 401.226 --- 316.988 --- 398.922 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 422 --- 1909
+CUTS: 86
+
+349 : 414 --- 401.226 --- 328.755 --- 382.378 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 428 --- 2789
+CUTS: 74
+
+350 : 414 --- 401.226 --- 323.565 --- 396.927 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 422 --- 1951
+CUTS: 82
+
+351 : 414 --- 401.226 --- 314.732 --- 394.875 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 420 --- 1538
+CUTS: 84
+
+352 : 414 --- 401.226 --- 314.378 --- 394.597 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 422 --- 1500
+CUTS: 87
+
+353 : 414 --- 401.226 --- 312.763 --- 397.745 ---> 2
+Variables : 2636 3185 3185
+Primal Solution Found: 418 --- 1251
+CUTS: 91
+
+354 : 414 --- 401.226 --- 333.145 --- 384.597 ---> 2
+Variables : 2636 3185 3185
+CUTS: 77
+
+355 : 414 --- 401.226 --- 327.748 --- 402.029 ---> 2
+Variables : 2636 3185 3185
+** Fixa Variaveis **
+Fixadas: 387
+Maior porcentual 0.121507
+Total: 3185
+Primal Solution Fail:  20 Cost: 410 --- 2798
+CUTS: 79
+CUTS after reduction: 58
+
+356 : 414 --- 402.029 --- 319.796 --- 393.257 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 420 --- 1038
+CUTS: 65
+
+357 : 414 --- 402.029 --- 314.519 --- 398.779 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1236
+CUTS: 73
+
+358 : 414 --- 402.029 --- 330.668 --- 386.117 ---> 2
+Variables : 3023 2798 2798
+CUTS: 59
+
+359 : 414 --- 402.029 --- 325.553 --- 400.424 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1831
+CUTS: 68
+
+360 : 414 --- 402.029 --- 319.92 --- 397.628 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 430 --- 2505
+CUTS: 71
+
+361 : 414 --- 402.029 --- 323.797 --- 394.074 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 927
+CUTS: 67
+
+362 : 414 --- 402.029 --- 318.252 --- 399.007 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 2573
+CUTS: 73
+
+363 : 414 --- 402.029 --- 320.356 --- 401.488 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1265
+CUTS: 80
+
+364 : 414 --- 402.029 --- 315.423 --- 392.238 ---> 2
+Variables : 3023 2798 2798
+CUTS: 78
+
+365 : 414 --- 402.029 --- 313.889 --- 397.973 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 430 --- 2510
+CUTS: 84
+
+366 : 414 --- 402.029 --- 327.479 --- 388.009 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1361
+CUTS: 67
+
+367 : 414 --- 402.029 --- 323.958 --- 399.173 ---> 2
+Variables : 3023 2798 2798
+CUTS: 73
+
+368 : 414 --- 402.029 --- 325.293 --- 388.308 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 420 --- 2227
+CUTS: 64
+
+369 : 414 --- 402.029 --- 321.347 --- 400.471 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  12 Cost: 405 --- 2798
+CUTS: 70
+
+370 : 414 --- 402.029 --- 315.537 --- 398.938 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 416 --- 1505
+CUTS: 74
+
+371 : 414 --- 402.029 --- 325.762 --- 371.682 ---> 2
+Variables : 3023 2798 2798
+CUTS: 67
+
+372 : 414 --- 402.029 --- 322.486 --- 396.143 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 2754
+CUTS: 74
+
+373 : 414 --- 402.029 --- 317.16 --- 397.674 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 422 --- 2713
+CUTS: 75
+
+374 : 414 --- 402.029 --- 315.956 --- 398.908 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 428 --- 2155
+CUTS: 81
+
+375 : 414 --- 402.029 --- 312.842 --- 397.359 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 422 --- 1906
+CUTS: 84
+
+376 : 414 --- 402.029 --- 318.194 --- 399.612 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  8 Cost: 404 --- 2798
+CUTS: 81
+
+377 : 414 --- 402.029 --- 315.639 --- 380.853 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  44 Cost: 401 --- 2798
+CUTS: 76
+
+378 : 414 --- 402.029 --- 312.225 --- 394.135 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 426 --- 1441
+CUTS: 84
+
+379 : 414 --- 402.029 --- 318.528 --- 398.618 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 422 --- 1540
+CUTS: 79
+
+380 : 414 --- 402.029 --- 314.324 --- 399.629 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 1731
+CUTS: 82
+
+381 : 414 --- 402.029 --- 334.27 --- 387.744 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 2693
+CUTS: 68
+
+382 : 414 --- 402.029 --- 329.579 --- 398.837 ---> 2
+Variables : 3023 2798 2798
+CUTS: 73
+
+383 : 414 --- 402.029 --- 325.482 --- 401.737 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1418
+CUTS: 74
+
+384 : 414 --- 402.029 --- 323.731 --- 391.08 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  19 Cost: 404 --- 2798
+CUTS: 71
+
+385 : 414 --- 402.029 --- 319.586 --- 399.693 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  29 Cost: 370 --- 2798
+CUTS: 78
+
+386 : 414 --- 402.029 --- 319.922 --- 390.392 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 428 --- 2515
+CUTS: 76
+
+387 : 414 --- 402.029 --- 313.348 --- 398.125 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  25 Cost: 406 --- 2798
+CUTS: 80
+
+388 : 414 --- 402.029 --- 319.494 --- 399.887 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 430 --- 2793
+CUTS: 81
+
+389 : 414 --- 402.029 --- 315.17 --- 395.601 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1632
+CUTS: 88
+
+390 : 414 --- 402.029 --- 311.637 --- 397.307 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 420 --- 1406
+CUTS: 95
+
+391 : 414 --- 402.029 --- 333.679 --- 386.812 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 1950
+CUTS: 67
+
+392 : 414 --- 402.029 --- 327.812 --- 401.91 ---> 2
+Variables : 3023 2798 2798
+CUTS: 72
+
+393 : 414 --- 402.029 --- 325.2 --- 400.395 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 420 --- 1539
+CUTS: 71
+
+394 : 414 --- 402.029 --- 320.352 --- 397.681 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 416 --- 1173
+CUTS: 75
+
+395 : 414 --- 402.029 --- 317.104 --- 399.799 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 2113
+CUTS: 79
+
+396 : 414 --- 402.029 --- 326.885 --- 389.401 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1487
+CUTS: 70
+
+397 : 414 --- 402.029 --- 322.518 --- 399.692 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1487
+CUTS: 76
+
+398 : 414 --- 402.029 --- 322.079 --- 385.453 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  10 Cost: 402 --- 2798
+CUTS: 77
+
+399 : 414 --- 402.029 --- 317.609 --- 400.089 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  10 Cost: 402 --- 2798
+CUTS: 84
+
+400 : 414 --- 402.029 --- 322.319 --- 382.432 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1085
+CUTS: 78
+
+401 : 414 --- 402.029 --- 318.654 --- 397.372 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  22 Cost: 402 --- 2798
+CUTS: 83
+
+402 : 414 --- 402.029 --- 316.187 --- 399.967 ---> 2
+Variables : 3023 2798 2798
+CUTS: 83
+
+403 : 414 --- 402.029 --- 321.497 --- 397.496 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 422 --- 2767
+CUTS: 74
+
+404 : 414 --- 402.029 --- 312.777 --- 395.597 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 424 --- 1619
+CUTS: 82
+
+405 : 414 --- 402.029 --- 326.623 --- 396.89 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 422 --- 2391
+CUTS: 75
+
+406 : 414 --- 402.029 --- 316.89 --- 398.517 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 416 --- 1108
+CUTS: 79
+
+407 : 414 --- 402.029 --- 319.888 --- 384.795 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 414 --- 624
+CUTS: 80
+
+408 : 414 --- 402.029 --- 316.999 --- 400.126 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  47 Cost: 376 --- 2798
+CUTS: 86
+
+409 : 414 --- 402.029 --- 318.162 --- 395.843 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1240
+CUTS: 85
+
+410 : 414 --- 402.029 --- 317.307 --- 397.175 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  7 Cost: 408 --- 2798
+CUTS: 94
+
+411 : 414 --- 402.029 --- 314.808 --- 397.14 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  25 Cost: 394 --- 2798
+CUTS: 93
+
+412 : 414 --- 402.029 --- 319.379 --- 397.587 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 430 --- 2760
+CUTS: 95
+
+413 : 414 --- 402.029 --- 315.531 --- 400.174 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 418 --- 1603
+CUTS: 95
+
+414 : 414 --- 402.029 --- 328.303 --- 375.017 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 426 --- 2072
+CUTS: 80
+
+415 : 414 --- 402.029 --- 325.504 --- 396.803 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 416 --- 1123
+CUTS: 89
+
+416 : 414 --- 402.029 --- 319.577 --- 395.832 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Found: 420 --- 1556
+CUTS: 88
+
+417 : 414 --- 402.029 --- 321.989 --- 398.618 ---> 2
+Variables : 3023 2798 2798
+Primal Solution Fail:  10 Cost: 410 --- 2798
+CUTS: 83
+
+418 : 414 --- 402.029 --- 319.649 --- 402.201 ---> 2
+Variables : 3023 2798 2798
+** Fixa Variaveis **
+Fixadas: 162
+Porcentual 0.0578985
+Total: 2798
+Primal Solution Found: 414 --- 1373
+CUTS: 86
+CUTS after reduction: 50
+
+419 : 414 --- 402.201 --- 333.419 --- 372.996 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 428 --- 2236
+CUTS: 57
+
+420 : 414 --- 402.201 --- 328.733 --- 391.413 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 426 --- 1904
+CUTS: 60
+
+421 : 414 --- 402.201 --- 324.233 --- 395.692 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 420 --- 1941
+CUTS: 66
+
+422 : 414 --- 402.201 --- 322.332 --- 397.91 ---> 2
+Variables : 3185 2636 2636
+CUTS: 67
+
+423 : 414 --- 402.201 --- 317.449 --- 401.236 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 432 --- 2288
+CUTS: 71
+
+424 : 414 --- 402.201 --- 334.382 --- 376.135 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Fail:  19 Cost: 402 --- 2636
+CUTS: 64
+
+425 : 414 --- 402.201 --- 330.729 --- 395.75 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 424 --- 2137
+CUTS: 69
+
+426 : 414 --- 402.201 --- 324.443 --- 396.612 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 424 --- 2303
+CUTS: 71
+
+427 : 414 --- 402.201 --- 319.655 --- 400.454 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 418 --- 1114
+CUTS: 76
+
+428 : 414 --- 402.201 --- 321.115 --- 394.225 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 422 --- 1680
+CUTS: 70
+
+429 : 414 --- 402.201 --- 317.192 --- 398.786 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Fail:  19 Cost: 398 --- 2636
+CUTS: 74
+
+430 : 414 --- 402.201 --- 315.606 --- 392.482 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Fail:  22 Cost: 396 --- 2636
+CUTS: 71
+
+431 : 414 --- 402.201 --- 314.353 --- 393.161 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 414 --- 1457
+CUTS: 72
+
+432 : 414 --- 402.201 --- 313.527 --- 399.554 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 424 --- 2137
+CUTS: 81
+
+433 : 414 --- 402.201 --- 333.57 --- 379.37 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 422 --- 2457
+CUTS: 66
+
+434 : 414 --- 402.201 --- 328.827 --- 399.649 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 434 --- 2457
+CUTS: 73
+
+435 : 414 --- 402.201 --- 322.166 --- 400.037 ---> 2
+Variables : 3185 2636 2636
+CUTS: 74
+
+436 : 414 --- 402.201 --- 316.926 --- 396.263 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 434 --- 1905
+CUTS: 80
+
+437 : 414 --- 402.201 --- 315.208 --- 393.265 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 414 --- 1121
+CUTS: 84
+
+438 : 414 --- 402.201 --- 313.206 --- 398.34 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 416 --- 1174
+CUTS: 91
+
+439 : 414 --- 402.201 --- 330.03 --- 383.377 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 426 --- 1579
+CUTS: 74
+
+440 : 414 --- 402.201 --- 325.748 --- 401.491 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Fail:  19 Cost: 414 --- 2636
+CUTS: 78
+
+441 : 414 --- 402.201 --- 317.468 --- 395.24 ---> 2
+Variables : 3185 2636 2636
+CUTS: 76
+
+442 : 414 --- 402.201 --- 314.762 --- 400.789 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 428 --- 1971
+CUTS: 85
+
+443 : 414 --- 402.201 --- 337.904 --- 385.23 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 422 --- 2457
+CUTS: 64
+
+444 : 414 --- 402.201 --- 330.301 --- 401.483 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 422 --- 2457
+CUTS: 69
+
+445 : 414 --- 402.201 --- 330.036 --- 395.247 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 428 --- 2137
+CUTS: 68
+
+446 : 414 --- 402.201 --- 324.202 --- 398.306 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 414 --- 896
+CUTS: 70
+
+447 : 414 --- 402.201 --- 321.259 --- 389.536 ---> 2
+Variables : 3185 2636 2636
+Primal Solution Found: 426 --- 1863
+CUTS: 70
+
+448 : 414 --- 402.201 --- 319.252 --- 402.213 ---> 2
+Variables : 3185 2636 2636
+** Fixa Variaveis **
+Fixadas: 77
+Porcentual 0.0292109
+Total: 2636
+CUTS: 78
+CUTS after reduction: 56
+
+449 : 414 --- 402.213 --- 332.459 --- 390.595 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 422 --- 1823
+CUTS: 61
+
+450 : 414 --- 402.213 --- 325.978 --- 400.639 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 426 --- 2396
+CUTS: 66
+
+451 : 414 --- 402.213 --- 319.418 --- 394.174 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Fail:  17 Cost: 402 --- 2559
+CUTS: 69
+
+452 : 414 --- 402.213 --- 318.624 --- 400.068 ---> 2
+Variables : 3262 2559 2559
+CUTS: 73
+
+453 : 414 --- 402.213 --- 320.903 --- 392.281 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 420 --- 1213
+CUTS: 74
+
+454 : 414 --- 402.213 --- 318.216 --- 397.095 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 420 --- 1568
+CUTS: 81
+
+455 : 414 --- 402.213 --- 321.827 --- 396.111 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 422 --- 1157
+CUTS: 75
+
+456 : 414 --- 402.213 --- 315.889 --- 401.378 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 424 --- 1580
+CUTS: 79
+
+457 : 414 --- 402.213 --- 335.589 --- 373.707 ---> 2
+Variables : 3262 2559 2559
+CUTS: 62
+
+458 : 414 --- 402.213 --- 331.11 --- 395.569 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 414 --- 1414
+CUTS: 66
+
+459 : 414 --- 402.213 --- 325.227 --- 399.983 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Fail:  17 Cost: 400 --- 2559
+CUTS: 66
+
+460 : 414 --- 402.213 --- 326.372 --- 389.437 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Fail:  9 Cost: 408 --- 2559
+CUTS: 66
+
+461 : 414 --- 402.213 --- 323.012 --- 401.963 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 416 --- 1052
+CUTS: 70
+
+462 : 414 --- 402.213 --- 327.955 --- 394.557 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 420 --- 1394
+CUTS: 60
+
+463 : 414 --- 402.213 --- 323.261 --- 401.691 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 424 --- 1993
+CUTS: 68
+
+464 : 414 --- 402.213 --- 320.757 --- 397.377 ---> 2
+Variables : 3262 2559 2559
+CUTS: 73
+
+465 : 414 --- 402.213 --- 315.344 --- 395.964 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 418 --- 2002
+CUTS: 81
+
+466 : 414 --- 402.213 --- 316.228 --- 397.754 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 416 --- 805
+CUTS: 84
+
+467 : 414 --- 402.213 --- 322.453 --- 400.108 ---> 2
+Variables : 3262 2559 2559
+Primal Solution Found: 430 --- 2523
+CUTS: 86
+
+468 : 414 --- 402.213 --- 317.792 --- 403.225 ---> 2
+Variables : 3262 2559 2559
+** Fixa Variaveis **
+Fixadas: 48
+Porcentual 0.0187573
+Total: 2559
+Primal Solution Found: 432 --- 2469
+CUTS: 91
+CUTS after reduction: 62
+
+469 : 414 --- 403.225 --- 331.298 --- 386.795 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 422 --- 2404
+CUTS: 66
+
+470 : 414 --- 403.225 --- 327.642 --- 401.268 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Fail:  10 Cost: 409 --- 2511
+CUTS: 68
+
+471 : 414 --- 403.225 --- 322.979 --- 402.284 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 430 --- 2333
+CUTS: 74
+
+472 : 414 --- 403.225 --- 321.964 --- 391.731 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 418 --- 2265
+CUTS: 72
+
+473 : 414 --- 403.225 --- 318.555 --- 400.785 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 424 --- 2265
+CUTS: 78
+
+474 : 414 --- 403.225 --- 314.728 --- 388.948 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 434 --- 2404
+CUTS: 75
+
+475 : 414 --- 403.225 --- 311.084 --- 395.126 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 418 --- 1685
+CUTS: 85
+
+476 : 414 --- 403.225 --- 321.367 --- 398.859 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 420 --- 1597
+CUTS: 86
+
+477 : 414 --- 403.225 --- 315.167 --- 397.118 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 432 --- 2381
+CUTS: 92
+
+478 : 414 --- 403.225 --- 314.313 --- 400.374 ---> 2
+Variables : 3310 2511 2511
+CUTS: 96
+
+479 : 414 --- 403.225 --- 318.96 --- 399.987 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 430 --- 2274
+CUTS: 100
+
+480 : 414 --- 403.225 --- 317.199 --- 394.384 ---> 2
+Variables : 3310 2511 2511
+CUTS: 97
+
+481 : 414 --- 403.225 --- 316.711 --- 398.904 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 416 --- 1112
+CUTS: 99
+
+482 : 414 --- 403.225 --- 317.206 --- 400.795 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 418 --- 1643
+CUTS: 93
+
+483 : 414 --- 403.225 --- 322.979 --- 401.133 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 422 --- 1194
+CUTS: 82
+
+484 : 414 --- 403.225 --- 319.238 --- 399.161 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Fail:  9 Cost: 410 --- 2511
+CUTS: 83
+
+485 : 414 --- 403.225 --- 317.709 --- 394.382 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Fail:  23 Cost: 410 --- 2511
+CUTS: 80
+
+486 : 414 --- 403.225 --- 313.006 --- 399.612 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Fail:  22 Cost: 402 --- 2511
+CUTS: 82
+
+487 : 414 --- 403.225 --- 331.781 --- 382.422 ---> 2
+Variables : 3310 2511 2511
+Primal Solution Found: 414 --- 624
+CUTS: 62
+
+488 : 414 --- 403.225 --- 327.622 --- 405.227 ---> 2
+Variables : 3310 2511 2511
+** Fixa Variaveis **
+Fixadas: 741
+Maior porcentual 0.295102
+Total: 2511
+Primal Solution Found: 420 --- 1556
+CUTS: 71
+CUTS after reduction: 56
+
+489 : 414 --- 405.227 --- 319.506 --- 398.654 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1494
+CUTS: 62
+
+490 : 414 --- 405.227 --- 319.117 --- 395.569 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1139
+CUTS: 67
+
+491 : 414 --- 405.227 --- 316.997 --- 400.932 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1139
+CUTS: 72
+
+492 : 414 --- 405.227 --- 328.114 --- 396.894 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  8 Cost: 406 --- 1770
+CUTS: 66
+
+493 : 414 --- 405.227 --- 321.782 --- 401.914 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1574
+CUTS: 71
+
+494 : 414 --- 405.227 --- 317.796 --- 402.487 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  5 Cost: 406 --- 1770
+CUTS: 73
+
+495 : 414 --- 405.227 --- 324.001 --- 396.808 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 719
+CUTS: 73
+
+496 : 414 --- 405.227 --- 320.004 --- 404.906 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  10 Cost: 411 --- 1770
+CUTS: 79
+
+497 : 414 --- 405.227 --- 332.274 --- 372.866 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1085
+CUTS: 63
+
+498 : 414 --- 405.227 --- 329.696 --- 392.274 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 422 --- 1382
+CUTS: 65
+
+499 : 414 --- 405.227 --- 327.185 --- 397.749 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1280
+CUTS: 60
+
+500 : 414 --- 405.227 --- 322.761 --- 402.342 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 739
+CUTS: 64
+
+501 : 414 --- 405.227 --- 321.702 --- 394.509 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 693
+CUTS: 62
+
+502 : 414 --- 405.227 --- 319.589 --- 400.587 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1136
+CUTS: 66
+
+503 : 414 --- 405.227 --- 327.164 --- 389.307 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  14 Cost: 412 --- 1770
+CUTS: 58
+
+504 : 414 --- 405.227 --- 321.935 --- 401.326 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1360
+CUTS: 66
+
+505 : 414 --- 405.227 --- 318.627 --- 400.099 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1353
+CUTS: 73
+
+506 : 414 --- 405.227 --- 315.692 --- 402.16 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  22 Cost: 406 --- 1770
+CUTS: 80
+
+507 : 414 --- 405.227 --- 335.927 --- 392.603 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  17 Cost: 402 --- 1770
+CUTS: 63
+
+508 : 414 --- 405.227 --- 330.79 --- 402.144 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1659
+CUTS: 70
+
+509 : 414 --- 405.227 --- 324.867 --- 403.282 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  23 Cost: 406 --- 1770
+CUTS: 74
+
+510 : 414 --- 405.227 --- 322.821 --- 397.467 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  5 Cost: 410 --- 1770
+CUTS: 73
+
+511 : 414 --- 405.227 --- 319.872 --- 404.198 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  19 Cost: 404 --- 1770
+CUTS: 79
+
+512 : 414 --- 405.227 --- 329.219 --- 386.943 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 424 --- 1541
+CUTS: 71
+
+513 : 414 --- 405.227 --- 326.698 --- 401.305 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1522
+CUTS: 78
+
+514 : 414 --- 405.227 --- 321.895 --- 392.463 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  7 Cost: 405 --- 1770
+CUTS: 77
+
+515 : 414 --- 405.227 --- 319.491 --- 401.533 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  7 Cost: 405 --- 1770
+CUTS: 83
+
+516 : 414 --- 405.227 --- 326.02 --- 401.124 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 424 --- 1736
+CUTS: 80
+
+517 : 414 --- 405.227 --- 320.74 --- 403.107 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 424 --- 1736
+CUTS: 87
+
+518 : 414 --- 405.227 --- 327.517 --- 379.323 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  29 Cost: 395 --- 1770
+CUTS: 80
+
+519 : 414 --- 405.227 --- 323.599 --- 398.639 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  35 Cost: 397 --- 1770
+CUTS: 87
+
+520 : 414 --- 405.227 --- 319.778 --- 402.777 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1556
+CUTS: 88
+
+521 : 414 --- 405.227 --- 323.365 --- 393.355 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  8 Cost: 408 --- 1770
+CUTS: 81
+
+522 : 414 --- 405.227 --- 320.323 --- 401.64 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  22 Cost: 404 --- 1770
+CUTS: 89
+
+523 : 414 --- 405.227 --- 325.234 --- 395.863 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  25 Cost: 396 --- 1770
+CUTS: 89
+
+524 : 414 --- 405.227 --- 322.106 --- 403.81 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  41 Cost: 397 --- 1770
+CUTS: 95
+
+525 : 414 --- 405.227 --- 318.379 --- 397.46 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  19 Cost: 404 --- 1770
+CUTS: 94
+
+526 : 414 --- 405.227 --- 317.656 --- 398.221 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1311
+CUTS: 95
+
+527 : 414 --- 405.227 --- 315.464 --- 401.81 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1304
+CUTS: 102
+
+528 : 414 --- 405.227 --- 334.854 --- 390.559 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  7 Cost: 408 --- 1770
+CUTS: 87
+
+529 : 414 --- 405.227 --- 328.803 --- 404.815 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  9 Cost: 408 --- 1770
+CUTS: 90
+
+530 : 414 --- 405.227 --- 324.802 --- 402.102 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1237
+CUTS: 83
+
+531 : 414 --- 405.227 --- 319.404 --- 398.714 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  7 Cost: 410 --- 1770
+CUTS: 84
+
+532 : 414 --- 405.227 --- 317.773 --- 398.991 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  41 Cost: 395 --- 1770
+CUTS: 84
+
+533 : 414 --- 405.227 --- 321.872 --- 404.974 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 1065
+CUTS: 90
+
+534 : 414 --- 405.227 --- 326.839 --- 373.294 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  17 Cost: 408 --- 1770
+CUTS: 77
+
+535 : 414 --- 405.227 --- 324.139 --- 394.392 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1382
+CUTS: 84
+
+536 : 414 --- 405.227 --- 321.694 --- 397.304 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1347
+CUTS: 87
+
+537 : 414 --- 405.227 --- 317.699 --- 400.766 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  19 Cost: 398 --- 1770
+CUTS: 89
+
+538 : 414 --- 405.227 --- 325.937 --- 399.656 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 906
+CUTS: 85
+
+539 : 414 --- 405.227 --- 320.551 --- 404.472 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 726
+CUTS: 96
+
+540 : 414 --- 405.227 --- 325.355 --- 395.096 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  17 Cost: 400 --- 1770
+CUTS: 96
+
+541 : 414 --- 405.227 --- 322.747 --- 404.245 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  17 Cost: 400 --- 1770
+CUTS: 101
+
+542 : 414 --- 405.227 --- 321.324 --- 390.4 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  19 Cost: 400 --- 1770
+CUTS: 96
+
+543 : 414 --- 405.227 --- 318.577 --- 400.594 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1413
+CUTS: 98
+
+544 : 414 --- 405.227 --- 323.206 --- 387.007 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1413
+CUTS: 89
+
+545 : 414 --- 405.227 --- 321.397 --- 402.275 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 424 --- 1607
+CUTS: 85
+
+546 : 414 --- 405.227 --- 325.965 --- 392.593 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  10 Cost: 402 --- 1770
+CUTS: 81
+
+547 : 414 --- 405.227 --- 323.179 --- 398.826 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  6 Cost: 412 --- 1770
+CUTS: 85
+
+548 : 414 --- 405.227 --- 316.216 --- 400.825 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  22 Cost: 396 --- 1770
+CUTS: 91
+
+549 : 414 --- 405.227 --- 322.238 --- 396.611 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1526
+CUTS: 90
+
+550 : 414 --- 405.227 --- 319.855 --- 401.571 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  19 Cost: 404 --- 1770
+CUTS: 97
+
+551 : 414 --- 405.227 --- 319.583 --- 403.775 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  24 Cost: 408 --- 1770
+CUTS: 101
+
+552 : 414 --- 405.227 --- 323.65 --- 384.343 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 428 --- 1454
+CUTS: 96
+
+553 : 414 --- 405.227 --- 320.026 --- 399.01 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1321
+CUTS: 101
+
+554 : 414 --- 405.227 --- 317.294 --- 401.947 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  32 Cost: 401 --- 1770
+CUTS: 110
+
+555 : 414 --- 405.227 --- 328.979 --- 391.03 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 420 --- 1424
+CUTS: 86
+
+556 : 414 --- 405.227 --- 324.794 --- 402.451 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 629
+CUTS: 88
+
+557 : 414 --- 405.227 --- 322.837 --- 403.063 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 428 --- 1438
+CUTS: 91
+
+558 : 414 --- 405.227 --- 317.342 --- 398.487 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 414 --- 1062
+CUTS: 96
+
+559 : 414 --- 405.227 --- 316.15 --- 398.372 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  35 Cost: 407 --- 1770
+CUTS: 100
+
+560 : 414 --- 405.227 --- 317.013 --- 400.062 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 819
+CUTS: 103
+
+561 : 414 --- 405.227 --- 320.097 --- 403.356 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 422 --- 1736
+CUTS: 102
+
+562 : 414 --- 405.227 --- 326.993 --- 396.654 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 1555
+CUTS: 86
+
+563 : 414 --- 405.227 --- 322.176 --- 400.157 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  34 Cost: 395 --- 1770
+CUTS: 90
+
+564 : 414 --- 405.227 --- 321.115 --- 401.8 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 1179
+CUTS: 92
+
+565 : 414 --- 405.227 --- 319.061 --- 398.112 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 418 --- 1520
+CUTS: 83
+
+566 : 414 --- 405.227 --- 318.437 --- 398.785 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Fail:  34 Cost: 399 --- 1770
+CUTS: 83
+
+567 : 414 --- 405.227 --- 315.129 --- 401.903 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 424 --- 1739
+CUTS: 89
+
+568 : 414 --- 405.227 --- 335.878 --- 394.057 ---> 2
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 641
+CUTS: 66
+
+569 : 414 --- 405.227 --- 331.742 --- 403.682 ---> 1
+Variables : 4051 1770 1770
+Primal Solution Found: 416 --- 641
+CUTS: 74
+
+570 : 414 --- 405.227 --- 329.453 --- 406.996 ---> 1
+Variables : 4051 1770 1770
+** Fixa Variaveis **
+Fixadas: 623
+Maior porcentual 0.351977
+Total: 1770
+Primal Solution Found: 418 --- 1104
+CUTS: 81
+CUTS after reduction: 65
+
+571 : 414 --- 406.996 --- 326.599 --- 407.618 ---> 1
+Variables : 4674 1147 1147
+** Fixa Variaveis **
+Fixadas: 152
+Porcentual 0.13252
+Total: 1147
+Primal Solution Fail:  5 Cost: 406 --- 995
+CUTS: 71
+
+572 : 414 --- 407.618 --- 325.853 --- 406.731 ---> 1
+Variables : 4826 995 1147
+Primal Solution Fail:  38 Cost: 382 --- 995
+CUTS: 73
+
+573 : 414 --- 407.618 --- 323.867 --- 408.246 ---> 1
+Variables : 4826 995 1147
+** Fixa Variaveis **
+Fixadas: 110
+Porcentual 0.110553
+Total: 995
+Primal Solution Fail:  6 Cost: 406 --- 885
+CUTS: 80
+
+574 : 414 --- 408.246 --- 327.489 --- 404.718 ---> 1
+Variables : 4936 885 1147
+Primal Solution Found: 414 --- 276
+CUTS: 84
+
+575 : 414 --- 408.246 --- 326.243 --- 409.091 ---> 1
+Variables : 4936 885 1147
+** Fixa Variaveis **
+Fixadas: 168
+Porcentual 0.189831
+Total: 885
+Primal Solution Fail:  42 Cost: 378 --- 717
+CUTS: 86
+
+576 : 414 --- 409.091 --- 326.246 --- 404.181 ---> 1
+Variables : 5104 717 1147
+Primal Solution Found: 416 --- 589
+CUTS: 90
+
+577 : 414 --- 409.091 --- 324.347 --- 409.069 ---> 1
+Variables : 5104 717 1147
+Primal Solution Fail:  28 Cost: 383 --- 717
+CUTS: 98
+
+578 : 414 --- 409.091 --- 328.962 --- 406.831 ---> 1
+Variables : 5104 717 1147
+Primal Solution Fail:  9 Cost: 402 --- 717
+CUTS: 97
+
+579 : 414 --- 409.091 --- 326.401 --- 411.023 ---> 1
+Variables : 5104 717 1147
+** Fixa Variaveis **
+Fixadas: 323
+Maior porcentual 0.450488
+Total: 717
+Primal Solution Fail:  10 Cost: 402 --- 394
+CUTS: 99
+
+580 : 414 --- 411.023 --- 329.856 --- 402.688 ---> 1
+Variables : 5427 394 1147
+Primal Solution Fail:  42 Cost: 378 --- 394
+CUTS: 92
+
+581 : 414 --- 411.023 --- 328.403 --- 409.598 ---> 1
+Variables : 5427 394 1147
+Primal Solution Fail:  42 Cost: 378 --- 394
+CUTS: 94
+
+582 : 414 --- 411.023 --- 328.513 --- 404.241 ---> 1
+Variables : 5427 394 1147
+Primal Solution Fail:  15 Cost: 394 --- 394
+CUTS: 95
+
+583 : 414 --- 411.023 --- 327.357 --- 410.662 ---> 1
+Variables : 5427 394 1147
+Primal Solution Found: 414 --- 306
+CUTS: 100
+
+584 : 414 --- 411.023 --- 328.61 --- 407.731 ---> 1
+Variables : 5427 394 1147
+Primal Solution Found: 414 --- 248
+CUTS: 100
+
+585 : 414 --- 411.023 --- 327.483 --- 411.087 ---> 1
+Variables : 5427 394 1147
+** Fixa Variaveis **
+Fixadas: 171
+Porcentual 0.43401
+Total: 394
+Primal Solution Fail:  79 Cost: 343 --- 223
+CUTS: 100
+
+586 : 414 --- 411.087 --- 328.425 --- 409.969 ---> 1
+Variables : 5598 223 1147
+Primal Solution Fail:  42 Cost: 378 --- 223
+CUTS: 98
+
+587 : 414 --- 411.087 --- 327.197 --- 410.275 ---> 1
+Variables : 5598 223 1147
+Primal Solution Fail:  51 Cost: 376 --- 223
+CUTS: 100
+
+588 : 414 --- 411.087 --- 328.609 --- 411.137 ---> 1
+Variables : 5598 223 1147
+** Fixa Variaveis **
+Fixadas: 82
+Porcentual 0.367713
+Total: 223
+Primal Solution Fail:  43 Cost: 367 --- 141
+CUTS: 100
+
+589 : 414 --- 411.137 --- 329.535 --- 409.403 ---> 1
+Variables : 5680 141 1147
+Primal Solution Fail:  42 Cost: 378 --- 141
+CUTS: 97
+
+590 : 414 --- 411.137 --- 329.053 --- 410.575 ---> 1
+Variables : 5680 141 1147
+Primal Solution Fail:  21 Cost: 390 --- 141
+CUTS: 96
+
+591 : 414 --- 411.137 --- 328.334 --- 411.753 ---> 1
+Variables : 5680 141 1147
+** Fixa Variaveis **
+Fixadas: 64
+Maior porcentual 0.453901
+Total: 141
+Primal Solution Fail:  82 Cost: 334 --- 77
+CUTS: 100
+
+592 : 414 --- 411.753 --- 332.065 --- 412.602 ---> 1
+Variables : 5744 77 1147
+Primal Solution Fail:  59 Cost: 356 --- 77
+CUTS: 95
+Iterations     : 593
+
+x191 : 25 : 3.25212
+x5535 : 30 : 3.43225
+x3870 : 33 : 3.49505
+x4089 : 14 : 3.78063
+x5080 : 38 : 3.79391
+x2767 : 16 : 3.83483
+x2761 : 18 : 3.83656
+x5192 : 10 : 4.04436
+x4088 : 12 : 4.13833
+x4797 : 4 : 4.16547
+x198 : 19 : 4.17019
+x101 : 21 : 4.17318
+x3337 : 6 : 4.23193
+x220 : 39 : 4.2485
+x5195 : 17 : 4.27483
+x1413 : 6 : 4.31432
+x4087 : 10 : 4.32174
+x3426 : 8 : 4.32392
+x5600 : 27 : 4.34737
+x131 : 18 : 4.35713
+
+Limite Superior: 414
+Limite Inferior: 412.6017
+Cortes Submetidos: 3717
+Cortes Inseridos:  3675
+Cortes Removidos:  3590
+Cortes Finais:     85
+Optimality proved 
+Vezes 1  = 60
+Vezes 2 = 27
+Fator Maior = 0.4539
+
+Best Solution Found: 
+x5535 : 30 : 0
+x1977 : 26 : 0
+x5080 : 38 : 0
+x2856 : 34 : 0
+x5600 : 27 : 0
+x5195 : 17 : 0
+x4083 : 16 : 0
+x4089 : 14 : 0
+x224 : 33 : 0
+x5192 : 10 : 0
+x4797 : 4 : 0
+x3337 : 6 : 0
+x3407 : 8 : 0
+x1135 : 29 : 0
+x995 : 6 : 0
+x101 : 21 : 0
+x3870 : 33 : 0
+x1923 : 16 : 0
+x165 : 23 : 0
+x159 : 23 : 0
+----------------------------------------------------------------
+   End node execution: 0 [Thread]
+   Optimality Proved?  1
+   Upper Bound: 414 --- Lower Bound: 412.602
+----------------------------------------------------------------
+Fantasy Number: 1
+Index:0 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 414
+LB: 412.602
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+
+
+Number of Nodes: 1
+Branch End - Optimality proved : 414
+
+--------------------------------------------------------------------------------
+Branch & Bound finish stats
+--------------------------------------------------------------------------------
+

@@ -1,0 +1,10 @@
+Fantasy Number: 1
+Index:0 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 414
+LB: 412.602
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
