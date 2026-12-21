@@ -17,7 +17,7 @@ BBTree::BBTree() :
     createEmptyNode(-1);
 }
 
-BBTree::BBTree(LagrangianManager* manager, Solver* solver, Configuration* config)
+BBTree::BBTree(Manager* manager, Solver* solver, Configuration* config)
     : _config(config),
       _priorityOpenNodes(NodePriorityComparator(this))
 {

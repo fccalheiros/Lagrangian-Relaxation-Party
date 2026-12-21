@@ -4,6 +4,8 @@
 #include "LagrangianRelaxation.h"
 #include "RGPVariable.h"
 
+class RGPManager;
+
 
 class RGPLagrangianRelaxation : public LagrangianRelaxation {
   
@@ -11,6 +13,9 @@ class RGPLagrangianRelaxation : public LagrangianRelaxation {
   
   RGPLagrangianRelaxation(Configuration * config);
   ~RGPLagrangianRelaxation();
+
+  // Also binds the RGP-typed view of the manager; throws on a mismatched pairing.
+  void SetManager(Manager* manager) override;
 
   bool _primeira;
   int _vezes1;
@@ -26,6 +31,8 @@ class RGPLagrangianRelaxation : public LagrangianRelaxation {
   virtual Solver* getNew() { return new RGPLagrangianRelaxation(_config); }
   
 protected:
+
+    RGPManager* _rgpManager = nullptr;
 
     inline virtual bool TemIntercessao(VariableSet& solHeu, Variable* var);
     void AddToHeuristicSolution( VariableSet& solution, Variable* variable) override;

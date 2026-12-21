@@ -18,7 +18,7 @@
 
     With -UpdateReferences the normalized outputs replace the stored
     references. Previous references are deleted first: all of them when no
-    -Case filter is given, otherwise only the selected cases.
+    -Case or -First filter is given, otherwise only the selected cases.
 
     Exit code: 0 when every case matches, 1 otherwise.
 
@@ -36,6 +36,13 @@
 
 .PARAMETER Case
     Optional list of case names (as in cases.json) to run.
+
+.PARAMETER First
+    Runs only the first N selected cases, in cases.json order (quick check).
+    Default 0: all cases.
+
+.EXAMPLE
+    .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe -First 3
 
 .EXAMPLE
     .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe
@@ -57,7 +64,10 @@ param(
 
     [string]$WindowsSdkVersion,
 
-    [string[]]$Case
+    [string[]]$Case,
+
+    [ValidateRange(0, [int]::MaxValue)]
+    [int]$First = 0
 )
 
 Set-StrictMode -Version Latest
@@ -244,6 +254,9 @@ if ($Case) {
     if ($unknown) { throw "Unknown case(s): $($unknown -join ', ')" }
     $cases = $cases | Where-Object { $Case -contains $_.name }
 }
+if ($First -gt 0) {
+    $cases = @($cases | Select-Object -First $First)
+}
 
 $tempDir = $null
 $failed = $false
@@ -269,7 +282,7 @@ try {
     }
 
     if ($UpdateReferences) {
-        if (-not $Case -and (Test-Path $referencesDir)) {
+        if (-not $Case -and $First -eq 0 -and (Test-Path $referencesDir)) {
             Remove-Item $referencesDir -Recurse -Force
         }
         foreach ($c in $cases) {

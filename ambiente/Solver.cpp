@@ -17,7 +17,7 @@ Solver::Solver(Configuration * config) :
 
 Solver::~Solver() {}
 
-void Solver::SetManager(LagrangianManager *manager){
+void Solver::SetManager(Manager *manager){
 	_manager = manager;
 }
 
@@ -26,7 +26,7 @@ void Solver::Inicializacao() {
 };
 
 void Solver::Finalizacao() {
-	((Manager *)_manager)->GetOutputStream() << std::fixed << std::setprecision(2)
+	_manager->GetOutputStream() << std::fixed << std::setprecision(2)
 		<< "Execution time : " << _timer.ElapsedSeconds() << " s" << std::endl
 		<< "CPU time       : " << _timer.CpuElapsedSeconds() << " s" << std::endl
 		<< std::defaultfloat

@@ -4,7 +4,7 @@
 #include <sstream>
 
 #include "Configuration.h"
-#include "LagrangianManager.h"
+#include "Manager.h"
 #include "Solver.h"
 // ============================================================
 // Forward declarations
@@ -134,7 +134,7 @@ public:
     // ========================================================
 
     // Stores the node's manager/solver pair and links them in both directions.
-    void Attach(LagrangianManager* manager, Solver* solver) {
+    void Attach(Manager* manager, Solver* solver) {
         _manager = manager;
         _solver = solver;
         _manager->SetSolver(_solver);
@@ -193,7 +193,7 @@ protected:
     // Problem instances
     // ========================================================
 
-    LagrangianManager* _manager = nullptr;
+    Manager* _manager = nullptr;
     Solver* _solver = nullptr;
 
     // ========================================================
