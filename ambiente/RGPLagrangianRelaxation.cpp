@@ -1,6 +1,8 @@
 #include "RGPLagrangianRelaxation.h"
 #include "RGPManager.h"
 
+#include <stdexcept>
+
 RGPLagrangianRelaxation::RGPLagrangianRelaxation(Configuration *config) :
   LagrangianRelaxation(config) 
 {
@@ -12,6 +14,13 @@ RGPLagrangianRelaxation::RGPLagrangianRelaxation(Configuration *config) :
 
 RGPLagrangianRelaxation::~RGPLagrangianRelaxation() 
 {
+}
+
+void RGPLagrangianRelaxation::SetManager(Manager* manager) {
+    LagrangianRelaxation::SetManager(manager);
+    _rgpManager = dynamic_cast<RGPManager*>(manager);
+    if (manager != nullptr && _rgpManager == nullptr)
+        throw std::invalid_argument("RGPLagrangianRelaxation requires an RGPManager");
 }
 
 
@@ -26,7 +35,7 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 	//felipe - nunca ordena - Faz apenas a estatística de ordem com 4 * o número de variáveis da solução ótima
 	bool naoOrdena = true; 
 	
-	int Cardinality = ((RGPManager*)_manager)->getCardinality();
+	int Cardinality = _rgpManager->getCardinality();
 
 	if (naoOrdena) {
 		_manager->NthElementCustom(4 * Cardinality, CompareLagrangian <Variable*>());
@@ -160,7 +169,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 	_manager->GetActiveVariablesRange(vDummy, vIt);
 	size_t InitialTotal = std::distance(vDummy, vIt);
 	
-	int CardinalityRestriction =  ((RGPManager*)_manager)->getCardinality();  
+	int CardinalityRestriction =  _rgpManager->getCardinality();  
 	VariableIterator var,varFim,varTeste, varFimTeste, varInicioTeste, varTesteAnt;   
 	RGPVariable * vTeste;
 	float soma;
@@ -238,7 +247,7 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, flo
 void RGPLagrangianRelaxation::Relaxacao2(VariableSet& sol, float& valor, float InitialCost) {
 
 	int i = 0;
-	int area = ((RGPManager*)_manager)->Area();
+	int area = _rgpManager->Area();
 	float areaVar;
 	float somaArea = 0;
 	ComputeLagrangianCosts(valor);

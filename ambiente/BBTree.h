@@ -19,7 +19,7 @@
 #include "Variable.h"
 #include "Solver.h"
 #include "Configuration.h"
-#include "LagrangianManager.h"
+#include "Manager.h"
 
 // ============================================================
 // BBTree
@@ -62,7 +62,7 @@ public:
 
     BBTree();
 
-    BBTree(LagrangianManager* manager, Solver* solver, Configuration* config);
+    BBTree(Manager* manager, Solver* solver, Configuration* config);
 
     ~BBTree();
 

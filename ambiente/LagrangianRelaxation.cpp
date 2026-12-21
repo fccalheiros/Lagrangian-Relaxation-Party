@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <algorithm>
+#include <stdexcept>
 
 /************ Comeco da LagrangianRelaxation *********************/
 
@@ -26,6 +27,13 @@ LagrangianRelaxation::LagrangianRelaxation(Configuration *config):
 
 LagrangianRelaxation::~LagrangianRelaxation() 
 {
+}
+
+void LagrangianRelaxation::SetManager(Manager* manager) {
+    Solver::SetManager(manager);
+    _lagrangianManager = dynamic_cast<LagrangianManager*>(manager);
+    if (manager != nullptr && _lagrangianManager == nullptr)
+        throw std::invalid_argument("LagrangianRelaxation requires a LagrangianManager");
 }
 
 
@@ -247,7 +255,7 @@ bool LagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 void LagrangianRelaxation::InicializacoesHeuristica(VariableSet& solHeu) {
 
     ConstraintIterator rest, restFim;
-    _manager->GetNDConstraintRange(rest, restFim);
+    _lagrangianManager->GetNDConstraintRange(rest, restFim);
     for (; rest != restFim; rest++)
         (*rest)->Uncover();
 	ClearHeuristicSolution(solHeu);
@@ -278,7 +286,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
     Variable *var;
     bool particao = false;
     bool impossivel = false;
-    int descobertas = _manager->_countConstraints + _manager->_countConstraintsND; 
+    int descobertas = _manager->_countConstraints + _lagrangianManager->_countConstraintsND; 
 
     InicializacoesHeuristica(solHeu);
     valor = InitialCost;

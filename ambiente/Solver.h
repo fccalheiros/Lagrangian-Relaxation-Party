@@ -10,13 +10,12 @@
 typedef std::vector<Variable *> VariableSet;
 
 class Manager;
-class LagrangianManager;
 
 class Solver {
   
  protected:
   
-  LagrangianManager* _manager;
+  Manager* _manager;
   Configuration * _config;
   Timer _timer;
 
@@ -34,7 +33,7 @@ class Solver {
   Solver(Configuration * config);
   virtual ~Solver();
 
-  void SetManager(LagrangianManager * manager);
+  virtual void SetManager(Manager* manager);
   virtual void Inicializacao();
   virtual void Finalizacao();
 

@@ -3,6 +3,8 @@
 
 #include "Solver.h"
 
+class LagrangianManager;
+
 class LagrangianRelaxation : public Solver {
 
 public:
@@ -10,6 +12,9 @@ public:
 	LagrangianRelaxation(Configuration * config);
 
 	virtual ~LagrangianRelaxation();
+
+	// Also binds the Lagrangian-typed view of the manager; throws on a mismatched pairing.
+	void SetManager(Manager* manager) override;
   
 	virtual void Inicializacao();
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
@@ -28,6 +33,8 @@ public:
 	virtual Solver* getNew() { return new LagrangianRelaxation(_config); }
 
 protected:
+
+	LagrangianManager* _lagrangianManager = nullptr;
 
 	void InicializacoesHeuristica(VariableSet& solHeu);
 	inline virtual bool TemIntercessao(VariableSet &solHeu, Variable *var); 
