@@ -90,13 +90,14 @@ public:
     // Core interface
     // =====================================================
 
-    virtual Manager* CopyAndClean(Manager* manager = nullptr) = 0;
+    virtual Manager* CopyAndClean(Manager* manager = nullptr, bool dropFixed = true, bool keepPricedOut = false) = 0;
 
     virtual void Solve(float initialCost, float knownBound) = 0;
 
     virtual void GenerateProblem(char* inputFile) = 0;
 
-    virtual void ReleaseRuntimeResources() = 0;
+    // Deletes the variables, constraints and cuts owned by this manager.
+    virtual void ReleaseRuntimeResources();
 
     virtual bool OptimalFound() = 0;
 

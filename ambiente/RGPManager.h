@@ -34,7 +34,7 @@ class RGPManager : public LagrangianManager {
     RGPManager(Configuration *config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction = ObjectiveSense::MINIMIZE);
     RGPManager(Configuration* config, Solver *solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction = ObjectiveSense ::MINIMIZE);
     RGPManager(RGPManager* m);
-    LagrangianManager* CopyAndClean(Manager* m = nullptr) override;
+    LagrangianManager* CopyAndClean(Manager* m = nullptr, bool dropFixed = true, bool keepPricedOut = false) override;
 
     virtual ~RGPManager();
 

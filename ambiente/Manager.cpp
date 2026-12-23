@@ -27,9 +27,27 @@ Manager::Manager(Configuration* config, Solver* solver, ObjectiveSense sense, st
 
 Manager::~Manager()
 {
+    Manager::ReleaseRuntimeResources();
     for (Variable* var : _incumbentSolution) {
         delete var;
     }
+}
+
+void Manager::ReleaseRuntimeResources()
+{
+    for (Variable* var : _variables) {
+        delete var;
+    }
+    for (Constraint* constraint : _constraints) {
+        delete constraint;
+    }
+    for (Constraint* cut : _cuts) {
+        delete cut;
+    }
+
+    _variables.clear();
+    std::vector<Constraint*>().swap(_constraints);
+    std::vector<Constraint*>().swap(_cuts);
 }
 
 // =====================================================
@@ -136,7 +154,13 @@ void Manager::RemoveVariable(VariableIterator& it)
 
 void Manager::FixVariable(VariableIterator var)
 {
-    _variables.MoveActiveToFixed(var);
+    auto* v = *var;
+    if (v->IsFixed()) return;
+
+    if (v->IsPricedOut())
+        _variables.MovePricedOutToFixed(var);
+    else
+        _variables.MoveActiveToFixed(var);
     _countFixed++;
     _countFixedPartial++;
 }

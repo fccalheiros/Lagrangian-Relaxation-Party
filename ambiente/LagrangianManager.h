@@ -5,7 +5,6 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include <Windows.h>
 #include <string>
 #include <sstream>
 
@@ -55,6 +54,10 @@ protected:
 
     void FinalizeProblemCreation();
 
+private:
+    // Copies one variable into manager m, linking it to m's constraints and incumbent.
+    void CopyVariableTo(LagrangianManager* m, VariableIterator source);
+
 public:
     // ========================================================
 	// Constructors / Initialization
@@ -71,7 +74,7 @@ public:
 
     LagrangianManager(LagrangianManager* m);
 
-    LagrangianManager* CopyAndClean(Manager* m = nullptr) override;
+    LagrangianManager* CopyAndClean(Manager* m = nullptr, bool dropFixed = true, bool keepPricedOut = false) override;
 
     virtual ~LagrangianManager();
 

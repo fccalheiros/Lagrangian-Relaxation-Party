@@ -135,10 +135,16 @@ void BBTree::WorkerExecutionLoop()
                     break;
                 }
             }
-        }
 
-        if (node < 0)
-            continue;
+            // Only pruned nodes were left in the queue: stop if no other worker can schedule new ones.
+            if (node < 0) {
+                if (_activeWorkers == 0) {
+                    _stopWorkers = true;
+                    _cv.notify_all();
+                }
+                continue;
+            }
+        }
 
         // ============================================
         // Execution without locking
@@ -189,7 +195,7 @@ void BBTree::PrepareNodeExecution(int node)
     if (node != 0) {
         int father = getFather(node);
         v = _nodes[father]._branchVariable;
-        _nodes[node].Attach(_nodes[father]._manager->CopyAndClean(NULL),
+        _nodes[node].Attach(_nodes[father]._manager->CopyAndClean(NULL, true, false),
                             _nodes[father]._solver->getNew());
         _nodes[node]._manager->SetVariableForBranch(v,_nodes[node]._value);
 		_nodes[node]._upperBound = getUpperBound();

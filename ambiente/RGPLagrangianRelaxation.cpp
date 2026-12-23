@@ -60,7 +60,7 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 	_manager->GetOutputStream() << std::endl;
 }
 
-bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {
+bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force) {
 
 	bool isAnyVariablePricedIn = false;
 	std::priority_queue<float> heap;
@@ -69,7 +69,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 	float bestRC;
 	VariableIterator vIt, vLast, bestVar;
 
-	if (PricingTrigger() || _manager->OptimalFound()) {
+	if (force || PricingTrigger() || _manager->OptimalFound()) {
 
 		for (auto it = relaxed.begin(); it != relaxed.end(); it++) {
 			float lagrangianCost = (*it)->getLagrangianCost();
@@ -129,7 +129,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 	return false;
 }
 
-void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float valor, float InitialCost) {
+void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, float InitialCost) {
    
 	float LI = _manager->getLowerBound();
 	float LS = _manager->getUpperBound();

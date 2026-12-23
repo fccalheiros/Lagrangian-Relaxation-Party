@@ -135,6 +135,48 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
     _manager->GetOutputStream() << std::endl;
 }
 
+// Reduced-cost fixing for a separable relaxation: a variable with non-negative Lagrangian cost
+// is fixed to zero when forcing it into the solution would push the bound past the incumbent.
+void LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
+
+	float LB = _manager->getLowerBound();
+	float UB = _manager->getUpperBound();
+
+	if (relaxedValue < LB)
+		return;
+	if ((LB / UB) < _config->fixing.activationGapRatio)
+		return;
+
+	PROFILE("GLOBAL", "FixVariables");
+
+	// The test below needs the bound of the whole problem, not only of the active variables.
+	float wholeValue;
+	if (ColumnGeneration(relaxedSolution, wholeValue, initialCost, true))
+		relaxedValue = wholeValue;
+
+	float threshold = UB - static_cast<float>(_config->lagrangian.stopGap);
+	if (relaxedValue > threshold)
+		return;
+
+	// Backwards: FixVariable swaps the element with the last active one, which was already tested.
+	VariableIterator vBegin, vIt, vEnd;
+	_manager->GetActiveVariablesRange(vBegin, vIt);
+	while (vIt != vBegin) {
+		vIt--;
+		float cost = (*vIt)->getLagrangianCost();
+		if (cost >= 0 && relaxedValue + cost > threshold)
+			_manager->FixVariable(vIt);
+	}
+
+	// Forwards: FixVariable swaps the element with the first priced-out one, which was already tested.
+	_manager->GetPricedOutVariablesRange(vIt, vEnd);
+	for (; vIt != vEnd; vIt++) {
+		float cost = (*vIt)->getLagrangianCost();
+		if (cost >= 0 && relaxedValue + cost > threshold)
+			_manager->FixVariable(vIt);
+	}
+}
+
 
 
 void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){ 
@@ -417,12 +459,10 @@ bool LagrangianRelaxation::PricingTrigger() {
         (_iteracoes % _config->columnGeneration.pricingFrequency == 0); 
 }
 
-bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) {
+bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force) {
 	bool isAnyVariablePricedIn = false;
-    VariableIterator bestVar;
-    double bestRC = 0.0;
 
-    if (PricingTrigger() || _manager->OptimalFound()  ) {
+    if (force || PricingTrigger() || _manager->OptimalFound()) {
 		PROFILE("GLOBAL", "ColumnGeneration");
 		// Compute reduced costs for remaining variables. Assuming that active variables are already updated in the SolveRelaxation step.
 		ComputeReducedCosts(false);
@@ -431,25 +471,17 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
         _manager->GetPricedOutVariablesRange(vFirst, vLast);
 		if (std::distance(vFirst, vLast) == 0) return false;
         for ( ; vFirst != vLast; vFirst++) {
-            double rc = (*vFirst)->getLagrangianCost();
-            // best column
-            if (rc < bestRC) {
-                bestRC = rc;
-                bestVar = vFirst;
-            }
-            if (rc < -_config->numerical.epsilon) {
+            if ((*vFirst)->getLagrangianCost() < -_config->numerical.epsilon) {
 				_manager->MarkVariableForPriceIn(vFirst);
+				relaxed.push_back(*vFirst);
 				isAnyVariablePricedIn = true;
             }
 		}   
-        if (!isAnyVariablePricedIn && _manager->OptimalFound()) {
-            if (bestRC < 0) {
-                _manager->PriceInVariable(bestVar);
-                return true;
-            }
-        }
         if (isAnyVariablePricedIn) {
             _manager->CommitPriceIn();
+            newLowerBound = _somaMultiplicadores + InitialCost;
+            for (Variable* var : relaxed)
+                newLowerBound += var->getLagrangianCost();
             return true;
         }
 	}

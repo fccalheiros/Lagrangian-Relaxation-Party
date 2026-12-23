@@ -62,7 +62,10 @@ public:
         _fixed_end = _data.begin();
     }
 
+    // Makes every element active, notifying the policy for those outside the active region.
     void InitAllActive() {
+        for (Iterator it = _active_end; it != _data.end(); ++it)
+            _policy.OnMoveToActive(*it);
         _active_end = _data.end();
         _fixed_end = _data.end();
     }

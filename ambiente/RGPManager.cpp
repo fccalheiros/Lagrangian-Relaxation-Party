@@ -43,7 +43,7 @@ RGPManager::RGPManager(RGPManager* m) :
 
 }
 
-LagrangianManager* RGPManager::CopyAndClean(Manager* manager) {
+LagrangianManager* RGPManager::CopyAndClean(Manager* manager, bool dropFixed, bool keepPricedOut) {
     LagrangianManager* m = static_cast<LagrangianManager*>(manager);
 
     RGPManager* m1;
@@ -65,7 +65,7 @@ LagrangianManager* RGPManager::CopyAndClean(Manager* manager) {
 
     m1->_instancePoints = _instancePoints;
 
-    return LagrangianManager::CopyAndClean(m);
+    return LagrangianManager::CopyAndClean(m, dropFixed, keepPricedOut);
 }
 
 void RGPManager::SetVariableForBranch(Variable* v, short int value) {

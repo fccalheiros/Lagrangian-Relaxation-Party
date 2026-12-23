@@ -1,5 +1,5 @@
 #include "ParallelSort.h"
-#include "Windows.h"
+#include <iostream>
 #include <sstream>
 
 
@@ -27,8 +27,7 @@ void ParallelSorter::Initialize() {
                     task();
                 }
                 catch (const std::exception& e) {
-                    DWORD tid = GetCurrentThreadId();
-                    OutputDebugStringA((std::string("Exceção na tarefa: ") +  std::to_string(tid) +  e.what() + "\r\n").c_str());
+                    std::cerr << "Task exception (thread " << std::this_thread::get_id() << "): " << e.what() << std::endl;
                 }
             }
             });
