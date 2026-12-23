@@ -42,10 +42,10 @@ class Solver {
   virtual bool RunPrimalHeuristic(VariableSet& solRel, VariableSet& solHeu, float& valor, float InitialCost) { return false; };
   virtual void GenerateCuts(VariableSet& solRel) {} ;
   virtual bool Price(VariableSet& relaxed) { return false; }
-  virtual bool ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost) { return false; }
+  virtual bool ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force = false) { return false; }
   virtual bool PricingTrigger() { return false; }
   virtual void UpdateSubgradient(VariableSet& sol) { };
-  virtual void FixVariables(VariableSet& solRel, float valor, float InitialCost) {};
+  virtual void FixVariables(VariableSet& solRel, float& valor, float InitialCost) {};
   virtual bool CheckStopCondition() { return true; }
   virtual Variable* ChooseBranchVariable() { return NULL;  }
 

@@ -27,7 +27,9 @@ LagrangianManager::LagrangianManager(LagrangianManager* m)
 }
 
 
-LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager) {
+// Copies the problem into a new manager. Fixed variables are dropped unless dropFixed is false;
+// priced-out variables are copied as active unless keepPricedOut is true.
+LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager, bool dropFixed, bool keepPricedOut) {
     LagrangianManager* m = static_cast<LagrangianManager*>(manager);
     if (m == NULL) {
         m = new LagrangianManager(this);
@@ -64,38 +66,66 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager) {
         m->InsertConstraintND((*rest)->CopyAndClean(NULL));
     }
 
-	m->_variables.reserve(getActiveVariablesCount());
+    size_t activeCount = static_cast<size_t>(getActiveVariablesCount());
+    size_t pricedOutCount = static_cast<size_t>(getPricedOutVariablesCount());
+    size_t fixedCount = dropFixed ? 0 : static_cast<size_t>(getZeroFixedVariablesCount());
+	m->_variables.reserve(activeCount + pricedOutCount + fixedCount);
+
     GetActiveVariablesRange(var, varFim);
-    for (; var != varFim; var++) {
+    for (; var != varFim; var++)
+        CopyVariableTo(m, var);
 
-        //copy variable
-        Variable* v = (*var)->CopyAndClean(NULL);
-        m->InsertVariable(v);
+    GetPricedOutVariablesRange(var, varFim);
+    for (; var != varFim; var++)
+        CopyVariableTo(m, var);
 
-        //insert in restrictions
-        rest = (*var)->_constraints.begin();
-        restFim = (*var)->_constraints.end();
-        for (; rest != restFim; rest++)
-            v->addConstraint(m->_constraints[(*rest)->_index]);
-
-        //Insert the copied variable in best solution vector if it was in the source manager best solution.
-
-        VariableIterator bestSolutionIt = _incumbentSolution.begin();
-		m->_incumbentSolution.reserve(_incumbentSolution.size());
-        for (; bestSolutionIt != _incumbentSolution.end(); bestSolutionIt++)
-            if ((*bestSolutionIt)->_name == v->_name) {
-                m->_incumbentSolution.push_back(v->CopyAndClean(NULL));
-                break;
-            }
+    if (!dropFixed) {
+        GetZeroFixedVariablesRange(var, varFim);
+        for (; var != varFim; var++)
+            CopyVariableTo(m, var);
     }
 
     //cuts are not copied
 
     m->setUpperBound(getUpperBound());
+    m->_variableCount = static_cast<int>(m->_variables.size());
     m->_variables.InitAllActive();
+
+    // Fixed copies are last, so fixing them from the back keeps the order.
+    for (size_t i = 1; i <= fixedCount; i++)
+        m->FixVariable(m->_variables.end() - i);
+
+    if (keepPricedOut) {
+        VariableIterator it = m->_variables.begin() + activeCount;
+        for (size_t i = 0; i < pricedOutCount; i++, it++)
+            m->MarkVariableForPriceOut(it);
+        m->CommitPriceOut();
+    }
     m->ClearOutputStream();
 
     return m;
+}
+
+void LagrangianManager::CopyVariableTo(LagrangianManager* m, VariableIterator source) {
+    //copy variable
+    Variable* v = (*source)->CopyAndClean(NULL);
+    m->InsertVariable(v);
+
+    //insert in restrictions
+    ConstraintIterator cIt = (*source)->_constraints.begin();
+    ConstraintIterator cEnd = (*source)->_constraints.end();
+    for (; cIt != cEnd; cIt++)
+        v->addConstraint(m->_constraints[(*cIt)->_index]);
+
+    //Insert the copied variable in best solution vector if it was in the source manager best solution.
+
+    VariableIterator bestSolutionIt = _incumbentSolution.begin();
+    m->_incumbentSolution.reserve(_incumbentSolution.size());
+    for (; bestSolutionIt != _incumbentSolution.end(); bestSolutionIt++)
+        if ((*bestSolutionIt)->_name == v->_name) {
+            m->_incumbentSolution.push_back(v->CopyAndClean(NULL));
+            break;
+        }
 }
 
 LagrangianManager::~LagrangianManager() {
@@ -105,42 +135,12 @@ LagrangianManager::~LagrangianManager() {
 
 void LagrangianManager::ReleaseRuntimeResources() {
 
-    VariableIterator varIni, varFim, varLixo;
-    ConstraintIterator proIni, proFim, proLixo;
-
-    GetActiveVariablesRange(varIni, varFim);
-    for (; varIni != varFim;) {
-        varLixo = varIni;
-        varIni++;
-        delete *varLixo;
+    for (Constraint* constraint : _constraintsND) {
+        delete constraint;
     }
-
-    GetConstraintRange(proIni, proFim);
-    for (; proIni != proFim;) {
-        proLixo = proIni;
-        proIni++;
-        delete *proLixo;
-    }
-
-    GetNDConstraintRange(proIni, proFim);
-    for (; proIni != proFim;) {
-        proLixo = proIni;
-        proIni++;
-        delete* proLixo;
-    }
-
-    GetCutsRange(proIni, proFim);
-    for (; proIni != proFim;) {
-        proLixo = proIni;
-        proIni++;
-        delete* proLixo;
-    }
-
-    _variables.clear();
-    std::vector<Constraint*>().swap(_constraints);
     std::vector<Constraint*>().swap(_constraintsND);
-    std::vector<Constraint*>().swap(_cuts);
 
+    Manager::ReleaseRuntimeResources();
 }
 
 void LagrangianManager::GenerateProblem(char* arq) {
@@ -293,7 +293,8 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
 
         //Remove variables that were in logically deleted constraints 
         //Removal will include vBranch 
-        GetActiveVariablesRange(vBegin, vIt);
+        vBegin = _variables.begin();
+        vIt = _variables.end();
         sai = (vIt == vBegin);
         if (!sai) vIt--;
         while (!sai) {
@@ -349,8 +350,6 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
         for (unsigned int i = 0; i < _constraintsND.size(); i++) {
             _constraintsND[i]->_index = i;
         }
-
-		_variables.InitAllActive();
 
     }
 
@@ -628,7 +627,6 @@ void LagrangianManager::CleanUpProblem() {
             break;
     }
  
-    _variables.InitAllActive();
 
     GetCutsRange(cIt, cItEnd);
     finish = (cIt == cItEnd);

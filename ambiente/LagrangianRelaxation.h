@@ -18,10 +18,11 @@ public:
   
 	virtual void Inicializacao();
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
+	virtual void FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 	virtual bool RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost);
 	virtual void GenerateCuts(VariableSet &solRel);
 	virtual bool Price(VariableSet& relaxed);
-	virtual bool ColumnGeneration(VariableSet& relaxed, float &newLowerBound, float InitialCost);
+	virtual bool ColumnGeneration(VariableSet& relaxed, float &newLowerBound, float InitialCost, bool force = false);
 	virtual bool PricingTrigger();
 	virtual void UpdateSubgradient(VariableSet &sol);
 	virtual bool CheckStopCondition();
