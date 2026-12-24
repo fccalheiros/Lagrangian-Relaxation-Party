@@ -9,6 +9,8 @@
     { "name": "w20h20n17i4__default",   "instance": "w20h20n17i4.pt", "config": "default.json" },
     { "name": "w20h20n18i5__default",   "instance": "w20h20n18i5.pt", "config": "default.json" },
     { "name": "w20h20n19i6__default",   "instance": "w20h20n19i6.pt", "config": "default.json" },
-    { "name": "w20h20n17i4__pricing",   "instance": "w20h20n17i4.pt", "config": "pricing.json" }
+    { "name": "w20h20n17i4__pricing",   "instance": "w20h20n17i4.pt", "config": "pricing.json" },
+    { "name": "w20h20n17i4__generic",   "instance": "w20h20n17i4.pt", "config": "generic.json" },
+    { "name": "w20h20n17i4__generic_pricing", "instance": "w20h20n17i4.pt", "config": "generic_pricing.json" }
   ]
 }

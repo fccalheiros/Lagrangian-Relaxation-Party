@@ -3,7 +3,7 @@ Index:0 Left: 1 Right: 2
 Branch Variable: 175
 Value:45
 UB: 398
-LB: 369.849
+LB: 373.078
 Optimal found: 1
 Executed: 1
 Pruned: 0
@@ -40,8 +40,8 @@ Pruned: 0
 ----------------------------------------------------------------
 Fantasy Number: 4
 Index:7 Left: 21 Right: 22
-Branch Variable: 2252
-Value:43
+Branch Variable: 3439
+Value:30
 UB: 398
 LB: 393.524
 Optimal found: 1
@@ -53,17 +53,17 @@ Index:21 Left: -1 Right: -1
 Branch Variable : NULL
 Value: 0
 UB: 398
-LB: 398.079
+LB: 396.193
 Optimal found: 1
 Executed: 1
 Pruned: 0
 ----------------------------------------------------------------
 Fantasy Number: 6
 Index:22 Left: 33 Right: 34
-Branch Variable: 3439
-Value:30
+Branch Variable: 2252
+Value:43
 UB: 398
-LB: 385.384
+LB: 385.265
 Optimal found: 1
 Executed: 1
 Pruned: 0
@@ -73,7 +73,7 @@ Index:33 Left: -1 Right: -1
 Branch Variable : NULL
 Value: 0
 UB: 398
-LB: 396.193
+LB: 398.079
 Optimal found: 1
 Executed: 1
 Pruned: 0

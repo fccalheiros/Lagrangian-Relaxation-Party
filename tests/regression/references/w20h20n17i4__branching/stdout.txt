@@ -3,6 +3,7 @@ Parameters
 ------------------------------------------------------
 
     [lagrangian]
+        solver=RGP
         maxIterations=800
         initialAlpha=2
         changeAlphaIterations=80
@@ -1154,7 +1155,7 @@ CUTS: 66
 
 210 : 398 --- 369.177 --- 280.639 --- 367.316 ---> 2
 Variables : 261 3814 3814
-Primal Solution Found: 426 --- 3139
+Primal Solution Found: 426 --- 3138
 CUTS: 65
 
 211 : 398 --- 369.177 --- 270.548 --- 359.033 ---> 2
@@ -1283,7 +1284,7 @@ CUTS: 55
 
 235 : 398 --- 371.463 --- 281.865 --- 360.057 ---> 2
 Variables : 414 3661 3661
-Primal Solution Found: 414 --- 3336
+Primal Solution Found: 414 --- 3334
 CUTS: 58
 
 236 : 398 --- 371.463 --- 274.844 --- 366.305 ---> 2
@@ -1323,7 +1324,7 @@ CUTS: 56
 
 243 : 398 --- 371.463 --- 288.784 --- 352.576 ---> 2
 Variables : 414 3661 3661
-Primal Solution Found: 422 --- 3486
+Primal Solution Found: 422 --- 3478
 CUTS: 60
 
 244 : 398 --- 371.463 --- 282.892 --- 368.58 ---> 2
@@ -1461,7 +1462,7 @@ CUTS: 77
 
 271 : 398 --- 371.463 --- 278.272 --- 364.287 ---> 2
 Variables : 414 3661 3661
-Primal Solution Found: 422 --- 3499
+Primal Solution Found: 422 --- 3490
 CUTS: 75
 
 272 : 398 --- 371.463 --- 275.44 --- 357.348 ---> 2
@@ -1558,12 +1559,12 @@ CUTS: 74
 
 292 : 398 --- 371.463 --- 295.687 --- 338.855 ---> 2
 Variables : 414 3661 3661
-Primal Solution Found: 424 --- 3473
+Primal Solution Found: 424 --- 3465
 CUTS: 68
 
 293 : 398 --- 371.463 --- 285.018 --- 366.621 ---> 2
 Variables : 414 3661 3661
-Primal Solution Found: 420 --- 3473
+Primal Solution Found: 420 --- 3465
 CUTS: 70
 
 294 : 398 --- 371.463 --- 280.969 --- 369.865 ---> 2
@@ -1602,7 +1603,7 @@ Variables : 414 3661 3661
 Fixadas: 172
 Maior porcentual 0.0469817
 Total: 3661
-Primal Solution Found: 420 --- 3231
+Primal Solution Found: 420 --- 3216
 CUTS: 62
 CUTS after reduction: 47
 
@@ -1698,22 +1699,22 @@ CUTS: 75
 
 318 : 398 --- 375.143 --- 287.211 --- 372.186 ---> 2
 Variables : 624 3451 3451
-Primal Solution Found: 418 --- 3323
+Primal Solution Found: 418 --- 3321
 CUTS: 74
 
 319 : 398 --- 375.143 --- 279.46 --- 362.252 ---> 2
 Variables : 624 3451 3451
-Primal Solution Found: 420 --- 3222
+Primal Solution Found: 420 --- 3221
 CUTS: 75
 
 320 : 398 --- 375.143 --- 274.944 --- 366.744 ---> 2
 Variables : 624 3451 3451
-Primal Solution Found: 422 --- 3306
+Primal Solution Found: 422 --- 3304
 CUTS: 80
 
 321 : 398 --- 375.143 --- 298.493 --- 366.328 ---> 2
 Variables : 624 3451 3451
-Primal Solution Found: 414 --- 3390
+Primal Solution Found: 414 --- 3382
 CUTS: 69
 
 322 : 398 --- 375.143 --- 283.829 --- 374.744 ---> 2
@@ -1733,7 +1734,7 @@ CUTS after reduction: 56
 
 324 : 398 --- 376.118 --- 288.204 --- 352.082 ---> 2
 Variables : 765 3310 3310
-Primal Solution Found: 414 --- 3224
+Primal Solution Found: 414 --- 3193
 CUTS: 58
 
 325 : 398 --- 376.118 --- 284.836 --- 373.875 ---> 2
@@ -1881,7 +1882,7 @@ CUTS: 77
 
 354 : 398 --- 376.118 --- 278.141 --- 368.058 ---> 2
 Variables : 765 3310 3310
-Primal Solution Found: 420 --- 3215
+Primal Solution Found: 420 --- 3186
 CUTS: 79
 
 355 : 398 --- 376.118 --- 285.579 --- 362.261 ---> 2
@@ -1994,7 +1995,7 @@ CUTS: 82
 
 377 : 398 --- 376.118 --- 295.922 --- 367.324 ---> 2
 Variables : 765 3310 3310
-Primal Solution Found: 408 --- 2902
+Primal Solution Found: 408 --- 2898
 CUTS: 71
 
 378 : 398 --- 376.118 --- 287.562 --- 373.774 ---> 2
@@ -2039,7 +2040,7 @@ CUTS: 65
 
 386 : 398 --- 376.118 --- 288.631 --- 369.646 ---> 2
 Variables : 765 3310 3310
-Primal Solution Found: 408 --- 2902
+Primal Solution Found: 408 --- 2898
 CUTS: 65
 
 387 : 398 --- 376.118 --- 284.523 --- 372.766 ---> 2
@@ -2142,7 +2143,7 @@ CUTS: 71
 
 407 : 398 --- 376.118 --- 290.14 --- 374.937 ---> 1
 Variables : 765 3310 3310
-Primal Solution Found: 412 --- 3224
+Primal Solution Found: 412 --- 3193
 CUTS: 72
 
 408 : 398 --- 376.118 --- 290.497 --- 380.551 ---> 1
@@ -2196,7 +2197,7 @@ Variables : 1675 2400 2400
 Fixadas: 143
 Porcentual 0.0595833
 Total: 2400
-Primal Solution Found: 410 --- 2193
+Primal Solution Found: 410 --- 2244
 CUTS: 72
 CUTS after reduction: 68
 
@@ -2222,7 +2223,7 @@ CUTS after reduction: 65
 
 417 : 398 --- 386.882 --- 294.191 --- 384.331 ---> 1
 Variables : 2044 2031 2031
-Primal Solution Found: 402 --- 1829
+Primal Solution Found: 402 --- 1803
 CUTS: 74
 
 418 : 398 --- 386.882 --- 292.917 --- 385.177 ---> 1
@@ -2257,7 +2258,7 @@ CUTS: 76
 
 423 : 398 --- 387.095 --- 296.287 --- 387.076 ---> 1
 Variables : 2182 1893 1893
-Primal Solution Found: 406 --- 1697
+Primal Solution Found: 406 --- 1678
 CUTS: 81
 
 424 : 398 --- 387.095 --- 291.926 --- 385.444 ---> 1
@@ -2302,12 +2303,12 @@ CUTS: 74
 
 430 : 398 --- 388.197 --- 294.134 --- 383.498 ---> 1
 Variables : 2356 1719 1719
-Primal Solution Found: 400 --- 1646
+Primal Solution Found: 400 --- 1608
 CUTS: 81
 
 431 : 398 --- 388.197 --- 292.077 --- 387.819 ---> 1
 Variables : 2356 1719 1719
-Primal Solution Found: 406 --- 1534
+Primal Solution Found: 406 --- 1517
 CUTS: 85
 
 432 : 398 --- 388.197 --- 301.756 --- 384.26 ---> 1
@@ -2347,7 +2348,7 @@ CUTS: 89
 
 438 : 398 --- 389.524 --- 294.489 --- 385.992 ---> 1
 Variables : 2528 1547 1547
-Primal Solution Found: 406 --- 1402
+Primal Solution Found: 406 --- 1388
 CUTS: 90
 
 439 : 398 --- 389.524 --- 293.701 --- 389.239 ---> 1
@@ -2367,7 +2368,7 @@ CUTS: 94
 
 442 : 398 --- 389.524 --- 294.722 --- 387.745 ---> 1
 Variables : 2528 1547 1547
-Primal Solution Found: 400 --- 1536
+Primal Solution Found: 400 --- 1515
 CUTS: 97
 
 443 : 398 --- 389.524 --- 294.93 --- 385.946 ---> 1
@@ -2377,7 +2378,7 @@ CUTS: 97
 
 444 : 398 --- 389.524 --- 292.648 --- 387.185 ---> 1
 Variables : 2528 1547 1547
-Primal Solution Found: 400 --- 1166
+Primal Solution Found: 400 --- 1165
 CUTS: 103
 
 445 : 398 --- 389.524 --- 293.627 --- 388.483 ---> 1
@@ -2396,7 +2397,7 @@ Variables : 2528 1547 1547
 Fixadas: 117
 Porcentual 0.0756303
 Total: 1547
-Primal Solution Found: 400 --- 1426
+Primal Solution Found: 400 --- 1422
 CUTS: 98
 CUTS after reduction: 76
 
@@ -2407,7 +2408,7 @@ CUTS: 79
 
 449 : 398 --- 389.743 --- 298.751 --- 378.846 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1324
+Primal Solution Found: 402 --- 1430
 CUTS: 81
 
 450 : 398 --- 389.743 --- 296.707 --- 386.458 ---> 1
@@ -2422,7 +2423,7 @@ CUTS: 95
 
 452 : 398 --- 389.743 --- 294.324 --- 389.135 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1066
+Primal Solution Found: 402 --- 1063
 CUTS: 98
 
 453 : 398 --- 389.743 --- 291.306 --- 385.666 ---> 1
@@ -2452,17 +2453,17 @@ CUTS: 108
 
 458 : 398 --- 389.743 --- 299.787 --- 387.414 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1425
+Primal Solution Found: 400 --- 1421
 CUTS: 108
 
 459 : 398 --- 389.743 --- 295.019 --- 389.16 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 406 --- 1324
+Primal Solution Found: 406 --- 1430
 CUTS: 112
 
 460 : 398 --- 389.743 --- 296.071 --- 387.366 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1067
+Primal Solution Found: 402 --- 1064
 CUTS: 117
 
 461 : 398 --- 389.743 --- 291.985 --- 388.08 ---> 1
@@ -2477,22 +2478,22 @@ CUTS: 107
 
 463 : 398 --- 389.743 --- 296.983 --- 387.95 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 406 --- 1422
+Primal Solution Found: 406 --- 1396
 CUTS: 111
 
 464 : 398 --- 389.743 --- 296.54 --- 388.548 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 408 --- 1146
+Primal Solution Found: 408 --- 1141
 CUTS: 112
 
 465 : 398 --- 389.743 --- 294.856 --- 383.893 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 404 --- 1419
+Primal Solution Found: 404 --- 1417
 CUTS: 116
 
 466 : 398 --- 389.743 --- 293.045 --- 387.995 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1207
+Primal Solution Found: 400 --- 1200
 CUTS: 122
 
 467 : 398 --- 389.743 --- 295.857 --- 388.747 ---> 1
@@ -2502,7 +2503,7 @@ CUTS: 122
 
 468 : 398 --- 389.743 --- 294.238 --- 387.582 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1207
+Primal Solution Found: 402 --- 1200
 CUTS: 114
 
 469 : 398 --- 389.743 --- 296.737 --- 386.45 ---> 1
@@ -2547,7 +2548,7 @@ CUTS: 117
 
 477 : 398 --- 389.743 --- 293.488 --- 386.803 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1425
+Primal Solution Found: 400 --- 1421
 CUTS: 124
 
 478 : 398 --- 389.743 --- 294.914 --- 388.671 ---> 1
@@ -2562,17 +2563,17 @@ CUTS: 128
 
 480 : 398 --- 389.743 --- 295.818 --- 386.641 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1426
+Primal Solution Found: 400 --- 1422
 CUTS: 125
 
 481 : 398 --- 389.743 --- 293.81 --- 389.731 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1425
+Primal Solution Found: 400 --- 1421
 CUTS: 128
 
 482 : 398 --- 389.743 --- 300.721 --- 379.009 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 404 --- 1324
+Primal Solution Found: 404 --- 1430
 CUTS: 116
 
 483 : 398 --- 389.743 --- 298.364 --- 388.442 ---> 1
@@ -2647,12 +2648,12 @@ CUTS: 152
 
 497 : 398 --- 389.743 --- 297.245 --- 388.495 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1207
+Primal Solution Found: 400 --- 1200
 CUTS: 140
 
 498 : 398 --- 389.743 --- 293.897 --- 388.348 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1403
+Primal Solution Found: 402 --- 1359
 CUTS: 140
 
 499 : 398 --- 389.743 --- 297.181 --- 386.708 ---> 1
@@ -2662,17 +2663,17 @@ CUTS: 130
 
 500 : 398 --- 389.743 --- 295.259 --- 389.487 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 404 --- 1051
+Primal Solution Found: 404 --- 1050
 CUTS: 129
 
 501 : 398 --- 389.743 --- 296.039 --- 377.373 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 408 --- 1299
+Primal Solution Found: 408 --- 1282
 CUTS: 114
 
 502 : 398 --- 389.743 --- 294.396 --- 386.325 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 408 --- 1299
+Primal Solution Found: 408 --- 1282
 CUTS: 121
 
 503 : 398 --- 389.743 --- 290.99 --- 387.643 ---> 1
@@ -2682,17 +2683,17 @@ CUTS: 125
 
 504 : 398 --- 389.743 --- 295.74 --- 388.771 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 404 --- 1419
+Primal Solution Found: 404 --- 1417
 CUTS: 121
 
 505 : 398 --- 389.743 --- 292.06 --- 386.325 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1426
+Primal Solution Found: 400 --- 1422
 CUTS: 123
 
 506 : 398 --- 389.743 --- 293.823 --- 388.163 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 398 --- 1064
+Primal Solution Found: 398 --- 1061
 CUTS: 122
 
 507 : 398 --- 389.743 --- 296.536 --- 383.569 ---> 1
@@ -2707,12 +2708,12 @@ CUTS: 118
 
 509 : 398 --- 389.743 --- 291.47 --- 387.96 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 406 --- 1422
+Primal Solution Found: 406 --- 1373
 CUTS: 121
 
 510 : 398 --- 389.743 --- 294.225 --- 387.894 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1064
+Primal Solution Found: 402 --- 1061
 CUTS: 127
 
 511 : 398 --- 389.743 --- 294.06 --- 386.298 ---> 1
@@ -2722,7 +2723,7 @@ CUTS: 130
 
 512 : 398 --- 389.743 --- 291.711 --- 388.155 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 398 --- 1064
+Primal Solution Found: 398 --- 1061
 CUTS: 133
 
 513 : 398 --- 389.743 --- 295.567 --- 386.252 ---> 1
@@ -2737,17 +2738,17 @@ CUTS: 136
 
 515 : 398 --- 389.743 --- 293.89 --- 386.272 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 400 --- 1146
+Primal Solution Found: 400 --- 1141
 CUTS: 139
 
 516 : 398 --- 389.743 --- 292.763 --- 389.226 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Fail:  19 Cost: 376 --- 1430
+Primal Solution Fail:  21 Cost: 374 --- 1430
 CUTS: 143
 
 517 : 398 --- 389.743 --- 298.95 --- 384.757 ---> 1
 Variables : 2645 1430 1430
-Primal Solution Found: 402 --- 1324
+Primal Solution Found: 402 --- 1430
 CUTS: 119
 
 518 : 398 --- 389.743 --- 295.879 --- 390.502 ---> 1
@@ -2772,7 +2773,7 @@ CUTS: 96
 
 521 : 398 --- 390.502 --- 293.116 --- 388.04 ---> 1
 Variables : 2704 1371 1371
-Primal Solution Found: 400 --- 1228
+Primal Solution Found: 400 --- 1353
 CUTS: 96
 
 522 : 398 --- 390.502 --- 297.457 --- 389.042 ---> 1
@@ -2817,7 +2818,7 @@ CUTS: 116
 
 530 : 398 --- 390.502 --- 295.948 --- 390.132 ---> 1
 Variables : 2704 1371 1371
-Primal Solution Found: 400 --- 1305
+Primal Solution Found: 400 --- 1359
 CUTS: 126
 
 531 : 398 --- 390.502 --- 295.604 --- 388.17 ---> 1
@@ -2867,7 +2868,7 @@ CUTS: 130
 
 540 : 398 --- 390.502 --- 294.674 --- 390.108 ---> 1
 Variables : 2704 1371 1371
-Primal Solution Found: 402 --- 1273
+Primal Solution Found: 402 --- 1258
 CUTS: 134
 
 541 : 398 --- 390.502 --- 296.547 --- 384.641 ---> 1
@@ -2891,7 +2892,7 @@ Variables : 2704 1371 1371
 Fixadas: 317
 Maior porcentual 0.231218
 Total: 1371
-Primal Solution Found: 400 --- 945
+Primal Solution Found: 400 --- 1052
 CUTS: 131
 CUTS after reduction: 103
 
@@ -2907,17 +2908,17 @@ CUTS: 116
 
 547 : 398 --- 391.571 --- 295.93 --- 383.456 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 958
+Primal Solution Found: 400 --- 934
 CUTS: 113
 
 548 : 398 --- 391.571 --- 293.799 --- 389.831 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 402 --- 853
+Primal Solution Found: 402 --- 1002
 CUTS: 116
 
 549 : 398 --- 391.571 --- 295.511 --- 386.357 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 936
+Primal Solution Found: 400 --- 915
 CUTS: 113
 
 550 : 398 --- 391.571 --- 294.785 --- 388.596 ---> 1
@@ -2937,7 +2938,7 @@ CUTS: 126
 
 553 : 398 --- 391.571 --- 292.933 --- 389.783 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 398 --- 884
+Primal Solution Found: 398 --- 871
 CUTS: 131
 
 554 : 398 --- 391.571 --- 298.592 --- 385.083 ---> 1
@@ -3012,7 +3013,7 @@ CUTS: 142
 
 568 : 398 --- 391.571 --- 295.766 --- 388.873 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 884
+Primal Solution Found: 400 --- 871
 CUTS: 142
 
 569 : 398 --- 391.571 --- 294.023 --- 388.113 ---> 1
@@ -3032,12 +3033,12 @@ CUTS: 137
 
 572 : 398 --- 391.571 --- 295.717 --- 389.78 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 884
+Primal Solution Found: 400 --- 871
 CUTS: 143
 
 573 : 398 --- 391.571 --- 296.327 --- 388.562 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 404 --- 853
+Primal Solution Found: 404 --- 1002
 CUTS: 141
 
 574 : 398 --- 391.571 --- 292.618 --- 388.502 ---> 1
@@ -3052,7 +3053,7 @@ CUTS: 147
 
 576 : 398 --- 391.571 --- 293.958 --- 389.123 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 398 --- 884
+Primal Solution Found: 398 --- 871
 CUTS: 148
 
 577 : 398 --- 391.571 --- 296.478 --- 387.721 ---> 1
@@ -3067,7 +3068,7 @@ CUTS: 149
 
 579 : 398 --- 391.571 --- 299.049 --- 385.839 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 404 --- 795
+Primal Solution Found: 404 --- 792
 CUTS: 137
 
 580 : 398 --- 391.571 --- 296.077 --- 390.09 ---> 1
@@ -3087,7 +3088,7 @@ CUTS: 146
 
 583 : 398 --- 391.571 --- 300.597 --- 389.208 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 398 --- 884
+Primal Solution Found: 398 --- 871
 CUTS: 137
 
 584 : 398 --- 391.571 --- 295.156 --- 389.064 ---> 1
@@ -3137,7 +3138,7 @@ CUTS: 144
 
 593 : 398 --- 391.571 --- 293.001 --- 389.811 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 404 --- 839
+Primal Solution Found: 404 --- 830
 CUTS: 148
 
 594 : 398 --- 391.571 --- 297.985 --- 385.107 ---> 1
@@ -3152,7 +3153,7 @@ CUTS: 137
 
 596 : 398 --- 391.571 --- 296.936 --- 385.406 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 402 --- 852
+Primal Solution Found: 402 --- 841
 CUTS: 128
 
 597 : 398 --- 391.571 --- 294.896 --- 390.967 ---> 1
@@ -3172,7 +3173,7 @@ CUTS: 124
 
 600 : 398 --- 391.571 --- 292.932 --- 389.241 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 884
+Primal Solution Found: 400 --- 871
 CUTS: 128
 
 601 : 398 --- 391.571 --- 295.706 --- 389.627 ---> 1
@@ -3187,7 +3188,7 @@ CUTS: 137
 
 603 : 398 --- 391.571 --- 294.494 --- 390.088 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 398 --- 884
+Primal Solution Found: 398 --- 871
 CUTS: 139
 
 604 : 398 --- 391.571 --- 295.085 --- 388.705 ---> 1
@@ -3212,7 +3213,7 @@ CUTS: 152
 
 608 : 398 --- 391.571 --- 293.218 --- 387.862 ---> 1
 Variables : 3021 1054 1054
-Primal Solution Found: 408 --- 1002
+Primal Solution Found: 408 --- 1047
 CUTS: 150
 
 609 : 398 --- 391.571 --- 293.413 --- 389.855 ---> 1
@@ -3302,7 +3303,7 @@ CUTS: 164
 
 626 : 398 --- 391.571 --- 293.516 --- 390.843 ---> 0.5
 Variables : 3021 1054 1054
-Primal Solution Found: 400 --- 884
+Primal Solution Found: 400 --- 871
 CUTS: 168
 
 627 : 398 --- 391.571 --- 293.772 --- 392.151 ---> 0.5
@@ -3350,12 +3351,12 @@ CUTS: 158
 
 633 : 398 --- 392.701 --- 295.967 --- 392.537 ---> 0.5
 Variables : 3264 811 1014
-Primal Solution Found: 398 --- 786
+Primal Solution Found: 398 --- 760
 CUTS: 160
 
 634 : 398 --- 392.701 --- 294.862 --- 391.664 ---> 0.5
 Variables : 3264 811 1014
-Primal Solution Found: 398 --- 786
+Primal Solution Found: 398 --- 760
 CUTS: 162
 
 635 : 398 --- 392.701 --- 296.275 --- 392.643 ---> 0.5
@@ -3379,7 +3380,7 @@ CUTS: 167
 
 638 : 398 --- 393.067 --- 296.179 --- 391.681 ---> 0.5
 Variables : 3381 694 1014
-Primal Solution Found: 400 --- 546
+Primal Solution Found: 400 --- 542
 CUTS: 170
 
 639 : 398 --- 393.067 --- 295.221 --- 392.449 ---> 0.5
@@ -3398,7 +3399,7 @@ CUTS: 181
 
 641 : 398 --- 393.332 --- 296.045 --- 392.185 ---> 0.5
 Variables : 3435 640 1014
-Primal Solution Found: 400 --- 461
+Primal Solution Found: 400 --- 458
 CUTS: 183
 
 642 : 398 --- 393.332 --- 294.828 --- 393.233 ---> 0.5
@@ -3606,7 +3607,7 @@ CUTS: 190
 
 679 : 398 --- 393.866 --- 296.192 --- 392.147 ---> 0.5
 Variables : 3547 528 1014
-Primal Solution Found: 400 --- 496
+Primal Solution Found: 400 --- 480
 CUTS: 192
 
 680 : 398 --- 393.866 --- 294.938 --- 393.442 ---> 0.5
@@ -3661,7 +3662,7 @@ CUTS: 183
 
 690 : 398 --- 393.866 --- 296.755 --- 392.529 ---> 0.5
 Variables : 3547 528 1014
-Primal Solution Found: 398 --- 478
+Primal Solution Found: 398 --- 523
 CUTS: 183
 
 691 : 398 --- 393.866 --- 294.838 --- 392.895 ---> 0.5
@@ -4049,7 +4050,7 @@ CUTS: 212
 
 766 : 398 --- 394.097 --- 294.779 --- 392.959 ---> 0.5
 Variables : 3594 481 1014
-Primal Solution Found: 400 --- 473
+Primal Solution Found: 400 --- 468
 CUTS: 217
 
 767 : 398 --- 394.097 --- 295.197 --- 393.676 ---> 0.5
@@ -4349,22 +4350,22 @@ CUTS: 45
 
 8 : 398 --- 307.183 --- 182.868 --- 308.251 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  53 Cost: 336 --- 309
+Primal Solution Fail:  54 Cost: 333 --- 309
 CUTS: 51
 
 9 : 398 --- 308.251 --- 228.645 --- 290.466 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  41 Cost: 321 --- 309
+Primal Solution Fail:  71 Cost: 274 --- 309
 CUTS: 51
 
 10 : 398 --- 308.251 --- 205.317 --- 305.653 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  40 Cost: 319 --- 309
+Primal Solution Fail:  56 Cost: 314 --- 309
 CUTS: 57
 
 11 : 398 --- 308.251 --- 203.05 --- 319.151 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  108 Cost: 245 --- 309
+Primal Solution Fail:  117 Cost: 239 --- 309
 CUTS: 62
 
 12 : 398 --- 319.151 --- 206.304 --- 318.665 ---> 2
@@ -4389,22 +4390,22 @@ CUTS: 68
 
 16 : 398 --- 319.151 --- 194.564 --- 285.797 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  98 Cost: 286 --- 309
+Primal Solution Fail:  95 Cost: 295 --- 309
 CUTS: 70
 
 17 : 398 --- 319.151 --- 193.886 --- 301.346 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  128 Cost: 239 --- 309
+Primal Solution Fail:  131 Cost: 237 --- 309
 CUTS: 69
 
 18 : 398 --- 319.151 --- 222.418 --- 315.149 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  120 Cost: 232 --- 309
+Primal Solution Fail:  212 Cost: 163 --- 309
 CUTS: 66
 
 19 : 398 --- 319.151 --- 230.325 --- 239.841 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  80 Cost: 294 --- 309
+Primal Solution Fail:  93 Cost: 280 --- 309
 CUTS: 61
 
 20 : 398 --- 319.151 --- 213.68 --- 313.149 ---> 2
@@ -4429,7 +4430,7 @@ CUTS: 66
 
 24 : 398 --- 319.151 --- 247.504 --- 287.313 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  17 Cost: 372 --- 309
+Primal Solution Fail:  15 Cost: 380 --- 309
 CUTS: 61
 
 25 : 398 --- 319.151 --- 216.753 --- 313.492 ---> 2
@@ -4439,7 +4440,7 @@ CUTS: 60
 
 26 : 398 --- 319.151 --- 272.316 --- 273.711 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  27 Cost: 349 --- 309
+Primal Solution Fail:  11 Cost: 380 --- 309
 CUTS: 56
 
 27 : 398 --- 319.151 --- 241.71 --- 298.579 ---> 2
@@ -4449,27 +4450,27 @@ CUTS: 56
 
 28 : 398 --- 319.151 --- 233.263 --- 319.239 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  91 Cost: 276 --- 309
+Primal Solution Fail:  48 Cost: 340 --- 309
 CUTS: 60
 
 29 : 398 --- 319.239 --- 246.567 --- 312.333 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  20 Cost: 360 --- 309
+Primal Solution Fail:  23 Cost: 357 --- 309
 CUTS: 59
 
 30 : 398 --- 319.239 --- 228.95 --- 303.373 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  89 Cost: 321 --- 309
+Primal Solution Fail:  90 Cost: 323 --- 309
 CUTS: 61
 
 31 : 398 --- 319.239 --- 233.158 --- 319.251 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  104 Cost: 262 --- 309
+Primal Solution Fail:  96 Cost: 268 --- 309
 CUTS: 63
 
 32 : 398 --- 319.251 --- 231.643 --- 298.996 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  83 Cost: 283 --- 309
+Primal Solution Fail:  68 Cost: 306 --- 309
 CUTS: 60
 
 33 : 398 --- 319.251 --- 205.004 --- 291.88 ---> 2
@@ -4479,7 +4480,7 @@ CUTS: 60
 
 34 : 398 --- 319.251 --- 214.153 --- 313.195 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  214 Cost: 153 --- 309
+Primal Solution Fail:  189 Cost: 188 --- 309
 CUTS: 64
 
 35 : 398 --- 319.251 --- 269.877 --- 279.396 ---> 2
@@ -4489,57 +4490,57 @@ CUTS: 57
 
 36 : 398 --- 319.251 --- 240.985 --- 305.43 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  38 Cost: 345 --- 309
+Primal Solution Fail:  42 Cost: 342 --- 309
 CUTS: 58
 
 37 : 398 --- 319.251 --- 247.469 --- 318.894 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  87 Cost: 292 --- 309
+Primal Solution Fail:  80 Cost: 296 --- 309
 CUTS: 63
 
 38 : 398 --- 319.251 --- 241.475 --- 323.826 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  76 Cost: 317 --- 309
+Primal Solution Fail:  87 Cost: 308 --- 309
 CUTS: 66
 
 39 : 398 --- 323.826 --- 229.812 --- 311.689 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  41 Cost: 352 --- 309
+Primal Solution Fail:  46 Cost: 346 --- 309
 CUTS: 67
 
 40 : 398 --- 323.826 --- 228.372 --- 322.37 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  159 Cost: 222 --- 309
+Primal Solution Fail:  125 Cost: 256 --- 309
 CUTS: 67
 
 41 : 398 --- 323.826 --- 254.688 --- 305.177 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  16 Cost: 379 --- 309
+Primal Solution Fail:  9 Cost: 382 --- 309
 CUTS: 58
 
 42 : 398 --- 323.826 --- 242.914 --- 300.406 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  16 Cost: 380 --- 309
+Primal Solution Fail:  9 Cost: 383 --- 309
 CUTS: 59
 
 43 : 398 --- 323.826 --- 229.642 --- 317.777 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  65 Cost: 331 --- 309
+Primal Solution Fail:  47 Cost: 348 --- 309
 CUTS: 67
 
 44 : 398 --- 323.826 --- 249.924 --- 324.866 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  42 Cost: 357 --- 309
+Primal Solution Fail:  58 Cost: 345 --- 309
 CUTS: 62
 
 45 : 398 --- 324.866 --- 244.631 --- 332.165 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  115 Cost: 257 --- 309
+Primal Solution Fail:  77 Cost: 293 --- 309
 CUTS: 64
 
 46 : 398 --- 332.165 --- 253.707 --- 313.524 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  14 Cost: 369 --- 309
+Primal Solution Fail:  10 Cost: 383 --- 309
 CUTS: 61
 
 47 : 398 --- 332.165 --- 247.216 --- 337.851 ---> 2
@@ -4549,57 +4550,57 @@ CUTS: 65
 
 48 : 398 --- 337.851 --- 292.126 --- 206.189 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  20 Cost: 371 --- 309
+Primal Solution Fail:  9 Cost: 388 --- 309
 CUTS: 57
 
 49 : 398 --- 337.851 --- 277.995 --- 307.606 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  12 Cost: 378 --- 309
+Primal Solution Fail:  25 Cost: 359 --- 309
 CUTS: 62
 
 50 : 398 --- 337.851 --- 255.658 --- 332.862 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  113 Cost: 265 --- 309
+Primal Solution Fail:  103 Cost: 271 --- 309
 CUTS: 66
 
 51 : 398 --- 337.851 --- 260.044 --- 303.532 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  22 Cost: 374 --- 309
+Primal Solution Fail:  11 Cost: 375 --- 309
 CUTS: 66
 
 52 : 398 --- 337.851 --- 242.142 --- 331.452 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  95 Cost: 302 --- 309
+Primal Solution Fail:  75 Cost: 310 --- 309
 CUTS: 73
 
 53 : 398 --- 337.851 --- 254.484 --- 323.024 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  135 Cost: 231 --- 309
+Primal Solution Fail:  107 Cost: 258 --- 309
 CUTS: 69
 
 54 : 398 --- 337.851 --- 251.555 --- 346.228 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  51 Cost: 321 --- 309
+Primal Solution Fail:  47 Cost: 327 --- 309
 CUTS: 76
 
 55 : 398 --- 346.228 --- 279.245 --- 278.541 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  19 Cost: 370 --- 309
+Primal Solution Found: 400 --- 275
 CUTS: 70
 
 56 : 398 --- 346.228 --- 266.454 --- 340.983 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  4 Cost: 392 --- 309
+Primal Solution Fail:  4 Cost: 388 --- 309
 CUTS: 76
 
 57 : 398 --- 346.228 --- 245.909 --- 334.337 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  63 Cost: 297 --- 309
+Primal Solution Fail:  65 Cost: 284 --- 309
 CUTS: 78
 
 58 : 398 --- 346.228 --- 271.049 --- 318.376 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  6 Cost: 386 --- 309
+Primal Solution Fail:  27 Cost: 355 --- 309
 CUTS: 76
 
 59 : 398 --- 346.228 --- 252.728 --- 344.006 ---> 2
@@ -4639,27 +4640,27 @@ CUTS: 80
 
 66 : 398 --- 346.228 --- 260.458 --- 348.735 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  45 Cost: 338 --- 309
+Primal Solution Fail:  27 Cost: 341 --- 309
 CUTS: 85
 
 67 : 398 --- 348.735 --- 268.615 --- 339.679 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  7 Cost: 384 --- 309
+Primal Solution Fail:  13 Cost: 376 --- 309
 CUTS: 82
 
 68 : 398 --- 348.735 --- 254.571 --- 342.268 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  94 Cost: 293 --- 309
+Primal Solution Fail:  18 Cost: 378 --- 309
 CUTS: 79
 
 69 : 398 --- 348.735 --- 264.861 --- 334.993 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  21 Cost: 371 --- 309
+Primal Solution Fail:  62 Cost: 313 --- 309
 CUTS: 80
 
 70 : 398 --- 348.735 --- 252.871 --- 346.81 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  18 Cost: 375 --- 309
+Primal Solution Fail:  59 Cost: 318 --- 309
 CUTS: 85
 
 71 : 398 --- 348.735 --- 276.552 --- 311.2 ---> 2
@@ -4669,22 +4670,22 @@ CUTS: 69
 
 72 : 398 --- 348.735 --- 264.336 --- 342.438 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  8 Cost: 388 --- 309
+Primal Solution Fail:  6 Cost: 388 --- 309
 CUTS: 74
 
 73 : 398 --- 348.735 --- 271.01 --- 301.195 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  12 Cost: 386 --- 309
+Primal Solution Fail:  23 Cost: 370 --- 309
 CUTS: 67
 
 74 : 398 --- 348.735 --- 259.618 --- 342.889 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  84 Cost: 294 --- 309
+Primal Solution Fail:  100 Cost: 283 --- 309
 CUTS: 73
 
 75 : 398 --- 348.735 --- 270.157 --- 330.371 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  86 Cost: 293 --- 309
+Primal Solution Fail:  78 Cost: 304 --- 309
 CUTS: 76
 
 76 : 398 --- 348.735 --- 258.147 --- 350.908 ---> 2
@@ -4694,12 +4695,12 @@ CUTS: 81
 
 77 : 398 --- 350.908 --- 280.08 --- 348.115 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  49 Cost: 340 --- 309
+Primal Solution Fail:  52 Cost: 331 --- 309
 CUTS: 78
 
 78 : 398 --- 350.908 --- 260.57 --- 343.565 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  30 Cost: 360 --- 309
+Primal Solution Fail:  70 Cost: 328 --- 309
 CUTS: 80
 
 79 : 398 --- 350.908 --- 258.784 --- 339.786 ---> 2
@@ -4709,22 +4710,22 @@ CUTS: 87
 
 80 : 398 --- 350.908 --- 255.57 --- 351 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  78 Cost: 295 --- 309
+Primal Solution Fail:  109 Cost: 267 --- 309
 CUTS: 95
 
 81 : 398 --- 351 --- 314.672 --- 281.3 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  13 Cost: 374 --- 309
+Primal Solution Fail:  15 Cost: 372 --- 309
 CUTS: 62
 
 82 : 398 --- 351 --- 300.879 --- 329.688 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  13 Cost: 371 --- 309
+Primal Solution Fail:  8 Cost: 383 --- 309
 CUTS: 65
 
 83 : 398 --- 351 --- 283.934 --- 356.47 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  28 Cost: 364 --- 309
+Primal Solution Fail:  47 Cost: 350 --- 309
 CUTS: 68
 
 84 : 398 --- 356.47 --- 295.881 --- 342.355 ---> 2
@@ -4739,7 +4740,7 @@ CUTS: 66
 
 86 : 398 --- 356.47 --- 300.912 --- 298.961 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  32 Cost: 347 --- 309
+Primal Solution Fail:  35 Cost: 341 --- 309
 CUTS: 60
 
 87 : 398 --- 356.47 --- 284.255 --- 350.238 ---> 2
@@ -4749,12 +4750,12 @@ CUTS: 66
 
 88 : 398 --- 356.47 --- 272.947 --- 347.759 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  47 Cost: 327 --- 309
+Primal Solution Fail:  41 Cost: 339 --- 309
 CUTS: 63
 
 89 : 398 --- 356.47 --- 268.008 --- 347.888 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  79 Cost: 315 --- 309
+Primal Solution Fail:  110 Cost: 262 --- 309
 CUTS: 71
 
 90 : 398 --- 356.47 --- 258.597 --- 350.308 ---> 2
@@ -4764,17 +4765,17 @@ CUTS: 75
 
 91 : 398 --- 356.47 --- 294.33 --- 350.67 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  30 Cost: 367 --- 309
+Primal Solution Fail:  32 Cost: 364 --- 309
 CUTS: 73
 
 92 : 398 --- 356.47 --- 276.289 --- 331.478 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  5 Cost: 390 --- 309
+Primal Solution Fail:  7 Cost: 388 --- 309
 CUTS: 71
 
 93 : 398 --- 356.47 --- 266.938 --- 352.809 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  20 Cost: 378 --- 309
+Primal Solution Fail:  26 Cost: 359 --- 309
 CUTS: 74
 
 94 : 398 --- 356.47 --- 286.95 --- 308.283 ---> 2
@@ -4784,7 +4785,7 @@ CUTS: 67
 
 95 : 398 --- 356.47 --- 275.4 --- 357.053 ---> 2
 Variables : 0 309 309
-Primal Solution Found: 400 --- 305
+Primal Solution Fail:  29 Cost: 369 --- 309
 CUTS: 71
 
 96 : 398 --- 357.053 --- 272.913 --- 336.492 ---> 2
@@ -4794,12 +4795,12 @@ CUTS: 70
 
 97 : 398 --- 357.053 --- 261.35 --- 352.007 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  61 Cost: 308 --- 309
+Primal Solution Fail:  59 Cost: 308 --- 309
 CUTS: 74
 
 98 : 398 --- 357.053 --- 281.178 --- 343.681 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  3 Cost: 392 --- 309
+Primal Solution Fail:  4 Cost: 394 --- 309
 CUTS: 76
 
 99 : 398 --- 357.053 --- 265.516 --- 356.903 ---> 2
@@ -4814,12 +4815,12 @@ CUTS: 78
 
 101 : 398 --- 357.053 --- 265.467 --- 359.013 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  53 Cost: 329 --- 309
+Primal Solution Fail:  47 Cost: 337 --- 309
 CUTS: 81
 
 102 : 398 --- 359.013 --- 315.938 --- 322.499 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  19 Cost: 359 --- 309
+Primal Solution Fail:  12 Cost: 372 --- 309
 CUTS: 65
 
 103 : 398 --- 359.013 --- 309.954 --- 344.239 ---> 2
@@ -4829,7 +4830,7 @@ CUTS: 70
 
 104 : 398 --- 359.013 --- 287.542 --- 353.74 ---> 2
 Variables : 0 309 309
-Primal Solution Fail:  14 Cost: 377 --- 309
+Primal Solution Fail:  20 Cost: 371 --- 309
 CUTS: 72
 
 105 : 398 --- 359.013 --- 287.084 --- 362.699 ---> 2
@@ -7711,7 +7712,7 @@ CUTS: 174
 
 665 : 398 --- 394.855 --- 305.34 --- 394.002 ---> 0.5
 Variables : 117 192 309
-Primal Solution Fail:  6 Cost: 386 --- 192
+Primal Solution Fail:  25 Cost: 356 --- 192
 CUTS: 179
 
 666 : 398 --- 394.855 --- 304.171 --- 394.158 ---> 0.5
@@ -7746,7 +7747,7 @@ CUTS: 171
 
 672 : 398 --- 394.855 --- 305.481 --- 394.228 ---> 0.5
 Variables : 117 192 309
-Primal Solution Fail:  20 Cost: 370 --- 192
+Primal Solution Fail:  24 Cost: 368 --- 192
 CUTS: 171
 
 673 : 398 --- 394.855 --- 303.625 --- 393.501 ---> 0.5
@@ -7766,7 +7767,7 @@ CUTS: 178
 
 676 : 398 --- 394.855 --- 303.524 --- 393.231 ---> 0.5
 Variables : 117 192 309
-Primal Solution Fail:  49 Cost: 330 --- 192
+Primal Solution Fail:  45 Cost: 336 --- 192
 CUTS: 182
 
 677 : 398 --- 394.855 --- 304.039 --- 394.069 ---> 0.5
@@ -7801,7 +7802,7 @@ CUTS: 186
 
 683 : 398 --- 394.855 --- 303.918 --- 394.195 ---> 0.5
 Variables : 117 192 309
-Primal Solution Fail:  113 Cost: 290 --- 192
+Primal Solution Fail:  116 Cost: 287 --- 192
 CUTS: 191
 
 684 : 398 --- 394.855 --- 306.314 --- 393.554 ---> 0.5
@@ -7826,7 +7827,7 @@ CUTS: 182
 
 688 : 398 --- 394.855 --- 306.032 --- 392.115 ---> 0.5
 Variables : 117 192 309
-Primal Solution Fail:  6 Cost: 386 --- 192
+Primal Solution Fail:  24 Cost: 361 --- 192
 CUTS: 169
 
 689 : 398 --- 394.855 --- 305.025 --- 394.508 ---> 0.5
@@ -7870,7 +7871,7 @@ CUTS: 169
 
 696 : 398 --- 394.894 --- 304.598 --- 394.711 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  52 Cost: 341 --- 185
+Primal Solution Fail:  50 Cost: 343 --- 185
 CUTS: 172
 
 697 : 398 --- 394.894 --- 306.341 --- 393.853 ---> 0.5
@@ -7905,7 +7906,7 @@ CUTS: 173
 
 703 : 398 --- 394.894 --- 306.611 --- 393.876 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  4 Cost: 388 --- 185
+Primal Solution Fail:  5 Cost: 386 --- 185
 CUTS: 171
 
 704 : 398 --- 394.894 --- 305.051 --- 394.637 ---> 0.5
@@ -7950,7 +7951,7 @@ CUTS: 180
 
 712 : 398 --- 394.894 --- 304.705 --- 393.764 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  27 Cost: 358 --- 185
+Primal Solution Fail:  76 Cost: 317 --- 185
 CUTS: 179
 
 713 : 398 --- 394.894 --- 305.103 --- 394.595 ---> 0.5
@@ -8050,7 +8051,7 @@ CUTS: 183
 
 732 : 398 --- 394.894 --- 303.868 --- 391.91 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  13 Cost: 387 --- 185
+Primal Solution Fail:  4 Cost: 386 --- 185
 CUTS: 181
 
 733 : 398 --- 394.894 --- 303.868 --- 393.841 ---> 0.5
@@ -8060,7 +8061,7 @@ CUTS: 182
 
 734 : 398 --- 394.894 --- 304.797 --- 394.488 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  5 Cost: 386 --- 185
+Primal Solution Fail:  4 Cost: 388 --- 185
 CUTS: 183
 
 735 : 398 --- 394.894 --- 304.962 --- 393.952 ---> 0.5
@@ -8070,7 +8071,7 @@ CUTS: 184
 
 736 : 398 --- 394.894 --- 303.573 --- 393.781 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  78 Cost: 313 --- 185
+Primal Solution Fail:  76 Cost: 317 --- 185
 CUTS: 189
 
 737 : 398 --- 394.894 --- 304.361 --- 394.241 ---> 0.5
@@ -8090,7 +8091,7 @@ CUTS: 184
 
 740 : 398 --- 394.894 --- 305.18 --- 393.832 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  20 Cost: 360 --- 185
+Primal Solution Fail:  23 Cost: 357 --- 185
 CUTS: 179
 
 741 : 398 --- 394.894 --- 304.2 --- 393.972 ---> 0.5
@@ -8115,7 +8116,7 @@ CUTS: 183
 
 745 : 398 --- 394.894 --- 305.882 --- 393.744 ---> 0.5
 Variables : 124 185 309
-Primal Solution Fail:  25 Cost: 356 --- 185
+Primal Solution Fail:  6 Cost: 386 --- 185
 CUTS: 175
 
 746 : 398 --- 394.894 --- 303.964 --- 393.975 ---> 0.5
@@ -8466,12 +8467,12 @@ x1210 : 26 : 0
 
 0 : 398 --- -1.07361e+09 --- 0 --- 94 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  113 Cost: 242 --- 342
+Primal Solution Fail:  136 Cost: 213 --- 342
 CUTS: 6
 
 1 : 398 --- 94 --- 6.56575 --- 113.066 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  54 Cost: 309 --- 342
+Primal Solution Fail:  97 Cost: 263 --- 342
 CUTS: 11
 
 2 : 398 --- 113.066 --- 23.5256 --- 152.355 ---> 2
@@ -8481,7 +8482,7 @@ CUTS: 19
 
 3 : 398 --- 152.355 --- 45.7649 --- 183.407 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  188 Cost: 185 --- 342
+Primal Solution Fail:  199 Cost: 170 --- 342
 CUTS: 25
 
 4 : 398 --- 183.407 --- 73.7164 --- 211.884 ---> 2
@@ -8496,17 +8497,17 @@ CUTS: 36
 
 6 : 398 --- 249.677 --- 146.71 --- 270.952 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  164 Cost: 180 --- 342
+Primal Solution Fail:  168 Cost: 164 --- 342
 CUTS: 41
 
 7 : 398 --- 270.952 --- 144.441 --- 290.077 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  171 Cost: 171 --- 342
+Primal Solution Fail:  145 Cost: 186 --- 342
 CUTS: 47
 
 8 : 398 --- 290.077 --- 158.957 --- 297.221 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  132 Cost: 234 --- 342
+Primal Solution Fail:  130 Cost: 240 --- 342
 CUTS: 53
 
 9 : 398 --- 297.221 --- 171.105 --- 302.466 ---> 2
@@ -8516,22 +8517,22 @@ CUTS: 58
 
 10 : 398 --- 302.466 --- 165.948 --- 308.225 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  51 Cost: 293 --- 342
+Primal Solution Fail:  104 Cost: 248 --- 342
 CUTS: 64
 
 11 : 398 --- 308.225 --- 190.734 --- 298.434 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  25 Cost: 358 --- 342
+Primal Solution Fail:  21 Cost: 362 --- 342
 CUTS: 69
 
 12 : 398 --- 308.225 --- 164.564 --- 303.432 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  247 Cost: 109 --- 342
+Primal Solution Fail:  250 Cost: 106 --- 342
 CUTS: 74
 
 13 : 398 --- 308.225 --- 206.673 --- 310.362 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  48 Cost: 331 --- 342
+Primal Solution Fail:  49 Cost: 328 --- 342
 CUTS: 71
 
 14 : 398 --- 310.362 --- 193.593 --- 317.19 ---> 2
@@ -8546,52 +8547,52 @@ CUTS: 81
 
 16 : 398 --- 317.346 --- 203.054 --- 300.914 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  55 Cost: 299 --- 342
+Primal Solution Fail:  43 Cost: 322 --- 342
 CUTS: 78
 
 17 : 398 --- 317.346 --- 182.95 --- 310.829 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  126 Cost: 248 --- 342
+Primal Solution Fail:  90 Cost: 299 --- 342
 CUTS: 76
 
 18 : 398 --- 317.346 --- 227.189 --- 325.673 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  19 Cost: 369 --- 342
+Primal Solution Fail:  30 Cost: 360 --- 342
 CUTS: 75
 
 19 : 398 --- 325.673 --- 189.261 --- 306.271 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  14 Cost: 375 --- 342
+Primal Solution Fail:  22 Cost: 362 --- 342
 CUTS: 78
 
 20 : 398 --- 325.673 --- 215.153 --- 285.195 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  108 Cost: 246 --- 342
+Primal Solution Fail:  100 Cost: 259 --- 342
 CUTS: 71
 
 21 : 398 --- 325.673 --- 194.022 --- 315.201 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  112 Cost: 259 --- 342
+Primal Solution Fail:  117 Cost: 255 --- 342
 CUTS: 75
 
 22 : 398 --- 325.673 --- 214.37 --- 281.227 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  39 Cost: 338 --- 342
+Primal Solution Fail:  57 Cost: 329 --- 342
 CUTS: 66
 
 23 : 398 --- 325.673 --- 196.738 --- 297.251 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  71 Cost: 276 --- 342
+Primal Solution Fail:  176 Cost: 172 --- 342
 CUTS: 66
 
 24 : 398 --- 325.673 --- 211.163 --- 309.519 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  123 Cost: 236 --- 342
+Primal Solution Fail:  113 Cost: 267 --- 342
 CUTS: 61
 
 25 : 398 --- 325.673 --- 200.568 --- 322.659 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  53 Cost: 324 --- 342
+Primal Solution Fail:  46 Cost: 326 --- 342
 CUTS: 65
 
 26 : 398 --- 325.673 --- 239.904 --- 285.161 ---> 2
@@ -8601,37 +8602,37 @@ CUTS: 67
 
 27 : 398 --- 325.673 --- 219.554 --- 330.241 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  87 Cost: 308 --- 342
+Primal Solution Fail:  91 Cost: 306 --- 342
 CUTS: 64
 
 28 : 398 --- 330.241 --- 258.239 --- 289.858 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  43 Cost: 336 --- 342
+Primal Solution Fail:  46 Cost: 333 --- 342
 CUTS: 59
 
 29 : 398 --- 330.241 --- 223.824 --- 319.955 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  46 Cost: 345 --- 342
+Primal Solution Fail:  60 Cost: 312 --- 342
 CUTS: 64
 
 30 : 398 --- 330.241 --- 223.068 --- 323.465 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  45 Cost: 325 --- 342
+Primal Solution Fail:  83 Cost: 297 --- 342
 CUTS: 67
 
 31 : 398 --- 330.241 --- 224.288 --- 284.964 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  75 Cost: 316 --- 342
+Primal Solution Fail:  51 Cost: 344 --- 342
 CUTS: 60
 
 32 : 398 --- 330.241 --- 204.056 --- 318.474 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  93 Cost: 296 --- 342
+Primal Solution Fail:  63 Cost: 329 --- 342
 CUTS: 66
 
 33 : 398 --- 330.241 --- 257.04 --- 320.129 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  80 Cost: 296 --- 342
+Primal Solution Fail:  52 Cost: 338 --- 342
 CUTS: 60
 
 34 : 398 --- 330.241 --- 241.211 --- 318.353 ---> 2
@@ -8641,7 +8642,7 @@ CUTS: 63
 
 35 : 398 --- 330.241 --- 234.219 --- 335.094 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  56 Cost: 313 --- 342
+Primal Solution Fail:  62 Cost: 303 --- 342
 CUTS: 68
 
 36 : 398 --- 335.094 --- 219.898 --- 304.569 ---> 2
@@ -8661,22 +8662,22 @@ CUTS: 76
 
 39 : 398 --- 335.094 --- 211.779 --- 324.431 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  69 Cost: 298 --- 342
+Primal Solution Fail:  111 Cost: 262 --- 342
 CUTS: 84
 
 40 : 398 --- 335.094 --- 237.595 --- 324.519 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  23 Cost: 372 --- 342
+Primal Solution Fail:  40 Cost: 355 --- 342
 CUTS: 80
 
 41 : 398 --- 335.094 --- 218.867 --- 326.627 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  53 Cost: 318 --- 342
+Primal Solution Fail:  54 Cost: 322 --- 342
 CUTS: 79
 
 42 : 398 --- 335.094 --- 206.566 --- 314.071 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  21 Cost: 376 --- 342
+Primal Solution Fail:  73 Cost: 319 --- 342
 CUTS: 83
 
 43 : 398 --- 335.094 --- 203.904 --- 320.306 ---> 2
@@ -8686,17 +8687,17 @@ CUTS: 89
 
 44 : 398 --- 335.094 --- 222.835 --- 324.108 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  77 Cost: 304 --- 342
+Primal Solution Fail:  64 Cost: 319 --- 342
 CUTS: 83
 
 45 : 398 --- 335.094 --- 217.747 --- 335.911 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  20 Cost: 373 --- 342
+Primal Solution Fail:  32 Cost: 360 --- 342
 CUTS: 87
 
 46 : 398 --- 335.911 --- 256.863 --- 324.813 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  10 Cost: 381 --- 342
+Primal Solution Fail:  10 Cost: 376 --- 342
 CUTS: 78
 
 47 : 398 --- 335.911 --- 226.754 --- 333.303 ---> 2
@@ -8711,7 +8712,7 @@ CUTS: 76
 
 49 : 398 --- 335.911 --- 222.698 --- 324.772 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  64 Cost: 300 --- 342
+Primal Solution Fail:  167 Cost: 231 --- 342
 CUTS: 82
 
 50 : 398 --- 335.911 --- 235.476 --- 306.789 ---> 2
@@ -8721,7 +8722,7 @@ CUTS: 81
 
 51 : 398 --- 335.911 --- 222.305 --- 330.942 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  65 Cost: 317 --- 342
+Primal Solution Fail:  72 Cost: 311 --- 342
 CUTS: 86
 
 52 : 398 --- 335.911 --- 255.963 --- 311.466 ---> 2
@@ -8736,37 +8737,37 @@ CUTS: 72
 
 54 : 398 --- 336.481 --- 250.574 --- 345.653 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  21 Cost: 367 --- 342
+Primal Solution Fail:  22 Cost: 375 --- 342
 CUTS: 77
 
 55 : 398 --- 345.653 --- 234.909 --- 330.977 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  50 Cost: 335 --- 342
+Primal Solution Fail:  51 Cost: 327 --- 342
 CUTS: 78
 
 56 : 398 --- 345.653 --- 229.886 --- 327.685 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  76 Cost: 339 --- 342
+Primal Solution Fail:  60 Cost: 351 --- 342
 CUTS: 82
 
 57 : 398 --- 345.653 --- 226.538 --- 337.423 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  99 Cost: 307 --- 342
+Primal Solution Fail:  74 Cost: 339 --- 342
 CUTS: 88
 
 58 : 398 --- 345.653 --- 247.232 --- 331.248 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  26 Cost: 363 --- 342
+Primal Solution Fail:  26 Cost: 350 --- 342
 CUTS: 76
 
 59 : 398 --- 345.653 --- 234.227 --- 331.718 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  59 Cost: 325 --- 342
+Primal Solution Fail:  53 Cost: 337 --- 342
 CUTS: 83
 
 60 : 398 --- 345.653 --- 246.845 --- 333.347 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  61 Cost: 328 --- 342
+Primal Solution Fail:  78 Cost: 316 --- 342
 CUTS: 83
 
 61 : 398 --- 345.653 --- 233.091 --- 341.617 ---> 2
@@ -8776,7 +8777,7 @@ CUTS: 88
 
 62 : 398 --- 345.653 --- 262.577 --- 317.742 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  3 Cost: 389 --- 342
+Primal Solution Fail:  29 Cost: 355 --- 342
 CUTS: 83
 
 63 : 398 --- 345.653 --- 241.992 --- 342.609 ---> 2
@@ -8786,32 +8787,32 @@ CUTS: 84
 
 64 : 398 --- 345.653 --- 239.022 --- 342.109 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  43 Cost: 334 --- 342
+Primal Solution Fail:  54 Cost: 318 --- 342
 CUTS: 87
 
 65 : 398 --- 345.653 --- 226.588 --- 334.418 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  58 Cost: 302 --- 342
+Primal Solution Fail:  61 Cost: 299 --- 342
 CUTS: 92
 
 66 : 398 --- 345.653 --- 239.995 --- 343.115 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  48 Cost: 322 --- 342
+Primal Solution Fail:  55 Cost: 316 --- 342
 CUTS: 92
 
 67 : 398 --- 345.653 --- 232.152 --- 342.863 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  67 Cost: 316 --- 342
+Primal Solution Fail:  49 Cost: 319 --- 342
 CUTS: 93
 
 68 : 398 --- 345.653 --- 286.732 --- 323.773 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  15 Cost: 377 --- 342
+Primal Solution Fail:  27 Cost: 363 --- 342
 CUTS: 74
 
 69 : 398 --- 345.653 --- 257.499 --- 331.648 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  15 Cost: 375 --- 342
+Primal Solution Fail:  22 Cost: 367 --- 342
 CUTS: 76
 
 70 : 398 --- 345.653 --- 257.85 --- 347.867 ---> 2
@@ -8831,12 +8832,12 @@ CUTS: 78
 
 73 : 398 --- 347.867 --- 243.987 --- 352.33 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  107 Cost: 273 --- 342
+Primal Solution Fail:  85 Cost: 293 --- 342
 CUTS: 85
 
 74 : 398 --- 352.33 --- 284.213 --- 312.521 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  21 Cost: 367 --- 342
+Primal Solution Fail:  10 Cost: 379 --- 342
 CUTS: 72
 
 75 : 398 --- 352.33 --- 266.466 --- 345.687 ---> 2
@@ -8846,27 +8847,27 @@ CUTS: 75
 
 76 : 398 --- 352.33 --- 262.754 --- 340.491 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  36 Cost: 335 --- 342
+Primal Solution Fail:  69 Cost: 310 --- 342
 CUTS: 75
 
 77 : 398 --- 352.33 --- 250.264 --- 355.172 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  57 Cost: 326 --- 342
+Primal Solution Fail:  53 Cost: 328 --- 342
 CUTS: 82
 
 78 : 398 --- 355.172 --- 269.7 --- 321.583 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  39 Cost: 338 --- 342
+Primal Solution Fail:  5 Cost: 388 --- 342
 CUTS: 79
 
 79 : 398 --- 355.172 --- 257.109 --- 353.098 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  48 Cost: 322 --- 342
+Primal Solution Fail:  38 Cost: 327 --- 342
 CUTS: 84
 
 80 : 398 --- 355.172 --- 267.176 --- 345.319 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  34 Cost: 353 --- 342
+Primal Solution Fail:  32 Cost: 356 --- 342
 CUTS: 82
 
 81 : 398 --- 355.172 --- 251.013 --- 348.505 ---> 2
@@ -8876,12 +8877,12 @@ CUTS: 85
 
 82 : 398 --- 355.172 --- 266.013 --- 341.237 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  51 Cost: 329 --- 342
+Primal Solution Fail:  52 Cost: 327 --- 342
 CUTS: 81
 
 83 : 398 --- 355.172 --- 255.122 --- 354.166 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  23 Cost: 364 --- 342
+Primal Solution Fail:  23 Cost: 362 --- 342
 CUTS: 87
 
 84 : 398 --- 355.172 --- 258.612 --- 332.239 ---> 2
@@ -8891,12 +8892,12 @@ CUTS: 88
 
 85 : 398 --- 355.172 --- 248.7 --- 350.685 ---> 2
 Variables : 1 342 343
-Primal Solution Found: 402 --- 328
+Primal Solution Found: 402 --- 341
 CUTS: 91
 
 86 : 398 --- 355.172 --- 266.149 --- 346.237 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  19 Cost: 366 --- 342
+Primal Solution Fail:  15 Cost: 376 --- 342
 CUTS: 88
 
 87 : 398 --- 355.172 --- 251.345 --- 352.601 ---> 2
@@ -8906,17 +8907,17 @@ CUTS: 90
 
 88 : 398 --- 355.172 --- 253.845 --- 324.836 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  63 Cost: 301 --- 342
+Primal Solution Fail:  68 Cost: 327 --- 342
 CUTS: 89
 
 89 : 398 --- 355.172 --- 241.579 --- 342.76 ---> 2
 Variables : 1 342 343
-Primal Solution Found: 400 --- 281
+Primal Solution Fail:  60 Cost: 326 --- 342
 CUTS: 94
 
 90 : 398 --- 355.172 --- 264.037 --- 346.137 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  39 Cost: 333 --- 342
+Primal Solution Fail:  24 Cost: 355 --- 342
 CUTS: 92
 
 91 : 398 --- 355.172 --- 248.485 --- 356.407 ---> 2
@@ -8926,7 +8927,7 @@ CUTS: 94
 
 92 : 398 --- 356.407 --- 277.904 --- 339.822 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  13 Cost: 366 --- 342
+Primal Solution Fail:  9 Cost: 378 --- 342
 CUTS: 80
 
 93 : 398 --- 356.407 --- 261.547 --- 360.322 ---> 2
@@ -8936,17 +8937,17 @@ CUTS: 82
 
 94 : 398 --- 360.322 --- 275.585 --- 332.776 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  13 Cost: 368 --- 342
+Primal Solution Fail:  17 Cost: 365 --- 342
 CUTS: 74
 
 95 : 398 --- 360.322 --- 263.424 --- 358.374 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  13 Cost: 380 --- 342
+Primal Solution Fail:  9 Cost: 382 --- 342
 CUTS: 75
 
 96 : 398 --- 360.322 --- 266.055 --- 347.103 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  24 Cost: 354 --- 342
+Primal Solution Fail:  19 Cost: 366 --- 342
 CUTS: 78
 
 97 : 398 --- 360.322 --- 257.018 --- 362.166 ---> 2
@@ -8966,7 +8967,7 @@ CUTS: 87
 
 100 : 398 --- 362.166 --- 278.794 --- 335.498 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  67 Cost: 310 --- 342
+Primal Solution Fail:  34 Cost: 357 --- 342
 CUTS: 82
 
 101 : 398 --- 362.166 --- 267.277 --- 358.575 ---> 2
@@ -8981,7 +8982,7 @@ CUTS: 90
 
 103 : 398 --- 363.406 --- 271.59 --- 329.144 ---> 2
 Variables : 1 342 343
-Primal Solution Fail:  12 Cost: 383 --- 342
+Primal Solution Fail:  13 Cost: 379 --- 342
 CUTS: 78
 
 104 : 398 --- 363.406 --- 262.51 --- 363.979 ---> 2
@@ -10627,7 +10628,7 @@ CUTS: 160
 
 424 : 398 --- 392.701 --- 288.736 --- 392.308 ---> 1
 Variables : 41 302 343
-Primal Solution Fail:  19 Cost: 374 --- 302
+Primal Solution Fail:  15 Cost: 377 --- 302
 CUTS: 165
 
 425 : 398 --- 392.701 --- 287.88 --- 389.621 ---> 1
@@ -10642,7 +10643,7 @@ CUTS: 165
 
 427 : 398 --- 392.701 --- 293.068 --- 389.335 ---> 1
 Variables : 41 302 343
-Primal Solution Found: 398 --- 228
+Primal Solution Found: 398 --- 157
 CUTS: 166
 
 428 : 398 --- 392.701 --- 290.418 --- 393.273 ---> 1
@@ -10710,17 +10711,17 @@ Variables : 48 295 343
 Fixadas: 64
 Maior porcentual 0.216949
 Total: 295
-Primal Solution Found: 398 --- 204
+Primal Solution Found: 398 --- 198
 CUTS: 176
 
 440 : 398 --- 394.007 --- 290.473 --- 392.392 ---> 1
 Variables : 112 231 343
-Primal Solution Found: 398 --- 216
+Primal Solution Found: 398 --- 222
 CUTS: 180
 
 441 : 398 --- 394.007 --- 289.045 --- 391.601 ---> 1
 Variables : 112 231 343
-Primal Solution Found: 398 --- 185
+Primal Solution Found: 398 --- 199
 CUTS: 182
 
 442 : 398 --- 394.007 --- 289.633 --- 392.352 ---> 1
@@ -10735,12 +10736,12 @@ CUTS: 193
 
 444 : 398 --- 394.007 --- 291.094 --- 391.845 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  13 Cost: 383 --- 231
+Primal Solution Fail:  3 Cost: 388 --- 231
 CUTS: 190
 
 445 : 398 --- 394.007 --- 287.675 --- 392.15 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  7 Cost: 385 --- 231
+Primal Solution Fail:  3 Cost: 388 --- 231
 CUTS: 190
 
 446 : 398 --- 394.007 --- 293.631 --- 391.191 ---> 1
@@ -10775,7 +10776,7 @@ CUTS: 174
 
 452 : 398 --- 394.007 --- 289.54 --- 392.686 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  9 Cost: 386 --- 231
+Primal Solution Fail:  13 Cost: 383 --- 231
 CUTS: 176
 
 453 : 398 --- 394.007 --- 290.41 --- 389.964 ---> 1
@@ -10785,22 +10786,22 @@ CUTS: 171
 
 454 : 398 --- 394.007 --- 289.1 --- 393.966 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  30 Cost: 365 --- 231
+Primal Solution Fail:  26 Cost: 368 --- 231
 CUTS: 169
 
 455 : 398 --- 394.007 --- 292.76 --- 389.516 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  23 Cost: 361 --- 231
+Primal Solution Fail:  25 Cost: 359 --- 231
 CUTS: 169
 
 456 : 398 --- 394.007 --- 290.524 --- 393.921 ---> 1
 Variables : 112 231 343
-Primal Solution Found: 398 --- 171
+Primal Solution Found: 398 --- 220
 CUTS: 172
 
 457 : 398 --- 394.007 --- 287.313 --- 390.962 ---> 1
 Variables : 112 231 343
-Primal Solution Fail:  19 Cost: 374 --- 231
+Primal Solution Fail:  17 Cost: 377 --- 231
 CUTS: 169
 
 458 : 398 --- 394.007 --- 292.1 --- 390.524 ---> 1
@@ -10824,7 +10825,7 @@ CUTS: 171
 
 461 : 398 --- 394.141 --- 288.309 --- 392.201 ---> 1
 Variables : 133 210 343
-Primal Solution Fail:  3 Cost: 388 --- 210
+Primal Solution Fail:  11 Cost: 386 --- 210
 CUTS: 176
 
 462 : 398 --- 394.141 --- 293.933 --- 389.717 ---> 1
@@ -10838,7 +10839,7 @@ Variables : 133 210 343
 Fixadas: 48
 Maior porcentual 0.228571
 Total: 210
-Primal Solution Fail:  3 Cost: 388 --- 162
+Primal Solution Fail:  7 Cost: 385 --- 162
 CUTS: 177
 
 464 : 398 --- 394.854 --- 290.256 --- 391.06 ---> 1
@@ -10848,12 +10849,12 @@ CUTS: 175
 
 465 : 398 --- 394.854 --- 288.779 --- 392.859 ---> 1
 Variables : 181 162 343
-Primal Solution Fail:  28 Cost: 354 --- 162
+Primal Solution Found: 398 --- 161
 CUTS: 178
 
 466 : 398 --- 394.854 --- 289.499 --- 394.167 ---> 1
 Variables : 181 162 343
-Primal Solution Found: 398 --- 162
+Primal Solution Found: 398 --- 147
 CUTS: 182
 
 467 : 398 --- 394.854 --- 294.471 --- 389.313 ---> 1
@@ -10867,17 +10868,17 @@ Variables : 181 162 343
 Fixadas: 47
 Maior porcentual 0.290123
 Total: 162
-Primal Solution Fail:  41 Cost: 336 --- 115
+Primal Solution Fail:  35 Cost: 352 --- 115
 CUTS: 176
 
 469 : 398 --- 395.048 --- 289.04 --- 390.622 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  70 Cost: 321 --- 115
+Primal Solution Fail:  77 Cost: 308 --- 115
 CUTS: 176
 
 470 : 398 --- 395.048 --- 288.181 --- 393.546 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  24 Cost: 359 --- 115
+Primal Solution Fail:  45 Cost: 328 --- 115
 CUTS: 179
 
 471 : 398 --- 395.048 --- 295.266 --- 392.129 ---> 1
@@ -10947,12 +10948,12 @@ CUTS: 169
 
 484 : 398 --- 395.048 --- 293.309 --- 388.547 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  11 Cost: 369 --- 115
+Primal Solution Fail:  9 Cost: 372 --- 115
 CUTS: 165
 
 485 : 398 --- 395.048 --- 292.3 --- 393.339 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  28 Cost: 362 --- 115
+Primal Solution Fail:  34 Cost: 346 --- 115
 CUTS: 164
 
 486 : 398 --- 395.048 --- 290.73 --- 393.597 ---> 1
@@ -10967,17 +10968,17 @@ CUTS: 177
 
 488 : 398 --- 395.048 --- 289.184 --- 392.235 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  28 Cost: 362 --- 115
+Primal Solution Fail:  34 Cost: 346 --- 115
 CUTS: 176
 
 489 : 398 --- 395.048 --- 292.681 --- 393.795 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  26 Cost: 354 --- 115
+Primal Solution Fail:  43 Cost: 352 --- 115
 CUTS: 178
 
 490 : 398 --- 395.048 --- 289.227 --- 392.619 ---> 1
 Variables : 228 115 343
-Primal Solution Fail:  9 Cost: 373 --- 115
+Primal Solution Fail:  3 Cost: 389 --- 115
 CUTS: 181
 
 491 : 398 --- 395.048 --- 290.379 --- 394.263 ---> 1
@@ -11007,7 +11008,7 @@ CUTS: 191
 
 496 : 398 --- 395.048 --- 292.201 --- 392.236 ---> 1
 Variables : 228 115 343
-Primal Solution Found: 398 --- 104
+Primal Solution Found: 398 --- 109
 CUTS: 190
 
 497 : 398 --- 395.048 --- 290.173 --- 394.054 ---> 1
@@ -11975,12 +11976,12 @@ CUTS: 117
 
 151 : 398 --- 387.604 --- 313.354 --- 378.973 ---> 2
 Variables : 10 130 140
-Primal Solution Fail:  3 Cost: 390 --- 130
+Primal Solution Fail:  4 Cost: 392 --- 130
 CUTS: 107
 
 152 : 398 --- 387.604 --- 308.898 --- 383.91 ---> 2
 Variables : 10 130 140
-Primal Solution Fail:  57 Cost: 314 --- 130
+Primal Solution Fail:  14 Cost: 378 --- 130
 CUTS: 108
 
 153 : 398 --- 387.604 --- 308.224 --- 385.941 ---> 2
@@ -11990,7 +11991,7 @@ CUTS: 107
 
 154 : 398 --- 387.604 --- 309.849 --- 361.624 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 125
+Primal Solution Found: 398 --- 113
 CUTS: 106
 
 155 : 398 --- 387.604 --- 306.162 --- 383.776 ---> 2
@@ -12000,12 +12001,12 @@ CUTS: 110
 
 156 : 398 --- 387.604 --- 299.12 --- 379.608 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 96
+Primal Solution Found: 398 --- 97
 CUTS: 108
 
 157 : 398 --- 387.604 --- 306.118 --- 384.137 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 126
+Primal Solution Found: 398 --- 121
 CUTS: 106
 
 158 : 398 --- 387.604 --- 302.038 --- 382.497 ---> 2
@@ -12015,7 +12016,7 @@ CUTS: 105
 
 159 : 398 --- 387.604 --- 300.622 --- 386.086 ---> 2
 Variables : 10 130 140
-Primal Solution Fail:  13 Cost: 380 --- 130
+Primal Solution Fail:  8 Cost: 386 --- 130
 CUTS: 110
 
 160 : 398 --- 387.604 --- 299.447 --- 382.089 ---> 2
@@ -12025,12 +12026,12 @@ CUTS: 110
 
 161 : 398 --- 387.604 --- 309.148 --- 376.097 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 116
+Primal Solution Found: 398 --- 82
 CUTS: 112
 
 162 : 398 --- 387.604 --- 306.67 --- 387.123 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 116
+Primal Solution Found: 398 --- 125
 CUTS: 114
 
 163 : 398 --- 387.604 --- 302.11 --- 375.756 ---> 2
@@ -12050,12 +12051,12 @@ CUTS: 117
 
 166 : 398 --- 387.604 --- 299.117 --- 376.563 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 123
+Primal Solution Found: 398 --- 111
 CUTS: 115
 
 167 : 398 --- 387.604 --- 299.878 --- 381.875 ---> 2
 Variables : 10 130 140
-Primal Solution Fail:  7 Cost: 384 --- 130
+Primal Solution Fail:  28 Cost: 362 --- 130
 CUTS: 115
 
 168 : 398 --- 387.604 --- 310.569 --- 383.959 ---> 2
@@ -12070,17 +12071,17 @@ CUTS: 111
 
 170 : 398 --- 387.604 --- 308.322 --- 355.846 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 125
+Primal Solution Found: 398 --- 124
 CUTS: 103
 
 171 : 398 --- 387.604 --- 304.446 --- 381.685 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 125
+Primal Solution Found: 398 --- 124
 CUTS: 107
 
 172 : 398 --- 387.604 --- 302.545 --- 385.719 ---> 2
 Variables : 10 130 140
-Primal Solution Found: 398 --- 115
+Primal Solution Found: 398 --- 118
 CUTS: 110
 
 173 : 398 --- 387.604 --- 310.34 --- 377.019 ---> 2
@@ -12139,7 +12140,7 @@ CUTS: 107
 
 183 : 398 --- 389.071 --- 309.539 --- 375.581 ---> 2
 Variables : 13 127 140
-Primal Solution Found: 398 --- 87
+Primal Solution Found: 398 --- 108
 CUTS: 101
 
 184 : 398 --- 389.071 --- 305.396 --- 391.796 ---> 2
@@ -12153,17 +12154,17 @@ CUTS: 106
 
 185 : 398 --- 391.796 --- 314.763 --- 376.386 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 102
+Primal Solution Found: 398 --- 96
 CUTS: 100
 
 186 : 398 --- 391.796 --- 311.382 --- 387.239 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 95
+Primal Solution Found: 398 --- 103
 CUTS: 107
 
 187 : 398 --- 391.796 --- 306.12 --- 377.884 ---> 2
 Variables : 37 103 140
-Primal Solution Fail:  5 Cost: 384 --- 103
+Primal Solution Found: 398 --- 103
 CUTS: 111
 
 188 : 398 --- 391.796 --- 304.093 --- 388.199 ---> 2
@@ -12178,7 +12179,7 @@ CUTS: 104
 
 190 : 398 --- 391.796 --- 314.805 --- 387.882 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 100
+Primal Solution Found: 398 --- 99
 CUTS: 109
 
 191 : 398 --- 391.796 --- 308.35 --- 389.86 ---> 2
@@ -12203,7 +12204,7 @@ CUTS: 103
 
 195 : 398 --- 391.796 --- 310.561 --- 385.538 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 96
+Primal Solution Found: 398 --- 84
 CUTS: 104
 
 196 : 398 --- 391.796 --- 308.929 --- 385.334 ---> 2
@@ -12228,12 +12229,12 @@ CUTS: 114
 
 200 : 398 --- 391.796 --- 317.556 --- 378.221 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 99
+Primal Solution Found: 398 --- 98
 CUTS: 103
 
 201 : 398 --- 391.796 --- 311.421 --- 389.883 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 99
+Primal Solution Found: 398 --- 98
 CUTS: 104
 
 202 : 398 --- 391.796 --- 308.402 --- 376.934 ---> 2
@@ -12248,7 +12249,7 @@ CUTS: 105
 
 204 : 398 --- 391.796 --- 313.059 --- 380.949 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 89
+Primal Solution Found: 398 --- 88
 CUTS: 104
 
 205 : 398 --- 391.796 --- 308.615 --- 386.188 ---> 2
@@ -12258,22 +12259,22 @@ CUTS: 108
 
 206 : 398 --- 391.796 --- 307.93 --- 387.271 ---> 2
 Variables : 37 103 140
-Primal Solution Fail:  8 Cost: 385 --- 103
+Primal Solution Fail:  7 Cost: 387 --- 103
 CUTS: 110
 
 207 : 398 --- 391.796 --- 304.949 --- 386.332 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 86
+Primal Solution Found: 398 --- 92
 CUTS: 112
 
 208 : 398 --- 391.796 --- 316.856 --- 382.227 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 91
+Primal Solution Found: 398 --- 74
 CUTS: 106
 
 209 : 398 --- 391.796 --- 309.448 --- 386.35 ---> 2
 Variables : 37 103 140
-Primal Solution Fail:  15 Cost: 373 --- 103
+Primal Solution Fail:  10 Cost: 376 --- 103
 CUTS: 102
 
 210 : 398 --- 391.796 --- 312.28 --- 376.012 ---> 2
@@ -12283,7 +12284,7 @@ CUTS: 101
 
 211 : 398 --- 391.796 --- 309.951 --- 386.526 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 97
+Primal Solution Found: 398 --- 102
 CUTS: 103
 
 212 : 398 --- 391.796 --- 317.135 --- 374.665 ---> 2
@@ -12298,7 +12299,7 @@ CUTS: 102
 
 214 : 398 --- 391.796 --- 312.433 --- 385.771 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 95
+Primal Solution Found: 398 --- 99
 CUTS: 101
 
 215 : 398 --- 391.796 --- 309.591 --- 385.598 ---> 2
@@ -12318,17 +12319,17 @@ CUTS: 110
 
 218 : 398 --- 391.796 --- 314.252 --- 385.49 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 92
+Primal Solution Found: 398 --- 95
 CUTS: 105
 
 219 : 398 --- 391.796 --- 308.44 --- 385.399 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 89
+Primal Solution Found: 398 --- 90
 CUTS: 108
 
 220 : 398 --- 391.796 --- 309.518 --- 383.32 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 100
+Primal Solution Fail:  5 Cost: 384 --- 103
 CUTS: 110
 
 221 : 398 --- 391.796 --- 312.626 --- 385.086 ---> 2
@@ -12353,17 +12354,17 @@ CUTS: 104
 
 225 : 398 --- 391.796 --- 317.196 --- 387.882 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 92
+Primal Solution Found: 398 --- 95
 CUTS: 103
 
 226 : 398 --- 391.796 --- 317.838 --- 356.972 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 97
+Primal Solution Found: 398 --- 79
 CUTS: 95
 
 227 : 398 --- 391.796 --- 314.941 --- 382.009 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 103
+Primal Solution Found: 398 --- 88
 CUTS: 97
 
 228 : 398 --- 391.796 --- 311.32 --- 383.567 ---> 2
@@ -12373,12 +12374,12 @@ CUTS: 101
 
 229 : 398 --- 391.796 --- 313.965 --- 390.499 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 87
+Primal Solution Found: 398 --- 81
 CUTS: 100
 
 230 : 398 --- 391.796 --- 315.534 --- 383.81 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 98
+Primal Solution Found: 398 --- 100
 CUTS: 96
 
 231 : 398 --- 391.796 --- 312.057 --- 384.38 ---> 2
@@ -12403,17 +12404,17 @@ CUTS: 99
 
 235 : 398 --- 391.796 --- 313.509 --- 382.579 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 99
+Primal Solution Found: 398 --- 103
 CUTS: 100
 
 236 : 398 --- 391.796 --- 310.991 --- 387.91 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 89
+Primal Solution Found: 398 --- 90
 CUTS: 102
 
 237 : 398 --- 391.796 --- 316.563 --- 384.479 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 94
+Primal Solution Found: 398 --- 90
 CUTS: 103
 
 238 : 398 --- 391.796 --- 311.968 --- 387.952 ---> 2
@@ -12433,7 +12434,7 @@ CUTS: 106
 
 241 : 398 --- 391.796 --- 311.541 --- 386.045 ---> 2
 Variables : 37 103 140
-Primal Solution Fail:  7 Cost: 384 --- 103
+Primal Solution Fail:  22 Cost: 370 --- 103
 CUTS: 106
 
 242 : 398 --- 391.796 --- 313.516 --- 362.824 ---> 2
@@ -12453,17 +12454,17 @@ CUTS: 104
 
 245 : 398 --- 391.796 --- 307.777 --- 386.395 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 89
+Primal Solution Found: 398 --- 96
 CUTS: 104
 
 246 : 398 --- 391.796 --- 325.091 --- 377.389 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 93
+Primal Solution Found: 398 --- 90
 CUTS: 105
 
 247 : 398 --- 391.796 --- 320.011 --- 389.8 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 93
+Primal Solution Found: 398 --- 90
 CUTS: 107
 
 248 : 398 --- 391.796 --- 313.578 --- 387.187 ---> 2
@@ -12473,7 +12474,7 @@ CUTS: 110
 
 249 : 398 --- 391.796 --- 317.112 --- 387.243 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 84
+Primal Solution Found: 398 --- 85
 CUTS: 105
 
 250 : 398 --- 391.796 --- 311.429 --- 363.925 ---> 2
@@ -12508,7 +12509,7 @@ CUTS: 108
 
 256 : 398 --- 391.796 --- 322.265 --- 369.694 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 97
+Primal Solution Found: 398 --- 100
 CUTS: 101
 
 257 : 398 --- 391.796 --- 317.425 --- 388.7 ---> 2
@@ -12523,7 +12524,7 @@ CUTS: 106
 
 259 : 398 --- 391.796 --- 309.767 --- 384.899 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 95
+Primal Solution Found: 398 --- 101
 CUTS: 104
 
 260 : 398 --- 391.796 --- 321.881 --- 388.071 ---> 2
@@ -12533,12 +12534,12 @@ CUTS: 98
 
 261 : 398 --- 391.796 --- 313.27 --- 384.659 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 94
+Primal Solution Found: 398 --- 93
 CUTS: 99
 
 262 : 398 --- 391.796 --- 319.465 --- 382.039 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 91
+Primal Solution Found: 398 --- 86
 CUTS: 103
 
 263 : 398 --- 391.796 --- 315.031 --- 389.014 ---> 2
@@ -12548,17 +12549,17 @@ CUTS: 104
 
 264 : 398 --- 391.796 --- 319.406 --- 382.842 ---> 2
 Variables : 37 103 140
-Primal Solution Found: 398 --- 88
+Primal Solution Found: 398 --- 100
 CUTS: 104
 
 265 : 398 --- 391.796 --- 316.963 --- 390.452 ---> 1
 Variables : 37 103 140
-Primal Solution Found: 398 --- 95
+Primal Solution Found: 398 --- 82
 CUTS: 108
 
 266 : 398 --- 391.796 --- 315.212 --- 383.172 ---> 1
 Variables : 37 103 140
-Primal Solution Found: 398 --- 95
+Primal Solution Found: 398 --- 102
 CUTS: 111
 
 267 : 398 --- 391.796 --- 314.381 --- 390.362 ---> 1
@@ -12573,7 +12574,7 @@ CUTS: 111
 
 269 : 398 --- 391.796 --- 315.969 --- 391.691 ---> 1
 Variables : 37 103 140
-Primal Solution Found: 398 --- 92
+Primal Solution Found: 398 --- 83
 CUTS: 118
 
 270 : 398 --- 391.796 --- 315.089 --- 391.815 ---> 1
@@ -12650,7 +12651,7 @@ Variables : 75 65 140
 Fixadas: 20
 Maior porcentual 0.307692
 Total: 65
-Primal Solution Fail:  5 Cost: 386 --- 45
+Primal Solution Fail:  20 Cost: 373 --- 45
 CUTS: 137
 
 283 : 398 --- 394.073 --- 317.799 --- 388.895 ---> 1
@@ -12661,7 +12662,6 @@ CUTS: 137
 284 : 398 --- 394.073 --- 317.717 --- 394.441 ---> 1
 Variables : 95 45 140
 ** Fixa Variaveis **
-Dif2: x2050 ++ 384.926 ++ 13 ++ 394.441
 Dif2: x2050 ++ 384.926 ++ 13 ++ 394.441
 Fixadas: 16
 Maior porcentual 0.355556
@@ -15629,7 +15629,7 @@ CUTS: 154
 
 562 : 398 --- 393.682 --- 291.23 --- 391.663 ---> 1
 Variables : 58 126 184
-Primal Solution Fail:  6 Cost: 390 --- 126
+Primal Solution Fail:  11 Cost: 380 --- 126
 CUTS: 153
 
 563 : 398 --- 393.682 --- 295.774 --- 389.664 ---> 1
@@ -15878,7 +15878,6 @@ CUTS: 157
 Variables : 123 61 184
 ** Fixa Variaveis **
 Dif2: x1419 ++ 390.689 ++ 16 ++ 395.596
-Dif2: x1419 ++ 384.428 ++ 15 ++ 395.596
 Fixadas: 24
 Maior porcentual 0.393443
 Total: 61

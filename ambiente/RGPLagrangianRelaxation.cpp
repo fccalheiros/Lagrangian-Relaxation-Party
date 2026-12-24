@@ -2,6 +2,7 @@
 #include "RGPManager.h"
 
 #include <stdexcept>
+#include <algorithm>
 
 RGPLagrangianRelaxation::RGPLagrangianRelaxation(Configuration *config) :
   LagrangianRelaxation(config) 
@@ -63,7 +64,8 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force) {
 
 	bool isAnyVariablePricedIn = false;
-	std::priority_queue<float> heap;
+	// Max-heap with the K cheapest variables of the whole problem; becomes the new relaxed solution.
+	std::vector<Variable*> cheapest;
 	float RelaxedSolutionCost = 0.0;
 	float limit = 0.0;
 	float bestRC;
@@ -74,12 +76,13 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 
 		for (auto it = relaxed.begin(); it != relaxed.end(); it++) {
 			float lagrangianCost = (*it)->getLagrangianCost();
-			heap.push(lagrangianCost);
 			RelaxedSolutionCost += lagrangianCost;
 			if (lagrangianCost > limit) {
 				limit = lagrangianCost;
 			}
 		}
+		cheapest.assign(relaxed.begin(), relaxed.end());
+		std::make_heap(cheapest.begin(), cheapest.end(), CompareLagrangian<Variable*>());
 
 
 		_manager->GetPricedOutVariablesRange(vIt, vLast);
@@ -106,10 +109,11 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 				isAnyVariablePricedIn = true;
 			}
 
-			if (var->_lagrangianCost < heap.top()) {
-				RelaxedSolutionCost += var->_lagrangianCost - heap.top();
-				heap.pop();
-				heap.push(var->_lagrangianCost);
+			if (var->_lagrangianCost < cheapest.front()->_lagrangianCost) {
+				RelaxedSolutionCost += var->_lagrangianCost - cheapest.front()->_lagrangianCost;
+				std::pop_heap(cheapest.begin(), cheapest.end(), CompareLagrangian<Variable*>());
+				cheapest.back() = var;
+				std::push_heap(cheapest.begin(), cheapest.end(), CompareLagrangian<Variable*>());
 			}
 		}
 
@@ -117,12 +121,13 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 			if (bestRC < limit && bestVar != vLast) {
 				_manager->MarkVariableForPriceIn(bestVar);
 				isAnyVariablePricedIn = true;
-				RelaxedSolutionCost += bestRC - heap.top();
+				RelaxedSolutionCost += bestRC - cheapest.front()->_lagrangianCost;
 			}
 		}
 
 		if (isAnyVariablePricedIn) {
 			_manager->CommitPriceIn();
+			relaxed = cheapest;
 			newLowerBound = RelaxedSolutionCost + InitialCost + _somaMultiplicadores;
 			return true;
 		}
@@ -154,9 +159,12 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	PROFILE("GLOBAL", "FixVariables");
 	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
-	// The bound below needs the whole problem, not only the active variables.
+	// The bound below needs the whole problem, not only the active variables. When pricing already
+	// ran in this iteration the value holds for it, and a second pass with the same multipliers finds nothing.
 	float wholeProblemValue;
-	bool columnsAdded = ColumnGeneration(solRel, wholeProblemValue, InitialCost, true);
+	bool columnsAdded = false;
+	if (!PricedInCurrentIteration())
+		columnsAdded = ColumnGeneration(solRel, wholeProblemValue, InitialCost, true);
 	if (columnsAdded) {
 		valor = wholeProblemValue;
 		if (valor < LI) return true;
@@ -186,6 +194,7 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	float testedRatio = chunkRatio;
 	bool fixedInChunk = true;
 
+	// Candidates are only marked during the scan: moving them now would break the order the bound relies on.
 	while (fixedInChunk && (testedRatio <= _config->fixing.maxFixingRatio)) {
 		fixedInChunk = false;
 		chunkBegin = activeBegin + static_cast<size_t>(initialActiveCount * (1 - testedRatio));
@@ -193,9 +202,8 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 		previousChunkBegin = chunkBegin;
 		testedRatio += chunkRatio;
 
-		for (VariableIterator candidateIt = chunkBegin; candidateIt != chunkEnd; ) {
+		for (VariableIterator candidateIt = chunkBegin; candidateIt != chunkEnd; candidateIt++) {
 			RGPVariable* candidate = (RGPVariable*)*candidateIt;
-			if (candidate->IsFixed()) break;
 
 			// Bound with the candidate set to 1: adds the K-1 cheapest variables compatible with it,
 			// merging the sorted active and priced-out ranges.
@@ -216,26 +224,24 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 				else
 					cheapest = (RGPVariable*)*pricedOutIt++;
 
-				if (cheapest == candidate || cheapest->Intersect(candidateSegments))
+				if (cheapest == candidate || cheapest->IsFixed() || cheapest->Intersect(candidateSegments))
 					continue;
 				boundWithCandidate += cheapest->_lagrangianCost;
 				selectedCount++;
 			}
 
 			if (boundWithCandidate > fixingThreshold) {
-				_manager->FixVariable(candidateIt);
+				_manager->MarkVariableForFixing(candidateIt);
 				fixedCount++;
 				fixedInChunk = true;
 			}
-			else {
-				if (selectedCount != cardinality) {
-					_manager->GetOutputStream() << "Dif2: ";
-					_manager->GetOutputStream() << "x" << candidate->_name << " ++ " << boundWithCandidate << " ++ " << selectedCount << " ++ " << valor << std::endl;
-				}
-				candidateIt++;
+			else if (selectedCount != cardinality) {
+				_manager->GetOutputStream() << "Dif2: ";
+				_manager->GetOutputStream() << "x" << candidate->_name << " ++ " << boundWithCandidate << " ++ " << selectedCount << " ++ " << valor << std::endl;
 			}
 		}
 	}
+	_manager->CommitFixing();
 
    if ( fixedCount > 0 ) {
 		_manager->GetOutputStream() << "Fixadas: " << fixedCount << std::endl;

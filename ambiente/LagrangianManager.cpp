@@ -213,54 +213,41 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
 	PROFILE("TOTAL", "Solve");
 
     bool shouldStop = false;
-    bool columnsAdded = false;
-    bool lastIteration;
-    bool validated;
-    bool hasUnvalidatedIteration = false;
     bool primalFound;
     VariableSet relaxedSolution;
     VariableSet primalSolution;
     float relaxedValue;
     float primalValue;
-	float newLowerBound;
       
     _solver->SetManager(this);  
     _solver->Inicializacao();
     setPrimalBound(KnownBound);
     _bestValidLowerBound = static_cast<float>(_config->numerical.minusInfinity);
+    _hasUnvalidatedIteration = false;
 
     while ( ! shouldStop ) {   
         CleanUp();
         CustomProcessing();
         _solver->SolveRelaxation(relaxedSolution, relaxedValue, InitialCost);
-        lastIteration = _solver->IsLastIteration();
-        columnsAdded = _solver->ColumnGeneration(relaxedSolution, newLowerBound, InitialCost, lastIteration);
-        if (columnsAdded) {
-            relaxedValue = newLowerBound;
-            ReviseLowerBoundAfterPricing(newLowerBound);
-        }
+
+        bool lastIteration = _solver->IsLastIteration();
+        bool columnsAdded = PriceInColumns(relaxedSolution, relaxedValue, InitialCost, lastIteration);
         if (_solver->FixVariables(relaxedSolution, relaxedValue, InitialCost)) {
+            ReviseLowerBoundAfterPricing(relaxedSolution, relaxedValue, InitialCost);
             columnsAdded = true;
-            ReviseLowerBoundAfterPricing(relaxedValue);
         }
-        validated = (getPricedOutVariablesCount() == 0) || _solver->PricedInCurrentIteration();
-        if (validated) {
-            if (relaxedValue > _bestValidLowerBound)
-                _bestValidLowerBound = relaxedValue;
-        }
-        else
-            hasUnvalidatedIteration = true;
+        bool validated = RecordValidatedBound(relaxedValue);
+
         primalFound = _solver->RunPrimalHeuristic(relaxedSolution, primalSolution, primalValue, InitialCost);
         UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
         _solver->GenerateCuts(relaxedSolution); 
         _solver->UpdateSubgradient(relaxedSolution);
-        shouldStop = _solver->CheckStopCondition();
-        // Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
-		shouldStop = lastIteration || (shouldStop && validated && !columnsAdded) || IsFinalizationRequested();
+
+        shouldStop = ShouldStop(lastIteration, validated, columnsAdded);
     }
 
     // The stored LB may come from an iteration without pricing, which does not bound the whole problem.
-    if (hasUnvalidatedIteration)
+    if (_hasUnvalidatedIteration)
         setDualBound(_bestValidLowerBound);
 
     _solver->Finalizacao();
@@ -268,11 +255,39 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     FinalStats();
 }
 
-void LagrangianManager::ReviseLowerBoundAfterPricing(float newLowerBound) {
-    if (newLowerBound > getLowerBound() / 2)
-        setDualBound(newLowerBound);
-    else
-        ResetLagrangianCosts();
+void LagrangianManager::ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
+    if (relaxedValue > getLowerBound() / 2) {
+        setDualBound(relaxedValue);
+        return;
+    }
+    ResetLagrangianCosts();
+    // The pricing was done with the previous multipliers: it does not validate the new relaxed value.
+    _solver->InvalidatePricing();
+    _solver->SolveRelaxation(relaxedSolution, relaxedValue, initialCost);
+}
+
+bool LagrangianManager::PriceInColumns(VariableSet& relaxedSolution, float& relaxedValue, float initialCost, bool force) {
+    float newLowerBound;
+    if (!_solver->ColumnGeneration(relaxedSolution, newLowerBound, initialCost, force))
+        return false;
+    relaxedValue = newLowerBound;
+    ReviseLowerBoundAfterPricing(relaxedSolution, relaxedValue, initialCost);
+    return true;
+}
+
+bool LagrangianManager::RecordValidatedBound(float relaxedValue) {
+    bool validated = (getPricedOutVariablesCount() == 0) || _solver->PricedInCurrentIteration();
+    if (!validated)
+        _hasUnvalidatedIteration = true;
+    else if (relaxedValue > _bestValidLowerBound)
+        _bestValidLowerBound = relaxedValue;
+    return validated;
+}
+
+bool LagrangianManager::ShouldStop(bool lastIteration, bool validated, bool columnsAdded) {
+    // Called first: it also triggers the periodic restart.
+    bool solverWantsToStop = _solver->CheckStopCondition();
+    return lastIteration || (solverWantsToStop && validated && !columnsAdded) || IsFinalizationRequested();
 }
 
 // must be revisited

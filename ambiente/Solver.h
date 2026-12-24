@@ -52,6 +52,8 @@ class Solver {
   virtual bool IsLastIteration() const { return false; }
   // True when pricing ran in the current iteration, so the relaxed value holds for the whole problem.
   virtual bool PricedInCurrentIteration() const { return false; }
+  // Called when the multipliers change after pricing in the current iteration.
+  virtual void InvalidatePricing() {}
   virtual Variable* ChooseBranchVariable() { return NULL;  }
 
   virtual Solver* getNew() { return new Solver(_config); }

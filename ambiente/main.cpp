@@ -2,6 +2,7 @@
 
 #include "Configuration.h"
 #include "RGPManager.h"
+#include "LagrangianRelaxation.h"
 #include "RGPLagrangianRelaxation.h"
 #include "Graph.h"
 
@@ -19,7 +20,11 @@ int originalMain (int argc, char * argv[]) {
     srand(13);
 
 	Configuration* config = LoadConfig(argv[2]);
-    RGPLagrangianRelaxation* solver = new RGPLagrangianRelaxation(config);
+    Solver* solver;
+    if (config->lagrangian.solver == RelaxationSolver::GENERIC)
+        solver = new LagrangianRelaxation(config);
+    else
+        solver = new RGPLagrangianRelaxation(config);
     auto sorter = std::make_shared<ParallelSorter>();
     RGPManager *manager = new RGPManager(config, sorter);
     manager->GenerateProblem(argv[1]);

@@ -3,6 +3,7 @@ Parameters
 ------------------------------------------------------
 
     [lagrangian]
+        solver=RGP
         maxIterations=2000
         initialAlpha=2
         changeAlphaIterations=80
@@ -746,7 +747,7 @@ CUTS after reduction: 46
 
 129 : 380 --- 351.24 --- 270.79 --- 343.016 ---> 2
 Variables : 191 2619 2619
-Primal Solution Found: 402 --- 2444
+Primal Solution Found: 402 --- 2439
 CUTS: 52
 
 130 : 380 --- 351.24 --- 265.485 --- 349.497 ---> 2
@@ -779,7 +780,7 @@ CUTS: 58
 
 136 : 380 --- 351.24 --- 260.97 --- 346.166 ---> 2
 Variables : 191 2619 2619
-Primal Solution Found: 404 --- 2298
+Primal Solution Found: 404 --- 2296
 CUTS: 58
 
 137 : 380 --- 351.24 --- 264.561 --- 351.824 ---> 2
@@ -941,7 +942,7 @@ CUTS after reduction: 55
 
 166 : 380 --- 354.211 --- 269.036 --- 349.562 ---> 2
 Variables : 325 2485 2485
-Primal Solution Found: 414 --- 2211
+Primal Solution Found: 414 --- 2204
 CUTS: 61
 
 167 : 380 --- 354.211 --- 265.94 --- 351.498 ---> 2
@@ -1007,7 +1008,7 @@ CUTS: 77
 
 179 : 380 --- 356.582 --- 269.159 --- 337.209 ---> 2
 Variables : 368 2442 2442
-Primal Solution Found: 398 --- 2357
+Primal Solution Found: 398 --- 2350
 CUTS: 65
 
 180 : 380 --- 356.582 --- 266.579 --- 353.081 ---> 2
@@ -1067,7 +1068,7 @@ CUTS after reduction: 49
 
 190 : 380 --- 357.532 --- 281.574 --- 340.217 ---> 2
 Variables : 429 2381 2381
-Primal Solution Found: 414 --- 2248
+Primal Solution Found: 414 --- 2242
 CUTS: 55
 
 191 : 380 --- 357.532 --- 272.995 --- 351.089 ---> 2
@@ -1101,7 +1102,7 @@ CUTS: 55
 
 196 : 380 --- 358.357 --- 267.719 --- 356.711 ---> 2
 Variables : 497 2313 2313
-Primal Solution Found: 406 --- 1963
+Primal Solution Found: 406 --- 1961
 CUTS: 59
 
 197 : 380 --- 358.357 --- 277.517 --- 337.92 ---> 2
@@ -1158,12 +1159,12 @@ CUTS after reduction: 40
 
 207 : 380 --- 359.735 --- 288.498 --- 344.248 ---> 2
 Variables : 556 2254 2254
-Primal Solution Found: 398 --- 2240
+Primal Solution Found: 398 --- 2251
 CUTS: 45
 
 208 : 380 --- 359.735 --- 284.003 --- 357.72 ---> 2
 Variables : 556 2254 2254
-Primal Solution Found: 404 --- 2240
+Primal Solution Found: 404 --- 2251
 CUTS: 46
 
 209 : 380 --- 359.735 --- 276.466 --- 359.488 ---> 2
@@ -1178,7 +1179,7 @@ CUTS: 51
 
 211 : 380 --- 359.735 --- 267.607 --- 352.298 ---> 2
 Variables : 556 2254 2254
-Primal Solution Found: 402 --- 2240
+Primal Solution Found: 402 --- 2251
 CUTS: 56
 
 212 : 380 --- 359.735 --- 270.427 --- 349.86 ---> 2
@@ -1227,7 +1228,7 @@ CUTS: 59
 
 221 : 380 --- 359.735 --- 278.669 --- 351.018 ---> 2
 Variables : 556 2254 2254
-Primal Solution Found: 398 --- 2253
+Primal Solution Found: 398 --- 2242
 CUTS: 53
 
 222 : 380 --- 359.735 --- 274.54 --- 360.191 ---> 2
@@ -1262,7 +1263,7 @@ CUTS: 58
 
 227 : 380 --- 360.191 --- 272.623 --- 358.453 ---> 2
 Variables : 633 2177 2177
-Primal Solution Found: 408 --- 1939
+Primal Solution Found: 408 --- 2147
 CUTS: 61
 
 228 : 380 --- 360.191 --- 282.601 --- 346.362 ---> 2
@@ -1271,12 +1272,12 @@ CUTS: 51
 
 229 : 380 --- 360.191 --- 279.05 --- 353.591 ---> 2
 Variables : 633 2177 2177
-Primal Solution Found: 398 --- 1969
+Primal Solution Found: 398 --- 1962
 CUTS: 56
 
 230 : 380 --- 360.191 --- 273.776 --- 358.3 ---> 2
 Variables : 633 2177 2177
-Primal Solution Found: 394 --- 2089
+Primal Solution Found: 394 --- 2074
 CUTS: 54
 
 231 : 380 --- 360.191 --- 270.01 --- 359.472 ---> 2
@@ -1291,7 +1292,7 @@ CUTS: 48
 
 233 : 380 --- 360.191 --- 277.665 --- 349.874 ---> 2
 Variables : 633 2177 2177
-Primal Solution Found: 394 --- 2089
+Primal Solution Found: 394 --- 2074
 CUTS: 52
 
 234 : 380 --- 360.191 --- 274.894 --- 358.997 ---> 2
@@ -1433,7 +1434,7 @@ Variables : 1024 1786 1786
 Fixadas: 121
 Porcentual 0.0677492
 Total: 1786
-Primal Solution Found: 394 --- 1556
+Primal Solution Found: 394 --- 1535
 CUTS: 65
 CUTS after reduction: 54
 
@@ -1449,7 +1450,7 @@ CUTS: 67
 
 260 : 380 --- 366.171 --- 271.487 --- 361.717 ---> 2
 Variables : 1145 1665 1665
-Primal Solution Found: 390 --- 1527
+Primal Solution Found: 390 --- 1512
 CUTS: 69
 
 261 : 380 --- 366.171 --- 286.612 --- 361.882 ---> 2
@@ -1459,12 +1460,12 @@ CUTS: 58
 
 262 : 380 --- 366.171 --- 279.169 --- 364.67 ---> 2
 Variables : 1145 1665 1665
-Primal Solution Found: 392 --- 1638
+Primal Solution Found: 392 --- 1646
 CUTS: 59
 
 263 : 380 --- 366.171 --- 279.772 --- 353.982 ---> 2
 Variables : 1145 1665 1665
-Primal Solution Found: 394 --- 1537
+Primal Solution Found: 394 --- 1521
 CUTS: 57
 
 264 : 380 --- 366.171 --- 276.19 --- 360.759 ---> 2
@@ -1484,7 +1485,7 @@ CUTS: 47
 
 267 : 380 --- 366.171 --- 288.719 --- 361.427 ---> 2
 Variables : 1145 1665 1665
-Primal Solution Found: 400 --- 1645
+Primal Solution Found: 400 --- 1599
 CUTS: 51
 
 268 : 380 --- 366.171 --- 283.513 --- 361.195 ---> 2
@@ -1498,28 +1499,28 @@ Variables : 1145 1665 1665
 Fixadas: 102
 Porcentual 0.0612613
 Total: 1665
-Primal Solution Found: 390 --- 1492
+Primal Solution Found: 390 --- 1525
 CUTS: 60
 CUTS after reduction: 46
 
 270 : 380 --- 366.344 --- 280.481 --- 363.174 ---> 2
 Variables : 1247 1563 1563
-Primal Solution Found: 394 --- 1360
+Primal Solution Fail:  19 Cost: 368 --- 1563
 CUTS: 50
 
 271 : 380 --- 366.344 --- 281.807 --- 357.462 ---> 2
 Variables : 1247 1563 1563
-Primal Solution Found: 390 --- 1485
+Primal Solution Found: 392 --- 1444
 CUTS: 47
 
 272 : 380 --- 366.344 --- 278.208 --- 364.974 ---> 2
 Variables : 1247 1563 1563
-Primal Solution Found: 380 --- 818
+Primal Solution Found: 380 --- 667
 CUTS: 54
 
 273 : 380 --- 366.344 --- 282.027 --- 349.925 ---> 2
 Variables : 1247 1563 1563
-Primal Solution Fail:  28 Cost: 363 --- 1563
+Primal Solution Fail:  20 Cost: 368 --- 1563
 CUTS: 51
 
 274 : 380 --- 366.344 --- 279.055 --- 359.814 ---> 2
@@ -1617,12 +1618,12 @@ CUTS: 66
 
 292 : 380 --- 367.711 --- 281.322 --- 362.616 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 392 --- 1254
+Primal Solution Found: 392 --- 1253
 CUTS: 67
 
 293 : 380 --- 367.711 --- 278.776 --- 366.014 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 394 --- 1402
+Primal Solution Found: 394 --- 1398
 CUTS: 73
 
 294 : 380 --- 367.711 --- 279.271 --- 361.715 ---> 2
@@ -1647,7 +1648,7 @@ CUTS: 65
 
 298 : 380 --- 367.711 --- 276.827 --- 363.473 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 398 --- 1364
+Primal Solution Found: 398 --- 1533
 CUTS: 72
 
 299 : 380 --- 367.711 --- 278.552 --- 364.393 ---> 2
@@ -1692,7 +1693,7 @@ CUTS: 56
 
 307 : 380 --- 367.711 --- 283.581 --- 363.674 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 396 --- 1518
+Primal Solution Found: 396 --- 1508
 CUTS: 60
 
 308 : 380 --- 367.711 --- 281.758 --- 365.508 ---> 2
@@ -1712,7 +1713,7 @@ CUTS: 68
 
 311 : 380 --- 367.711 --- 276.059 --- 365.383 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 392 --- 1340
+Primal Solution Found: 392 --- 1337
 CUTS: 71
 
 312 : 380 --- 367.711 --- 286.819 --- 350.112 ---> 2
@@ -1752,7 +1753,7 @@ CUTS: 65
 
 319 : 380 --- 367.711 --- 281.746 --- 362.28 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 396 --- 1430
+Primal Solution Found: 396 --- 1423
 CUTS: 63
 
 320 : 380 --- 367.711 --- 278.6 --- 367.138 ---> 2
@@ -1772,7 +1773,7 @@ CUTS: 77
 
 323 : 380 --- 367.711 --- 282.206 --- 364.096 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 398 --- 1430
+Primal Solution Found: 398 --- 1423
 CUTS: 78
 
 324 : 380 --- 367.711 --- 281.362 --- 364.17 ---> 2
@@ -1787,7 +1788,7 @@ CUTS: 84
 
 326 : 380 --- 367.711 --- 280.436 --- 366.573 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 390 --- 1518
+Primal Solution Found: 390 --- 1508
 CUTS: 78
 
 327 : 380 --- 367.711 --- 277.341 --- 363.52 ---> 2
@@ -1827,7 +1828,7 @@ CUTS: 59
 
 334 : 380 --- 367.711 --- 281.798 --- 365.299 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 394 --- 1477
+Primal Solution Found: 394 --- 1470
 CUTS: 63
 
 335 : 380 --- 367.711 --- 278.968 --- 367.458 ---> 2
@@ -1862,7 +1863,7 @@ CUTS: 63
 
 341 : 380 --- 367.711 --- 285.139 --- 363.873 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 392 --- 1522
+Primal Solution Found: 392 --- 1512
 CUTS: 70
 
 342 : 380 --- 367.711 --- 281.058 --- 362.922 ---> 2
@@ -1902,7 +1903,7 @@ CUTS: 72
 
 349 : 380 --- 367.711 --- 279.152 --- 366.268 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 390 --- 1264
+Primal Solution Found: 390 --- 1263
 CUTS: 74
 
 350 : 380 --- 367.711 --- 283.993 --- 360.952 ---> 2
@@ -1922,12 +1923,12 @@ CUTS: 64
 
 353 : 380 --- 367.711 --- 281.001 --- 367.302 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 390 --- 1507
+Primal Solution Found: 390 --- 1497
 CUTS: 67
 
 354 : 380 --- 367.711 --- 283.194 --- 361.437 ---> 2
 Variables : 1267 1543 1543
-Primal Solution Found: 398 --- 1466
+Primal Solution Found: 398 --- 1459
 CUTS: 69
 
 355 : 380 --- 367.711 --- 278.247 --- 366.624 ---> 2
@@ -1951,7 +1952,7 @@ Variables : 1322 1488 1488
 Fixadas: 185
 Porcentual 0.124328
 Total: 1488
-Primal Solution Found: 390 --- 1228
+Primal Solution Found: 390 --- 1298
 CUTS: 67
 CUTS after reduction: 62
 
@@ -1980,7 +1981,7 @@ Variables : 1960 850 1303
 Fixadas: 259
 Porcentual 0.304706
 Total: 850
-Primal Solution Found: 382 --- 513
+Primal Solution Found: 382 --- 496
 CUTS: 81
 
 362 : 380 --- 374.343 --- 286.069 --- 374.643 ---> 1
@@ -1989,7 +1990,7 @@ Variables : 2219 591 1303
 Fixadas: 155
 Porcentual 0.262267
 Total: 591
-Primal Solution Found: 380 --- 351
+Primal Solution Found: 380 --- 390
 CUTS: 84
 
 363 : 380 --- 374.643 --- 285.824 --- 374.412 ---> 1
@@ -1999,7 +2000,7 @@ CUTS: 88
 
 364 : 380 --- 374.643 --- 283.932 --- 373.265 ---> 1
 Variables : 2374 436 1303
-Primal Solution Found: 380 --- 351
+Primal Solution Found: 380 --- 370
 CUTS: 94
 
 365 : 380 --- 374.643 --- 285.89 --- 375.448 ---> 1
@@ -2022,12 +2023,12 @@ Variables : 2503 307 1303
 Fixadas: 52
 Porcentual 0.169381
 Total: 307
-Primal Solution Found: 382 --- 248
+Primal Solution Found: 382 --- 230
 CUTS: 106
 
 368 : 380 --- 375.908 --- 288.533 --- 371.637 ---> 1
 Variables : 2555 255 1303
-Primal Solution Found: 380 --- 236
+Primal Solution Found: 380 --- 248
 CUTS: 95
 
 369 : 380 --- 375.908 --- 287.581 --- 375.538 ---> 1
@@ -2037,7 +2038,7 @@ CUTS: 98
 
 370 : 380 --- 375.908 --- 289.534 --- 370.46 ---> 1
 Variables : 2555 255 1303
-Primal Solution Found: 380 --- 192
+Primal Solution Found: 380 --- 187
 CUTS: 90
 
 371 : 380 --- 375.908 --- 287.935 --- 376.655 ---> 1
@@ -2046,12 +2047,12 @@ Variables : 2555 255 1303
 Fixadas: 83
 Porcentual 0.32549
 Total: 255
-Primal Solution Found: 380 --- 150
+Primal Solution Found: 380 --- 145
 CUTS: 96
 
 372 : 380 --- 376.655 --- 289.012 --- 373.096 ---> 1
 Variables : 2638 172 1303
-Primal Solution Found: 380 --- 170
+Primal Solution Found: 380 --- 155
 CUTS: 99
 
 373 : 380 --- 376.655 --- 287.482 --- 376.849 ---> 1
@@ -2065,12 +2066,12 @@ CUTS: 102
 
 374 : 380 --- 376.849 --- 289.969 --- 372.387 ---> 1
 Variables : 2702 108 1303
-Primal Solution Found: 380 --- 107
+Primal Solution Found: 380 --- 97
 CUTS: 97
 
 375 : 380 --- 376.849 --- 288.108 --- 376.662 ---> 1
 Variables : 2702 108 1303
-Primal Solution Found: 380 --- 107
+Primal Solution Found: 380 --- 96
 CUTS: 95
 
 376 : 380 --- 376.849 --- 290.153 --- 371.641 ---> 1
@@ -2085,12 +2086,12 @@ CUTS: 97
 
 378 : 380 --- 376.849 --- 289.659 --- 374.167 ---> 1
 Variables : 2702 108 1303
-Primal Solution Found: 380 --- 95
+Primal Solution Found: 380 --- 96
 CUTS: 91
 
 379 : 380 --- 376.849 --- 287.987 --- 376.674 ---> 1
 Variables : 2702 108 1303
-Primal Solution Found: 380 --- 103
+Primal Solution Found: 380 --- 108
 CUTS: 91
 
 380 : 380 --- 376.849 --- 291.374 --- 372.26 ---> 1
@@ -2171,8 +2172,8 @@ x2385 : 4 : 0
 x2481 : 47 : 0
 x2582 : 36 : 0
 x1389 : 31 : 0
-x1163 : 28 : 0
 x1156 : 22 : 0
+x1163 : 28 : 0
 ----------------------------------------------------------------
    End node execution: 0 [Thread]
    Optimality Proved?  1

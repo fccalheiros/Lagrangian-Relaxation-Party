@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <functional>
 #include <cassert>
 #include <utility>
 
@@ -307,6 +308,29 @@ public:
             _policy.OnMoveToPricedOut(*it);
             _policy.OnCommit(*it);
         }
+
+        return count;
+    }
+
+    // =====================================================
+    // BATCH: ACTIVE -> FIXED
+    // (equivalent to CommitFixing)
+    // =====================================================
+
+    // Stable, so the remaining active elements keep their order.
+    template <class Predicate>
+    size_t CommitFixing(Predicate pred) {
+
+        auto remaining_end = std::stable_partition(_data.begin(), _active_end, std::not_fn(pred));
+
+        size_t count = std::distance(remaining_end, _active_end);
+
+        for (auto it = remaining_end; it != _active_end; ++it) {
+            _policy.OnMoveToFixed(*it);
+            _policy.OnCommit(*it);
+        }
+
+        _active_end = remaining_end;
 
         return count;
     }

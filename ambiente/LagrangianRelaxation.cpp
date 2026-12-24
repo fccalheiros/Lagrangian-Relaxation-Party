@@ -151,9 +151,12 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 
 	PROFILE("GLOBAL", "FixVariables");
 
-	// The test below needs the bound of the whole problem, not only of the active variables.
+	// The test below needs the bound of the whole problem, not only of the active variables. When pricing
+	// already ran in this iteration the value holds for it, and a second pass with the same multipliers finds nothing.
 	float wholeValue;
-	bool columnsAdded = ColumnGeneration(relaxedSolution, wholeValue, initialCost, true);
+	bool columnsAdded = false;
+	if (!PricedInCurrentIteration())
+		columnsAdded = ColumnGeneration(relaxedSolution, wholeValue, initialCost, true);
 	if (columnsAdded)
 		relaxedValue = wholeValue;
 
@@ -161,15 +164,15 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	if (relaxedValue > threshold)
 		return columnsAdded;
 
-	// Backwards: FixVariable swaps the element with the last active one, which was already tested.
-	VariableIterator vBegin, vIt, vEnd;
-	_manager->GetActiveVariablesRange(vBegin, vIt);
-	while (vIt != vBegin) {
-		vIt--;
+	// Only marked here: committing in batch keeps the order of the remaining active variables.
+	VariableIterator vIt, vEnd;
+	_manager->GetActiveVariablesRange(vIt, vEnd);
+	for (; vIt != vEnd; vIt++) {
 		float cost = (*vIt)->getLagrangianCost();
 		if (cost >= 0 && relaxedValue + cost > threshold)
-			_manager->FixVariable(vIt);
+			_manager->MarkVariableForFixing(vIt);
 	}
+	_manager->CommitFixing();
 
 	// Forwards: FixVariable swaps the element with the first priced-out one, which was already tested.
 	_manager->GetPricedOutVariablesRange(vIt, vEnd);
@@ -460,7 +463,7 @@ bool LagrangianRelaxation::PricingTrigger() {
 
     // only to test, decide later the best trigger for pricing
 	return (_config->columnGeneration.pricingFrequency > 0) &&
-        (_iteracoes % _config->columnGeneration.pricingFrequency == 0); 
+        ((_iteracoes + 1) % _config->columnGeneration.pricingFrequency == 0); 
 }
 
 bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force) {

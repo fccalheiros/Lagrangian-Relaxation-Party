@@ -1,5 +1,6 @@
 {
   "lagrangian": {
+    "solver": "RGP",
     "maxIterations": 800,
     "initialAlpha": 2,
     "changeAlphaIterations": 80,

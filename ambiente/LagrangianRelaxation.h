@@ -28,6 +28,7 @@ public:
 	virtual bool CheckStopCondition();
 	bool IsLastIteration() const override;
 	bool PricedInCurrentIteration() const override { return _lastPricingIteration == _iteracoes; }
+	void InvalidatePricing() override { _lastPricingIteration = -1; }
 	virtual Variable* ChooseBranchVariable();
 	void Restart();
 

@@ -1,0 +1,150 @@
+Fantasy Number: 8
+Index:0 Left: 1 Right: 2
+Branch Variable: 3050
+Value:44
+UB: 1.07361e+09
+LB: 376.139
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 4
+Index:1 Left: 3 Right: 4
+Branch Variable: 3870
+Value:18
+UB: 1.07361e+09
+LB: 397.631
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 2
+Index:3 Left: 7 Right: 8
+Branch Variable: 1210
+Value:26
+UB: 1.07361e+09
+LB: 397.695
+Optimal found: 0
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 1
+Index:7 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 0
+LB: -1.07361e+09
+Optimal found: 0
+Executed: 0
+Pruned: 1
+----------------------------------------------------------------
+Fantasy Number: 3
+Index:8 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 0
+LB: -1.07361e+09
+Optimal found: 0
+Executed: 0
+Pruned: 1
+----------------------------------------------------------------
+Fantasy Number: 6
+Index:4 Left: 9 Right: 10
+Branch Variable: 3047
+Value:23
+UB: 1.07361e+09
+LB: 413.7
+Optimal found: 0
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 5
+Index:9 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 0
+LB: -1.07361e+09
+Optimal found: 0
+Executed: 0
+Pruned: 1
+----------------------------------------------------------------
+Fantasy Number: 7
+Index:10 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 0
+LB: -1.07361e+09
+Optimal found: 0
+Executed: 0
+Pruned: 1
+----------------------------------------------------------------
+Fantasy Number: 10
+Index:2 Left: 5 Right: 6
+Branch Variable: 1210
+Value:26
+UB: 1.07361e+09
+LB: 394.439
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 9
+Index:5 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 396.001
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 14
+Index:6 Left: 11 Right: 12
+Branch Variable: 175
+Value:45
+UB: 398
+LB: 393.218
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 12
+Index:11 Left: 13 Right: 14
+Branch Variable: 2252
+Value:43
+UB: 398
+LB: 395.164
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 11
+Index:13 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 396.911
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 13
+Index:14 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 396.436
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
+Fantasy Number: 15
+Index:12 Left: -1 Right: -1
+Branch Variable : NULL
+Value: 0
+UB: 398
+LB: 396.035
+Optimal found: 1
+Executed: 1
+Pruned: 0
+----------------------------------------------------------------
