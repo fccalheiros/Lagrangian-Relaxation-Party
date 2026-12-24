@@ -45,6 +45,10 @@ protected:
 
     void ResetLagrangianCosts();
 
+    // After columns are priced in, the stored LB may no longer hold: replaces it by the bound of the
+    // enlarged problem, or restarts the multipliers when that bound dropped too much.
+    void ReviseLowerBoundAfterPricing(float newLowerBound);
+
     // Hooks
     virtual void ReadProblem(char* arq) {}
     virtual void CreateProblem() {}
@@ -55,6 +59,9 @@ protected:
     void FinalizeProblemCreation();
 
 private:
+    // Best relaxed value known to hold for the whole problem, not only for the active variables.
+    float _bestValidLowerBound = 0.0f;
+
     // Copies one variable into manager m, linking it to m's constraints and incumbent.
     void CopyVariableTo(LagrangianManager* m, VariableIterator source);
 

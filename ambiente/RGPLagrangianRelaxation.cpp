@@ -70,6 +70,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 	VariableIterator vIt, vLast, bestVar;
 
 	if (force || PricingTrigger() || _manager->OptimalFound()) {
+		_lastPricingIteration = _iteracoes;
 
 		for (auto it = relaxed.begin(); it != relaxed.end(); it++) {
 			float lagrangianCost = (*it)->getLagrangianCost();
@@ -129,7 +130,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 	return false;
 }
 
-void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, float InitialCost) {
+bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, float InitialCost) {
    
 	float LI = _manager->getLowerBound();
 	float LS = _manager->getUpperBound();
@@ -142,91 +143,103 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 
 
 	if ( valor < LI ) 
-			return;               
+			return false;
 	_vezes1++;
 	if ( (LI/LS)  < _config->fixing.activationGapRatio) 
-			return;
+			return false;
 	_vezes2++;
 	if ( ( LS - valor)  < static_cast<float>(_config->lagrangian.stopGap) ) 
-			return;
+			return false;
 
 	PROFILE("GLOBAL", "FixVariables");
 	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
-	if (! _ordenou)  {
-		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
-
-		_ordenou = true;
+	// The bound below needs the whole problem, not only the active variables.
+	float wholeProblemValue;
+	bool columnsAdded = ColumnGeneration(solRel, wholeProblemValue, InitialCost, true);
+	if (columnsAdded) {
+		valor = wholeProblemValue;
+		if (valor < LI) return true;
+		if ((LS - valor) < static_cast<float>(_config->lagrangian.stopGap)) return true;
 	}
 
-	int contaFixadas = 0;
-
+	_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
+	_manager->SortPricedOutVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
+	_ordenou = true;
 
 	// disabled
 	//at first run a lowcost fixation algorithm
 	//float V2 = LS - (valor - _manager->GetMaxLagrangian(solRel)) - _config->lagrangian.stopGap;
-	VariableIterator vIt, vDummy;
-	_manager->GetActiveVariablesRange(vDummy, vIt);
-	size_t InitialTotal = std::distance(vDummy, vIt);
-	
-	int CardinalityRestriction =  _rgpManager->getCardinality();  
-	VariableIterator var,varFim,varTeste, varFimTeste, varInicioTeste, varTesteAnt;   
-	RGPVariable * vTeste;
-	float soma;
-	int contaVar;
 
-	RectangleExtendedSegments segments;
+	float fixingThreshold = LS - static_cast<float>(_config->lagrangian.stopGap);
+	int cardinality = _rgpManager->getCardinality();
+	int fixedCount = 0;
+	RectangleExtendedSegments candidateSegments;
 
-	_manager->GetActiveVariablesRange(varTeste,varFimTeste);
-	varInicioTeste  = varTeste;
-	varTesteAnt     = varFimTeste;
-	size_t total    = std::distance(varTeste, varFimTeste);
-	float passo     = static_cast<float>(_config->fixing.fixingStep);
-	float acumulado = passo;
-	bool fixou      = true;
-   
-	while ( fixou && (acumulado <= _config->fixing.maxFixingRatio) ) {
-		fixou       = false;
-		varTeste = varInicioTeste + static_cast<size_t>(total * (1 - acumulado));
-		varFimTeste = varTesteAnt; 
-		varTesteAnt = varTeste;
-		acumulado  += passo;
-		for ( ; varTeste != varFimTeste; ) {
+	VariableIterator activeBegin, activeEnd;
+	_manager->GetActiveVariablesRange(activeBegin, activeEnd);
+	size_t initialActiveCount = std::distance(activeBegin, activeEnd);
 
-			vTeste = (RGPVariable *) *varTeste;
-			if ( vTeste->IsFixed() ) break; 
-			soma = _somaMultiplicadores + vTeste->_lagrangianCost + InitialCost;
-			contaVar = 1;
-			vTeste->getExtendedSegments(segments);
-			_manager->GetActiveVariablesRange(var, varFim);
-			for (; var != varFim; var++) {
-				if (!((RGPVariable*)(*var))->Intersect(segments)) {
-					if ((*var)->_name != vTeste->_name) {
-						soma += (*var)->_lagrangianCost;
-						contaVar++;
-						if (contaVar == CardinalityRestriction) break;
-						if (soma > LS - _config->lagrangian.stopGap) break;
-					}
-				}
+	VariableIterator chunkBegin, chunkEnd;
+	VariableIterator previousChunkBegin = activeEnd;
+	float chunkRatio = static_cast<float>(_config->fixing.fixingStep);
+	float testedRatio = chunkRatio;
+	bool fixedInChunk = true;
+
+	while (fixedInChunk && (testedRatio <= _config->fixing.maxFixingRatio)) {
+		fixedInChunk = false;
+		chunkBegin = activeBegin + static_cast<size_t>(initialActiveCount * (1 - testedRatio));
+		chunkEnd = previousChunkBegin;
+		previousChunkBegin = chunkBegin;
+		testedRatio += chunkRatio;
+
+		for (VariableIterator candidateIt = chunkBegin; candidateIt != chunkEnd; ) {
+			RGPVariable* candidate = (RGPVariable*)*candidateIt;
+			if (candidate->IsFixed()) break;
+
+			// Bound with the candidate set to 1: adds the K-1 cheapest variables compatible with it,
+			// merging the sorted active and priced-out ranges.
+			float boundWithCandidate = _somaMultiplicadores + InitialCost + candidate->_lagrangianCost;
+			int selectedCount = 1;
+			candidate->getExtendedSegments(candidateSegments);
+
+			VariableIterator activeIt, activeLast, pricedOutIt, pricedOutLast;
+			_manager->GetActiveVariablesRange(activeIt, activeLast);
+			_manager->GetPricedOutVariablesRange(pricedOutIt, pricedOutLast);
+
+			while (selectedCount < cardinality && boundWithCandidate <= fixingThreshold
+				&& (activeIt != activeLast || pricedOutIt != pricedOutLast)) {
+				RGPVariable* cheapest;
+				if (pricedOutIt == pricedOutLast
+					|| (activeIt != activeLast && (*activeIt)->_lagrangianCost <= (*pricedOutIt)->_lagrangianCost))
+					cheapest = (RGPVariable*)*activeIt++;
+				else
+					cheapest = (RGPVariable*)*pricedOutIt++;
+
+				if (cheapest == candidate || cheapest->Intersect(candidateSegments))
+					continue;
+				boundWithCandidate += cheapest->_lagrangianCost;
+				selectedCount++;
 			}
-			if ( soma > LS - _config->lagrangian.stopGap) {
-				_manager->FixVariable(varTeste);
-				contaFixadas++;
-				fixou = true; 
+
+			if (boundWithCandidate > fixingThreshold) {
+				_manager->FixVariable(candidateIt);
+				fixedCount++;
+				fixedInChunk = true;
 			}
 			else {
-				if (contaVar != CardinalityRestriction) {
-					_manager->GetOutputStream() << "Dif2: " ;
-					_manager->GetOutputStream() << "x" << vTeste->_name << " ++ " << soma << " ++ " << contaVar << " ++ " << valor << std::endl;
+				if (selectedCount != cardinality) {
+					_manager->GetOutputStream() << "Dif2: ";
+					_manager->GetOutputStream() << "x" << candidate->_name << " ++ " << boundWithCandidate << " ++ " << selectedCount << " ++ " << valor << std::endl;
 				}
-				varTeste++;  	
+				candidateIt++;
 			}
-		} // end for
-	} // end while
+		}
+	}
 
-   if ( contaFixadas > 0 ) {
-		_manager->GetOutputStream() << "Fixadas: " << contaFixadas << std::endl;
-		float porc = (float)((float)contaFixadas/(float)InitialTotal); 
+   if ( fixedCount > 0 ) {
+		_manager->GetOutputStream() << "Fixadas: " << fixedCount << std::endl;
+		float porc = (float)((float)fixedCount/(float)initialActiveCount); 
 		if ( porc > _maximofator ) { 
 			_maximofator = porc;
 			_manager->GetOutputStream() << "Maior porcentual " << porc << std::endl;
@@ -237,8 +250,8 @@ void RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 			_primeira = false;
 		 }
    }
-   _manager->GetOutputStream() << "Total: " << InitialTotal << std::endl;
-
+   _manager->GetOutputStream() << "Total: " << initialActiveCount << std::endl;
+   return columnsAdded;
 }
 
 /******** SolveRelaxation com restricao de area em baixo **********/

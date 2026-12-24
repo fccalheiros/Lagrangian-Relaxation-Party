@@ -22,7 +22,7 @@ class RGPLagrangianRelaxation : public LagrangianRelaxation {
   int _vezes2;
   float _maximofator;
 
-  virtual void FixVariables(VariableSet &solRel, float& valor, float InitialCost);
+  virtual bool FixVariables(VariableSet &solRel, float& valor, float InitialCost);
   virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
   virtual bool ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force = false);
 

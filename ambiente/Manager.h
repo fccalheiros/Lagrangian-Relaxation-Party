@@ -210,6 +210,13 @@ public:
         _sorter->Sort(begin, end, comp, mode);
     }
 
+    template <class StrictWeakOrdering>
+    void SortPricedOutVariables(StrictWeakOrdering comp, SortMode mode = SortMode::SEQUENTIAL_MERGE) {
+        VariableIterator begin, end;
+        GetPricedOutVariablesRange(begin, end);
+        _sorter->Sort(begin, end, comp, mode);
+    }
+
     template <class RandomAccessIterator, class StrictWeakOrdering>
     void pop_heap_t(RandomAccessIterator last, StrictWeakOrdering comp) {
         VariableIterator begin, end;

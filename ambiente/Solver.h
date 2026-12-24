@@ -45,8 +45,13 @@ class Solver {
   virtual bool ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force = false) { return false; }
   virtual bool PricingTrigger() { return false; }
   virtual void UpdateSubgradient(VariableSet& sol) { };
-  virtual void FixVariables(VariableSet& solRel, float& valor, float InitialCost) {};
+  // Returns true when it priced in columns.
+  virtual bool FixVariables(VariableSet& solRel, float& valor, float InitialCost) { return false; }
   virtual bool CheckStopCondition() { return true; }
+  // True in the iteration after which the iteration limit stops the solver.
+  virtual bool IsLastIteration() const { return false; }
+  // True when pricing ran in the current iteration, so the relaxed value holds for the whole problem.
+  virtual bool PricedInCurrentIteration() const { return false; }
   virtual Variable* ChooseBranchVariable() { return NULL;  }
 
   virtual Solver* getNew() { return new Solver(_config); }

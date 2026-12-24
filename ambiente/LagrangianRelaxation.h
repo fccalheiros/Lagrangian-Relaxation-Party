@@ -18,7 +18,7 @@ public:
   
 	virtual void Inicializacao();
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
-	virtual void FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
+	virtual bool FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 	virtual bool RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost);
 	virtual void GenerateCuts(VariableSet &solRel);
 	virtual bool Price(VariableSet& relaxed);
@@ -26,10 +26,12 @@ public:
 	virtual bool PricingTrigger();
 	virtual void UpdateSubgradient(VariableSet &sol);
 	virtual bool CheckStopCondition();
+	bool IsLastIteration() const override;
+	bool PricedInCurrentIteration() const override { return _lastPricingIteration == _iteracoes; }
 	virtual Variable* ChooseBranchVariable();
 	void Restart();
 
-	void ResetIterations() { _iteracoes = 0;  }
+	void ResetIterations() { _iteracoes = 0; _lastPricingIteration = -1; }
 
 	virtual Solver* getNew() { return new LagrangianRelaxation(_config); }
 
@@ -61,6 +63,7 @@ protected:
 
 	bool _ordenou;
 	bool _reStart;
+	int _lastPricingIteration = -1;
   
  protected:
 
