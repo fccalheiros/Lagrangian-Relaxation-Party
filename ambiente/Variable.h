@@ -119,12 +119,31 @@ public:
         _isFixedToZero = false;
     }
 
+    void logicalFix() {
+        _shouldBeCommitted = true;
+        _isPricedOut = false;
+        _isFixedToZero = true;
+    }
+
     void ClearCommitMark() {
         _shouldBeCommitted = false;
     }
 
     bool ShouldBeCommitted() const {
         return _shouldBeCommitted;
+    }
+
+    // The commit mark is shared by all pending moves; the state flags tell their destination.
+    bool IsMarkedForPriceIn() const {
+        return _shouldBeCommitted && IsActive();
+    }
+
+    bool IsMarkedForPriceOut() const {
+        return _shouldBeCommitted && _isPricedOut;
+    }
+
+    bool IsMarkedForFixing() const {
+        return _shouldBeCommitted && _isFixedToZero;
     }
 
     void reserveConstraints(int i) {

@@ -5,6 +5,7 @@
 #include "Time.h"
 #include "Variable.h"
 #include "Constraint.h"
+#include <functional>
 
 Manager::Manager(Configuration* config, Solver* solver, ObjectiveSense sense, std::shared_ptr<ParallelSorter> sorter, size_t max_sort_depth)  :
     _config(config),
@@ -207,7 +208,7 @@ void Manager::CommitPriceIn()
 {
     auto count = _variables.CommitPriceIn(
         [](Variable* v) {
-            return v->ShouldBeCommitted();
+            return v->IsMarkedForPriceIn();
         }
     );
 
@@ -218,11 +219,23 @@ void Manager::CommitPriceOut()
 {
     auto count = _variables.CommitPriceOut(
         [](Variable* v) {
-            return v->ShouldBeCommitted();
+            return v->IsMarkedForPriceOut();
         }
     );
 
     _outputStream << "Commited Price Out Variables: " << count << std::endl;
+}
+
+void Manager::MarkVariableForFixing(VariableIterator var)
+{
+    (*var)->logicalFix();
+}
+
+void Manager::CommitFixing()
+{
+    int count = static_cast<int>(_variables.CommitFixing(std::mem_fn(&Variable::IsMarkedForFixing)));
+    _countFixed += count;
+    _countFixedPartial += count;
 }
 
 void Manager::GetActiveVariablesRange(VariableIterator& begin, VariableIterator& end)

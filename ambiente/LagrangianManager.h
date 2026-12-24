@@ -46,8 +46,9 @@ protected:
     void ResetLagrangianCosts();
 
     // After columns are priced in, the stored LB may no longer hold: replaces it by the bound of the
-    // enlarged problem, or restarts the multipliers when that bound dropped too much.
-    void ReviseLowerBoundAfterPricing(float newLowerBound);
+    // enlarged problem, or restarts the multipliers when that bound dropped too much. A restart solves
+    // the relaxation again, so the rest of the iteration works with the zero multipliers.
+    void ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 
     // Hooks
     virtual void ReadProblem(char* arq) {}
@@ -61,6 +62,15 @@ protected:
 private:
     // Best relaxed value known to hold for the whole problem, not only for the active variables.
     float _bestValidLowerBound = 0.0f;
+    // Some iteration of the current Solve produced a bound that holds only for the active variables.
+    bool _hasUnvalidatedIteration = false;
+
+    // Runs column generation and, when columns enter, takes the bound of the enlarged problem.
+    bool PriceInColumns(VariableSet& relaxedSolution, float& relaxedValue, float initialCost, bool force);
+    // Keeps the best bound that holds for the whole problem; returns whether this iteration's bound does.
+    bool RecordValidatedBound(float relaxedValue);
+    // Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
+    bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
 
     // Copies one variable into manager m, linking it to m's constraints and incumbent.
     void CopyVariableTo(LagrangianManager* m, VariableIterator source);

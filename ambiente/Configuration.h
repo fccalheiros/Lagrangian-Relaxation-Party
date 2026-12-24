@@ -20,6 +20,12 @@ enum class VariableSelection
     LOW_LAGRANGIAN
 };
 
+enum class RelaxationSolver
+{
+    RGP,
+    GENERIC
+};
+
 enum class MILPSolver
 {
     GUROBI,
@@ -32,6 +38,7 @@ enum class MILPSolver
 std::string SearchAlgorithmToString(SearchAlgorithm value);
 std::string VariableSelectionToString(VariableSelection value);
 std::string MILPSolverToString(MILPSolver value);
+std::string RelaxationSolverToString(RelaxationSolver value);
 
 struct RestartConfig
 {
@@ -41,6 +48,7 @@ struct RestartConfig
 
 struct LagrangianConfig
 {
+    RelaxationSolver solver = RelaxationSolver::RGP;
     int maxIterations = 10000;
     int initialAlpha = 2;
     int changeAlphaIterations = 400;

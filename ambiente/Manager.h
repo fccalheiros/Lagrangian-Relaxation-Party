@@ -171,6 +171,11 @@ public:
 
     void CommitPriceOut();
 
+    void MarkVariableForFixing(VariableIterator var);
+
+    // Moves the active variables marked for fixing; unlike FixVariable, keeps the active order.
+    void CommitFixing();
+
     int getActiveVariablesCount() const { return _variables.ActiveCount(); }
 
     int getZeroFixedVariablesCount() const { return _variables.FixedCount(); }

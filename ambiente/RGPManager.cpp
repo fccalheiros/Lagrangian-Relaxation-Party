@@ -409,9 +409,12 @@ void RGPManager::PrintSolution(std::string filename) {
 
 void RGPManager::FinalStats() {
     LagrangianManager::FinalStats();
-    RGPLagrangianRelaxation* l = (RGPLagrangianRelaxation*)_solver;
-    _outputStream << "Vezes 1  = " << l->_vezes1 << std::endl << "Vezes 2 = " << l->_vezes2 << std::endl;
-    _outputStream << "Fator Maior = " << l->_maximofator << std::endl;
+    // The solver is chosen by the configuration, so it may not be the RGP one.
+    RGPLagrangianRelaxation* l = dynamic_cast<RGPLagrangianRelaxation*>(_solver);
+    if (l != nullptr) {
+        _outputStream << "Vezes 1  = " << l->_vezes1 << std::endl << "Vezes 2 = " << l->_vezes2 << std::endl;
+        _outputStream << "Fator Maior = " << l->_maximofator << std::endl;
+    }
     _outputStream << std::endl << "Best Solution Found: " << std::endl << PrintVariableVector(_incumbentSolution);
 }
 

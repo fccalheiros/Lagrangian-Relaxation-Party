@@ -43,6 +43,13 @@ static bool TryParseVariableSelection(const std::string& value, VariableSelectio
     return false;
 }
 
+static bool TryParseRelaxationSolver(const std::string& value, RelaxationSolver& parsed)
+{
+    if (value == "RGP") { parsed = RelaxationSolver::RGP; return true; }
+    if (value == "GENERIC") { parsed = RelaxationSolver::GENERIC; return true; }
+    return false;
+}
+
 static bool TryParseMILPSolver(const std::string& value, MILPSolver& parsed)
 {
     if (value == "GUROBI") { parsed = MILPSolver::GUROBI; return true; }
@@ -78,6 +85,16 @@ std::string VariableSelectionToString(VariableSelection value)
     return "HIGH_INCUMBENT_COST";
 }
 
+std::string RelaxationSolverToString(RelaxationSolver value)
+{
+    switch (value)
+    {
+    case RelaxationSolver::RGP: return "RGP";
+    case RelaxationSolver::GENERIC: return "GENERIC";
+    }
+    return "RGP";
+}
+
 std::string MILPSolverToString(MILPSolver value)
 {
     switch (value)
@@ -109,7 +126,11 @@ bool Configuration::Load(const std::string& fileName)
         if (j.contains("lagrangian"))
         {
             const json& lag = j["lagrangian"];
-            if (!HasOnlyKeys(lag, { "maxIterations", "initialAlpha", "changeAlphaIterations", "stopGap", "lambda", "restart" }))
+            if (!HasOnlyKeys(lag, { "solver", "maxIterations", "initialAlpha", "changeAlphaIterations", "stopGap", "lambda", "restart" }))
+                return false;
+
+            if (lag.contains("solver") &&
+                !TryParseRelaxationSolver(lag.value("solver", ""), lagrangian.solver))
                 return false;
 
             lagrangian.maxIterations = lag.value("maxIterations", lagrangian.maxIterations);
@@ -224,6 +245,7 @@ std::string Configuration::Print() const
     ss << "------------------------------------------------------\n";
 
     ss << "\n    [lagrangian]\n";
+    ss << "        solver=" << RelaxationSolverToString(lagrangian.solver) << "\n";
     ss << "        maxIterations=" << lagrangian.maxIterations << "\n";
     ss << "        initialAlpha=" << lagrangian.initialAlpha << "\n";
     ss << "        changeAlphaIterations=" << lagrangian.changeAlphaIterations << "\n";
