@@ -120,15 +120,17 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
                 sol.push_back(*vIt);
                 valor += (*vIt)->_lagrangianCost;
             }
+            vIt++;
         }
     }
     else {
 		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
         _manager->GetActiveVariablesRange(vIt, vEnd);
         _ordenou = true;
-        while ((*vIt)->_lagrangianCost <= 0) {
+        while (vIt != vEnd && (*vIt)->_lagrangianCost <= 0) {
             sol.push_back(*vIt);
             valor += (*vIt)->_lagrangianCost;
+            vIt++;
         }
         
     }
@@ -137,26 +139,27 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
 
 // Reduced-cost fixing for a separable relaxation: a variable with non-negative Lagrangian cost
 // is fixed to zero when forcing it into the solution would push the bound past the incumbent.
-void LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
+bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
 
 	float LB = _manager->getLowerBound();
 	float UB = _manager->getUpperBound();
 
 	if (relaxedValue < LB)
-		return;
+		return false;
 	if ((LB / UB) < _config->fixing.activationGapRatio)
-		return;
+		return false;
 
 	PROFILE("GLOBAL", "FixVariables");
 
 	// The test below needs the bound of the whole problem, not only of the active variables.
 	float wholeValue;
-	if (ColumnGeneration(relaxedSolution, wholeValue, initialCost, true))
+	bool columnsAdded = ColumnGeneration(relaxedSolution, wholeValue, initialCost, true);
+	if (columnsAdded)
 		relaxedValue = wholeValue;
 
 	float threshold = UB - static_cast<float>(_config->lagrangian.stopGap);
 	if (relaxedValue > threshold)
-		return;
+		return columnsAdded;
 
 	// Backwards: FixVariable swaps the element with the last active one, which was already tested.
 	VariableIterator vBegin, vIt, vEnd;
@@ -175,6 +178,7 @@ void LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 		if (cost >= 0 && relaxedValue + cost > threshold)
 			_manager->FixVariable(vIt);
 	}
+	return columnsAdded;
 }
 
 
@@ -463,6 +467,7 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
 	bool isAnyVariablePricedIn = false;
 
     if (force || PricingTrigger() || _manager->OptimalFound()) {
+		_lastPricingIteration = _iteracoes;
 		PROFILE("GLOBAL", "ColumnGeneration");
 		// Compute reduced costs for remaining variables. Assuming that active variables are already updated in the SolveRelaxation step.
 		ComputeReducedCosts(false);
@@ -489,7 +494,12 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
 }
 
 /************* Teste de parada do Solver lagrangiano ************/
-bool LagrangianRelaxation::CheckStopCondition() { 
+// Matches CheckStopCondition, which runs after UpdateSubgradient has advanced the counter.
+bool LagrangianRelaxation::IsLastIteration() const {
+    return _iteracoes >= _config->lagrangian.maxIterations;
+}
+
+bool LagrangianRelaxation::CheckStopCondition() {
 
      if ( (_manager->OptimalFound()) || (_iteracoes > _config->lagrangian.maxIterations) ) {
         return true; 
