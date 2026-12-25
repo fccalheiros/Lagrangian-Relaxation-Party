@@ -1,4 +1,5 @@
 #include "LagrangianManager.h"
+#include "LagrangianRelaxation.h"
 #include "Solver.h"
 #include <sstream>
 #include <iomanip>
@@ -192,8 +193,11 @@ void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std
             setLowerBound(valRelaxado);
         if ( resHeuristica ) 
             if ( valHeuristica <= getUpperBound() ) {
+                bool improved = valHeuristica < getUpperBound();
 	            setUpperBound(valHeuristica);
                 StoreIncumbent(solHeu);
+                if (improved)
+                    OnIncumbentImproved(valHeuristica);
             }
     }
     else {
@@ -201,8 +205,11 @@ void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std
             setUpperBound(valRelaxado);
         if ( resHeuristica ) 
             if ( valHeuristica >= LI ) {
+                bool improved = valHeuristica > LI;
     	        setLowerBound(valHeuristica);
                 StoreIncumbent(solHeu);
+                if (improved)
+                    OnIncumbentImproved(valHeuristica);
             }
      }
 }
@@ -720,6 +727,9 @@ void LagrangianManager::FinalStats() {
         _outputStream << "Optimality not proved " << std::endl;   
     }
 
+    LagrangianRelaxation* relaxation = dynamic_cast<LagrangianRelaxation*>(_solver);
+    if (relaxation != nullptr)
+        relaxation->PrintFixingSummary(_outputStream);
 }
 
 

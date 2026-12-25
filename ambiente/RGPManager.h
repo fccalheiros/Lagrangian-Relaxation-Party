@@ -55,6 +55,9 @@ class RGPManager : public LagrangianManager {
     virtual void CreateProblem();
 	virtual void PostProblemCreationPriceOut();
     virtual void CustomProcessing();
+    void OnIncumbentImproved(float value) override;
+    // Writes one line per rectangle of the incumbent: "x<name> - x1 y1 x2 y2".
+    void PrintIncumbentRectangles(std::ostream& out);
     bool VerificaTerminalDentro(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);
     bool VerificaTerminalNoCorner(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);
     bool VerificaSteiners(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);

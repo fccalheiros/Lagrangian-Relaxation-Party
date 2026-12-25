@@ -7,10 +7,6 @@
 RGPLagrangianRelaxation::RGPLagrangianRelaxation(Configuration *config) :
   LagrangianRelaxation(config) 
 {
-  _primeira = true;
-  _vezes1 = 0;
-  _vezes2 = 0;
-  _maximofator = 0;
 }
 
 RGPLagrangianRelaxation::~RGPLagrangianRelaxation() 
@@ -73,6 +69,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 
 	if (force || PricingTrigger() || _manager->OptimalFound()) {
 		_lastPricingIteration = _iteracoes;
+		PROFILE("GLOBAL", "ColumnGeneration");
 
 		for (auto it = relaxed.begin(); it != relaxed.end(); it++) {
 			float lagrangianCost = (*it)->getLagrangianCost();
@@ -121,7 +118,6 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 			if (bestRC < limit && bestVar != vLast) {
 				_manager->MarkVariableForPriceIn(bestVar);
 				isAnyVariablePricedIn = true;
-				RelaxedSolutionCost += bestRC - cheapest.front()->_lagrangianCost;
 			}
 		}
 
@@ -140,19 +136,15 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	float LI = _manager->getLowerBound();
 	float LS = _manager->getUpperBound();
 	
-	_manager->GetOutputStream() << _iteracoes << " : " << LS << " --- " << LI 
-		<< " --- " << _somaMultiplicadores + InitialCost << " --- " << valor 
-		<< " ---> " << _alfa << std::endl;
-	_manager->GetOutputStream() << "Variables : " << _manager->_countFixed << " " 
-<< _manager->getActiveVariablesCount() << " " << _manager->_variables.size() << std::endl;
+	PrintIterationStatus(valor, InitialCost);
 
 
 	if ( valor < LI ) 
 			return false;
-	_vezes1++;
+	_fixingValueGatePasses++;
 	if ( (LI/LS)  < _config->fixing.activationGapRatio) 
 			return false;
-	_vezes2++;
+	_fixingGapGatePasses++;
 	if ( ( LS - valor)  < static_cast<float>(_config->lagrangian.stopGap) ) 
 			return false;
 
@@ -243,21 +235,8 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	}
 	_manager->CommitFixing();
 
-   if ( fixedCount > 0 ) {
-		_manager->GetOutputStream() << "Fixadas: " << fixedCount << std::endl;
-		float porc = (float)((float)fixedCount/(float)initialActiveCount); 
-		if ( porc > _maximofator ) { 
-			_maximofator = porc;
-			_manager->GetOutputStream() << "Maior porcentual " << porc << std::endl;
-		}
-		else _manager->GetOutputStream() << "Porcentual " << porc << std::endl;
-		if ( _primeira ) { 
-			_manager->GetOutputStream() << "Primeira Fixacao - Fator =  " << LI/LS << std::endl; 
-			_primeira = false;
-		 }
-   }
-   _manager->GetOutputStream() << "Total: " << initialActiveCount << std::endl;
-   return columnsAdded;
+	PrintFixingStats(fixedCount, initialActiveCount, LI, LS);
+	return columnsAdded;
 }
 
 /******** SolveRelaxation com restricao de area em baixo **********/

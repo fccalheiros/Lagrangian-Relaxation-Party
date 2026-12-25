@@ -31,6 +31,8 @@ public:
 	void InvalidatePricing() override { _lastPricingIteration = -1; }
 	virtual Variable* ChooseBranchVariable();
 	void Restart();
+	// Prints the fixing statistics gathered over the solve.
+	void PrintFixingSummary(std::ostream& out) const;
 
 	void ResetIterations() { _iteracoes = 0; _lastPricingIteration = -1; }
 
@@ -44,6 +46,9 @@ protected:
 	inline virtual bool TemIntercessao(VariableSet &solHeu, Variable *var); 
 	void ComputeLagrangianCosts(float & multiplierSum);
 	void ComputeReducedCosts(bool onlyActiveVariables);
+	// Prints the bounds and the variable counts of the current iteration.
+	void PrintIterationStatus(float relaxedValue, float initialCost);
+	void PrintFixingStats(int fixedCount, size_t consideredCount, float LB, float UB);
 
 	Variable* ChooseBranchVariableLowLagrangian();
 	Variable* ChooseBranchVariableHighIncumbentCost();
@@ -65,6 +70,11 @@ protected:
 	bool _ordenou;
 	bool _reStart;
 	int _lastPricingIteration = -1;
+
+	int _fixingValueGatePasses = 0;
+	int _fixingGapGatePasses = 0;
+	float _maxFixedRatio = 0;
+	bool _isFirstFixing = true;
   
  protected:
 

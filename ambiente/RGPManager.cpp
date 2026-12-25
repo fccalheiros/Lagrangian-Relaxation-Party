@@ -1,6 +1,5 @@
 #include "RGPManager.h"
 #include "Time.h"
-#include "RGPLagrangianRelaxation.h"
 
 #include <stdio.h>
 #include <fstream>
@@ -396,25 +395,25 @@ void RGPManager::PrintSolution(std::string filename) {
         file << (*it).first << " " << (*it).second << std::endl;
     }
 
-    VariableIterator vIt    = _incumbentSolution.begin();
-    VariableIterator vLast  = _incumbentSolution.end();
-  
-    int x1,y1,x2,y2;
-    for (;vIt != vLast; vIt++) {
-        ((RGPVariable *)(*vIt))->getRectangle(x1,y1,x2,y2);
-        file << "x" << (*vIt)->getName() << " - ";
-        file << x1 << " " << y1 << " " << x2 << " " << y2 << std::endl;
+    PrintIncumbentRectangles(file);
+}
+
+void RGPManager::PrintIncumbentRectangles(std::ostream& out) {
+    int x1, y1, x2, y2;
+    for (Variable* var : _incumbentSolution) {
+        static_cast<RGPVariable*>(var)->getRectangle(x1, y1, x2, y2);
+        out << "x" << var->getName() << " - " << x1 << " " << y1 << " " << x2 << " " << y2 << std::endl;
     }
+}
+
+void RGPManager::OnIncumbentImproved(float value) {
+    _outputStream << "Incumbent Solution: " << value << std::endl;
+    PrintIncumbentRectangles(_outputStream);
+    _outputStream << "End Incumbent Solution" << std::endl;
 }
 
 void RGPManager::FinalStats() {
     LagrangianManager::FinalStats();
-    // The solver is chosen by the configuration, so it may not be the RGP one.
-    RGPLagrangianRelaxation* l = dynamic_cast<RGPLagrangianRelaxation*>(_solver);
-    if (l != nullptr) {
-        _outputStream << "Vezes 1  = " << l->_vezes1 << std::endl << "Vezes 2 = " << l->_vezes2 << std::endl;
-        _outputStream << "Fator Maior = " << l->_maximofator << std::endl;
-    }
     _outputStream << std::endl << "Best Solution Found: " << std::endl << PrintVariableVector(_incumbentSolution);
 }
 

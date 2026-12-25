@@ -144,12 +144,17 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	float LB = _manager->getLowerBound();
 	float UB = _manager->getUpperBound();
 
+	PrintIterationStatus(relaxedValue, initialCost);
+
 	if (relaxedValue < LB)
 		return false;
+	_fixingValueGatePasses++;
 	if ((LB / UB) < _config->fixing.activationGapRatio)
 		return false;
+	_fixingGapGatePasses++;
 
 	PROFILE("GLOBAL", "FixVariables");
+	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
 	// The test below needs the bound of the whole problem, not only of the active variables. When pricing
 	// already ran in this iteration the value holds for it, and a second pass with the same multipliers finds nothing.
@@ -164,13 +169,18 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	if (relaxedValue > threshold)
 		return columnsAdded;
 
+	int fixedCount = 0;
+	size_t consideredCount = _manager->getActiveVariablesCount() + _manager->getPricedOutVariablesCount();
+
 	// Only marked here: committing in batch keeps the order of the remaining active variables.
 	VariableIterator vIt, vEnd;
 	_manager->GetActiveVariablesRange(vIt, vEnd);
 	for (; vIt != vEnd; vIt++) {
 		float cost = (*vIt)->getLagrangianCost();
-		if (cost >= 0 && relaxedValue + cost > threshold)
+		if (cost >= 0 && relaxedValue + cost > threshold) {
 			_manager->MarkVariableForFixing(vIt);
+			fixedCount++;
+		}
 	}
 	_manager->CommitFixing();
 
@@ -178,10 +188,48 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	_manager->GetPricedOutVariablesRange(vIt, vEnd);
 	for (; vIt != vEnd; vIt++) {
 		float cost = (*vIt)->getLagrangianCost();
-		if (cost >= 0 && relaxedValue + cost > threshold)
+		if (cost >= 0 && relaxedValue + cost > threshold) {
 			_manager->FixVariable(vIt);
+			fixedCount++;
+		}
 	}
+
+	PrintFixingStats(fixedCount, consideredCount, LB, UB);
 	return columnsAdded;
+}
+
+void LagrangianRelaxation::PrintIterationStatus(float relaxedValue, float initialCost) {
+	std::stringstream& out = _manager->GetOutputStream();
+	out << _iteracoes << " : " << _manager->getUpperBound() << " --- " << _manager->getLowerBound()
+		<< " --- " << _somaMultiplicadores + initialCost << " --- " << relaxedValue
+		<< " ---> " << _alfa << std::endl;
+	out << "Variables : " << _manager->_countFixed << " "
+		<< _manager->getActiveVariablesCount() << " " << _manager->_variables.size() << std::endl;
+}
+
+// Prints how many of the considered variables were fixed in this call.
+void LagrangianRelaxation::PrintFixingStats(int fixedCount, size_t consideredCount, float LB, float UB) {
+	std::stringstream& out = _manager->GetOutputStream();
+	if (fixedCount > 0) {
+		out << "Fixadas: " << fixedCount << std::endl;
+		float fixedRatio = static_cast<float>(fixedCount) / static_cast<float>(consideredCount);
+		if (fixedRatio > _maxFixedRatio) {
+			_maxFixedRatio = fixedRatio;
+			out << "Maior porcentual " << fixedRatio << std::endl;
+		}
+		else
+			out << "Porcentual " << fixedRatio << std::endl;
+		if (_isFirstFixing) {
+			out << "Primeira Fixacao - Fator =  " << LB / UB << std::endl;
+			_isFirstFixing = false;
+		}
+	}
+	out << "Total: " << consideredCount << std::endl;
+}
+
+void LagrangianRelaxation::PrintFixingSummary(std::ostream& out) const {
+	out << "Vezes 1  = " << _fixingValueGatePasses << std::endl << "Vezes 2 = " << _fixingGapGatePasses << std::endl;
+	out << "Fator Maior = " << _maxFixedRatio << std::endl;
 }
 
 

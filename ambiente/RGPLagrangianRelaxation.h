@@ -17,11 +17,6 @@ class RGPLagrangianRelaxation : public LagrangianRelaxation {
   // Also binds the RGP-typed view of the manager; throws on a mismatched pairing.
   void SetManager(Manager* manager) override;
 
-  bool _primeira;
-  int _vezes1;
-  int _vezes2;
-  float _maximofator;
-
   virtual bool FixVariables(VariableSet &solRel, float& valor, float InitialCost);
   virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
   virtual bool ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force = false);

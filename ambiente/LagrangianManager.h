@@ -56,6 +56,8 @@ protected:
     virtual void PostProblemCreationPriceOut() {}
     virtual void InsertVariableIntoConstraint(Variable* var1) {}
     virtual void CustomProcessing() {}
+    // Called after the primal heuristic strictly improves the incumbent.
+    virtual void OnIncumbentImproved(float value) {}
 
     void FinalizeProblemCreation();
 
