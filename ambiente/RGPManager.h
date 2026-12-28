@@ -46,7 +46,7 @@ class RGPManager : public LagrangianManager {
 
     inline virtual std::string DefaultFilePrefix();
     int getCardinality() const { return _numPoints + 1; };
-    virtual void PrintSolution(std::string filename);
+    virtual void PrintSolution(std::string filename, float bestValue, bool optimal);
 
   
  protected:

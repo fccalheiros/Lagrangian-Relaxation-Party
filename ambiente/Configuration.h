@@ -4,6 +4,7 @@
 #define _CONFIGURATION_H
 
 #include <string>
+#include <vector>
 
 enum class SearchAlgorithm
 {
@@ -127,7 +128,8 @@ public:
 
     Configuration() = default;
 
-    bool Load(const std::string& fileName);
+    // Overrides are "section.key=value" assignments applied over the file before it is parsed.
+    bool Load(const std::string& fileName, const std::vector<std::string>& overrides = {});
 
     std::string Print() const;
 };

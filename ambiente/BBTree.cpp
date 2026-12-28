@@ -616,12 +616,53 @@ void BBTree::PrintBranchAndBoundFinalStats() {
     std::cout << ss.str();
 }
 
-void BBTree::Print(std::string filename)
+static const char* NodeStateToString(NodeState state)
 {
-    std::ofstream file;
-    file.open(filename);
-    file << Print();
-    file.close();
+    switch (state) {
+        case NodeState::OPEN:      return "OPEN";
+        case NodeState::EXECUTING: return "EXECUTING";
+        case NodeState::EXECUTED:  return "EXECUTED";
+        case NodeState::PRUNED:    return "PRUNED";
+    }
+    return "UNKNOWN";
+}
+
+void BBTree::Print(std::string filename, std::string instance)
+{
+    int number = 1;
+    SetFantasyNumber(0, number);
+
+    std::ofstream file(filename);
+    file << "{" << std::endl;
+    file << "  \"instance\": \"" << instance << "\"," << std::endl;
+    file << "  \"search\": \"" << SearchAlgorithmToString(_branchStrategy) << "\"," << std::endl;
+    file << "  \"nodes\": [" << std::endl;
+    for (size_t i = 0; i < _nodes.size(); i++) {
+        const BBTreeNode& n = _nodes[i];
+        file << "    { \"id\": " << n._index;
+        if (n._index == 0) file << ", \"father\": null";
+        else               file << ", \"father\": " << n._father;
+        file << ", \"children\": [";
+        if (n._leftSon >= 0)  file << n._leftSon;
+        if (n._rightSon >= 0) file << (n._leftSon >= 0 ? ", " : "") << n._rightSon;
+        file << "], \"depth\": " << n._depth << ", \"column\": " << n._fantasyNumber;
+        if (n._index == 0) file << ", \"fixedValue\": null";
+        else               file << ", \"fixedValue\": " << n._value;
+        if (n._branchVariable != NULL)
+            file << ", \"branchVariable\": { \"id\": " << n._branchVariable->_name << ", \"cost\": " << n._branchVariable->_cost << " }";
+        else
+            file << ", \"branchVariable\": null";
+        file << ", \"initialCost\": " << n._initialCost
+             << ", \"nodeUpperBound\": " << n._originalBound
+             << ", \"upperBound\": " << n._upperBound
+             << ", \"lowerBound\": " << n._lowerBound
+             << ", \"optimal\": " << (n._optimalFound ? "true" : "false")
+             << ", \"state\": \"" << NodeStateToString(n._state) << "\""
+             << ", \"runTime\": " << n._totalRunTime << " }"
+             << (i + 1 < _nodes.size() ? "," : "") << std::endl;
+    }
+    file << "  ]" << std::endl;
+    file << "}" << std::endl;
 }
 
 std::string BBTree::Print()

@@ -24,6 +24,27 @@ static bool HasOnlyKeys(const json& object, std::initializer_list<const char*> a
     return true;
 }
 
+// Applies "section.key=value" to j. The value is read as JSON (number, boolean, quoted string), or else as a plain string.
+static bool ApplyOverride(json& j, const std::string& assignment)
+{
+    size_t equals = assignment.find('=');
+    if (equals == std::string::npos || equals == 0) {
+        std::cout << "Invalid override (expected key=value): " << assignment << std::endl;
+        return false;
+    }
+
+    std::string pointer = "/" + assignment.substr(0, equals);
+    std::replace(pointer.begin(), pointer.end(), '.', '/');
+    std::string text = assignment.substr(equals + 1);
+
+    json value = json::parse(text, nullptr, false);
+    if (value.is_discarded())
+        value = text;
+
+    j[json::json_pointer(pointer)] = value;
+    return true;
+}
+
 static bool TryParseSearchAlgorithm(const std::string& value, SearchAlgorithm& parsed)
 {
     if (value == "DFS") { parsed = SearchAlgorithm::DFS; return true; }
@@ -124,7 +145,7 @@ std::string MILPSolverToString(MILPSolver value)
     return "NONE";
 }
 
-bool Configuration::Load(const std::string& fileName)
+bool Configuration::Load(const std::string& fileName, const std::vector<std::string>& overrides)
 {
     std::ifstream file(fileName);
 
@@ -136,6 +157,11 @@ bool Configuration::Load(const std::string& fileName)
     {
         json j;
         file >> j;
+
+        for (const std::string& assignment : overrides) {
+            if (!ApplyOverride(j, assignment))
+                return false;
+        }
 
         if (!HasOnlyKeys(j, { "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical", "milp" }))
             return false;

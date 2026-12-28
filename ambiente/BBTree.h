@@ -90,6 +90,10 @@ public:
         return _nodes[0]._lowerBound;
     }
 
+    inline bool IsOptimal() {
+        return _nodes[0]._optimalFound;
+    }
+
     float evaluateLowerBound(int node);
 
     float evaluateUpperBound(int node);
@@ -100,7 +104,8 @@ public:
 
     std::string Print();
 
-    void Print(std::string filename);
+    // Writes the tree as JSON, one node per line, ordered by index.
+    void Print(std::string filename, std::string instance);
 
 	void PrintBranchAndBoundFinalStats();
 

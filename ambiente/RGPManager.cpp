@@ -389,20 +389,36 @@ int RGPManager::GuilhotinaRecursivo(int x1, int y1, int x2, int y2) {
     return valorCorte;
 }
 
-void RGPManager::PrintSolution(std::string filename) {
+// Writes the best solution as JSON, laid out by hand: one point list line and one line per variable.
+void RGPManager::PrintSolution(std::string filename, float bestValue, bool optimal) {
 
     std::ofstream file(filename);
-    file << _numPoints << std::endl;
-    // Width and height: the grid is square, but the format allows rectangular ones.
-    file << _gridSize << " " << _gridSize << std::endl;
+    file << "{" << std::endl;
+    file << "  \"instance\": \"" << DefaultFilePrefix() << "\"," << std::endl;
+    // The grid is square, but the format allows rectangular ones.
+    file << "  \"grid\": { \"width\": " << _gridSize << ", \"height\": " << _gridSize << " }," << std::endl;
+    file << "  \"bestValue\": " << bestValue << "," << std::endl;
+    file << "  \"optimal\": " << (optimal ? "true" : "false") << "," << std::endl;
 
+    file << "  \"points\": [";
     PointsIterator it,last;
     _instancePoints.LimitePontosX(it,last);
-    for (; it != last; it++) {
-        file << (*it).first << " " << (*it).second << std::endl;
+    for (bool first = true; it != last; it++, first = false) {
+        file << (first ? "" : ", ") << "[" << (*it).first << ", " << (*it).second << "]";
     }
+    file << "]," << std::endl;
 
-    PrintRectangles(file, _incumbentSolution);
+    file << "  \"variables\": [" << std::endl;
+    int x1, y1, x2, y2;
+    for (size_t i = 0; i < _incumbentSolution.size(); i++) {
+        Variable* var = _incumbentSolution[i];
+        static_cast<RGPVariable*>(var)->getRectangle(x1, y1, x2, y2);
+        file << "    { \"id\": " << var->getName() << ", \"rectangle\": ["
+             << x1 << ", " << y1 << ", " << x2 << ", " << y2 << "] }"
+             << (i + 1 < _incumbentSolution.size() ? "," : "") << std::endl;
+    }
+    file << "  ]" << std::endl;
+    file << "}" << std::endl;
 }
 
 void RGPManager::PrintRectangles(std::ostream& out, const std::vector<Variable*>& variables) {
@@ -435,7 +451,11 @@ std::string RGPManager::DefaultFilePrefix() {
 void RGPManager::ExtractInstanceNumber(const char* filename)  {
     if (!filename) return;
 
+    // Only the file name: folders in the path may contain an 'i'.
     const char* p = filename;
+    for (const char* c = filename; *c; ++c) {
+        if (*c == '/' || *c == '\\') p = c + 1;
+    }
 
     while (*p && *p != 'i') ++p;
     if (*p != 'i') return;

@@ -4,22 +4,26 @@
 #include "RGPManager.h"
 #include "LagrangianRelaxation.h"
 #include "RGPLagrangianRelaxation.h"
-#include "Graph.h"
 
 #include <fstream>
 #include <iomanip>
-#include <tuple>
 #include <cctype>
+
+// Major 1: master's thesis; 2: branch and bound; 3: current work. Raised by hand before each commit.
+static const char* VERSION = "3.0.0";
 
 Timer globalTimer;
 
 int originalMain (int argc, char * argv[]) {
 
-  if  (! CheckUsage(argc,argv) ) return 1;
+    CommandLineOptions options;
+    int exitCode;
+    if (!ReadCommandLine(argc, argv, options, exitCode))
+        return exitCode;
 
     srand(13);
 
-	Configuration* config = LoadConfig(argv[2]);
+    Configuration* config = LoadConfig(options.configFile, options.overrides);
     Solver* solver;
     if (config->lagrangian.solver == RelaxationSolver::GENERIC)
         solver = new LagrangianRelaxation(config);
@@ -27,47 +31,61 @@ int originalMain (int argc, char * argv[]) {
         solver = new RGPLagrangianRelaxation(config);
     auto sorter = std::make_shared<ParallelSorter>();
     RGPManager *manager = new RGPManager(config, sorter);
-    manager->GenerateProblem(argv[1]);
+    manager->GenerateProblem(&options.instanceFile[0]);
+    FillDefaultFileNames(options, manager, config);
 
     BBTree bbTree(manager, solver, config);
 
-    if ( argc == 3 ) { 
+    if (!options.lpFile.empty()) {
+        std::ofstream file(options.lpFile);
+        file << manager->PrintLP();
+    }
+    else {
         StartStats();
         bbTree.GO();
         EndStats();
         AccumulatedScopedTimer::PrintReport();
-		std::string prefix = manager->DefaultFilePrefix() + "." + SearchAlgorithmToString(config->branchAndBound.searchAlgorithm);
-        std::string filename = prefix + ".txt";
-        bbTree.Print(filename);
-		filename = prefix + ".sol";
-		manager->PrintSolution(filename);
-        return 0;
+        bbTree.Print(options.treeFile, manager->DefaultFilePrefix());
+        manager->PrintSolution(options.solutionFile, bbTree.getUpperBound(), bbTree.IsOptimal());
     }
 
-    if (strcmp(argv[3], "l") == 0) {
-        std::ofstream file;
-        file.open(argv[4]);
-        file << manager->PrintLP();
-        file.close();
-        return 0;
-    }
-    
-    if (strcmp(argv[3], "c") == 0) {
-        FILE* saida = stdout;
-        saida = fopen(argv[4], "w");
-        Cuts(manager, saida);
-        return 0;
-    }
- 
     delete manager;
     delete config;
-	delete solver;
+    delete solver;
     return 0;
+}
 
+// Parses argv and handles --help and --version. False means the program must end with exitCode.
+static bool ReadCommandLine(int argc, char* argv[], CommandLineOptions& options, int& exitCode)
+{
+    exitCode = 0;
+    if (!ParseCommandLine(argc, argv, options)) {
+        PrintUsage(argv[0]);
+        exitCode = 1;
+        return false;
+    }
+    if (options.help) {
+        PrintUsage(argv[0]);
+        return false;
+    }
+    if (options.version) {
+        std::cout << VERSION << std::endl;
+        return false;
+    }
+    std::cout << "Version: " << VERSION << std::endl;
+    return true;
+}
+
+// Default names carry instance and search, so runs sharing a folder do not collide.
+static void FillDefaultFileNames(CommandLineOptions& options, RGPManager* manager, const Configuration* config)
+{
+    std::string prefix = manager->DefaultFilePrefix() + "." + SearchAlgorithmToString(config->branchAndBound.searchAlgorithm);
+    if (options.treeFile.empty())     options.treeFile = prefix + ".tree.json";
+    if (options.solutionFile.empty()) options.solutionFile = prefix + ".sol.json";
 }
 
 static void StartStats() {
-	globalTimer.Reset();    
+	globalTimer.Reset();
     std::cout << std::string(80, '-') << std::endl;
     std::cout << "Branch & Bound starting " << std::endl;
     std::cout << std::string(80, '-') << std::endl;
@@ -83,29 +101,65 @@ static void EndStats() {
     std::cout << std::flush;
 }
 
-static bool CheckUsage(int argc, char* argv[])
+// Fills options from argv; false when an option is unknown or lacks its value, or the two files are missing.
+static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options)
 {
-    bool ok = true;
-    ok = ok && ((argc == 3) || (argc == 5));
-    if (argc == 5) {
-        ok = ok && (strcmp(argv[3], "l") or strcmp(argv[3], "c"));
-    }
-    if (!ok) {
-        std::cout << "Usage: " << std::endl;
-        std::cout << argv[0] << " InstanceFile ConfigurationFile [l|c] [OutputFile]" << std::endl;
-        std::cout << "   Optional l to genarate linear programming file OutputFile" << std::endl;
-        std::cout << "   Optional c to genarate cuts to file OutputFile --- whose usefulness I don't remember " << std::endl;
+    std::vector<std::string> positional;
+    for (int i = 1; i < argc; i++) {
+        std::string arg = argv[i];
+        if (arg == "--help")         options.help = true;
+        else if (arg == "--version") options.version = true;
+        else if (arg == "--sol")  { if (!ReadOptionValue(argc, argv, i, options.solutionFile)) return false; }
+        else if (arg == "--tree") { if (!ReadOptionValue(argc, argv, i, options.treeFile)) return false; }
+        else if (arg == "--lp")   { if (!ReadOptionValue(argc, argv, i, options.lpFile)) return false; }
+        else if (arg == "--set") {
+            std::string assignment;
+            if (!ReadOptionValue(argc, argv, i, assignment)) return false;
+            options.overrides.push_back(assignment);
+        }
+        else if (arg.rfind("--", 0) == 0) {
+            std::cout << "Unknown option: " << arg << std::endl;
+            return false;
+        }
+        else positional.push_back(arg);
     }
 
-    return ok;
+    if (options.help || options.version) return true;
+    if (positional.size() != 2) return false;
+    options.instanceFile = positional[0];
+    options.configFile = positional[1];
+    return true;
 }
 
-Configuration* LoadConfig(const char* configFile) {
+// Reads the value that follows the option at index and advances index past it.
+static bool ReadOptionValue(int argc, char* argv[], int& index, std::string& value)
+{
+    if (index + 1 >= argc) {
+        std::cout << "Missing value for option: " << argv[index] << std::endl;
+        return false;
+    }
+    value = argv[++index];
+    return true;
+}
+
+static void PrintUsage(const char* program)
+{
+    std::cout << "Usage: " << std::endl;
+    std::cout << program << " InstanceFile ConfigurationFile [options]" << std::endl;
+    std::cout << "   --sol <file>          solution file (default: <instance>.<search>.sol.json)" << std::endl;
+    std::cout << "   --tree <file>         branch and bound tree file (default: <instance>.<search>.tree.json)" << std::endl;
+    std::cout << "   --lp <file>           writes the linear program to file and exits without solving" << std::endl;
+    std::cout << "   --set <key>=<value>   overrides a configuration value, e.g. lagrangian.maxIterations=500; repeatable" << std::endl;
+    std::cout << "   --version             prints the version and exits" << std::endl;
+    std::cout << "   --help                prints this message and exits" << std::endl;
+}
+
+Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides) {
 
     Configuration* config = new Configuration();
 
     try {
-        if (!config->Load(configFile)) {
+        if (!config->Load(configFile, overrides)) {
             std::cout << "Unable to Parse File: " << configFile << std::endl;
             std::cout << "Using default values: " << std::endl;
         }
@@ -119,42 +173,3 @@ Configuration* LoadConfig(const char* configFile) {
     std::cout << config->Print();
     return config;
 }
-
-void Cuts(LagrangianManager* prob, FILE* output) {
-    unsigned int i, j;
-    int num = 0;
-    std::vector <int> vars;
-
-    prob->_constraints.erase(prob->_constraints.begin(), prob->_constraints.end());
-    std::cout << "li sol" << std::endl;
-    FILE* fp = fopen("sol", "r");
-    std::ignore = fscanf(fp, "%d", &num);
-    while (num != -1) {
-        vars.push_back(num);
-        std::cout << num << " ";
-        //    ((RGPVariable *)prob->_variables[num])->printRectangle();
-        std::cout << std::endl;
-        std::ignore = fscanf(fp, "%d", &num);
-    }
-    fclose(fp);
-
-    Graph g;
-    for (i = 0; i < vars.size(); i++)
-        g.InsertNode(prob->_variables[vars[i]]);
-
-
-    for (i = 0; i < vars.size() - 1; i++) {
-        for (j = i + 1; j < vars.size(); j++) {
-            if ((prob->_variables[vars[i]])->Intersect((prob->_variables[vars[j]]))) {
-                g.InsertEdge(prob->_variables[vars[i]], prob->_variables[vars[j]]);
-            }
-        }
-    }
-    g.Print();
-    g.FindCliques(prob, 2);
-    g.FindOddHoles(prob);
-    prob->for_each_cut(Imprime <Constraint*> (output) );
-    std::cout << prob->_cuts.size() << std::endl;
-}
-
-

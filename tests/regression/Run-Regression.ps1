@@ -4,10 +4,10 @@
     cases.json) and compares the normalized outputs against a baseline.
 
 .DESCRIPTION
-    Each case runs in its own folder under output\<case>. The tree (.txt),
-    solution (.sol) and console output are normalized (timings, thread ids,
-    wall-clock times and the profiling report are removed) and compared with
-    the baseline. A summary (instance, configuration, status, value, nodes,
+    Each case runs in its own folder under output\<case>. The tree and
+    solution (.json) and the console output are compared with the baseline:
+    node run times are ignored and the console output is normalized (timings,
+    thread ids, wall-clock times and the profiling report are removed). A summary (instance, configuration, status, value, nodes,
     iterations) is also extracted and compared.
 
     Baseline sources:
@@ -96,7 +96,7 @@ $exePath       = (Resolve-Path $Exe).Path
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $ansi      = [System.Text.Encoding]::Default
 
-$normalizedFiles = @('tree.txt', 'solution.sol', 'stdout.txt', 'summary.json')
+$comparedFiles = @('tree.json', 'solution.json', 'stdout.txt', 'summary.json')
 
 # Returns the lines of a program output file without run-dependent content.
 function Get-NormalizedLines([string]$path) {
@@ -104,6 +104,7 @@ function Get-NormalizedLines([string]$path) {
     foreach ($line in [System.IO.File]::ReadAllLines($path, $ansi)) {
         if ($line -match '={5,} PROFILING ={5,}') { break }
         if ($line -match '(?i)(execution|cpu|run) time\s*:') { continue }
+        if ($line -match '^Version: ') { continue }
         $result.Add(($line -replace '\[Thread \d+\] \d{2}:\d{2}:\d{2}\.\d+', '[Thread]'))
     }
     return ,$result.ToArray()
@@ -153,6 +154,7 @@ function Get-Summary($case, [string]$stdoutPath, [int]$exitCode, [string]$commit
     $info.cpuSeconds       = Get-TotalSeconds $text 'CPU'
     $info.date             = Get-Date -Format 's'
     $info.commit           = $commit
+    if ($text -match '(?m)^Version: (\S+)') { $info.version = $Matches[1] }
 
     return [ordered]@{
         instance   = [System.IO.Path]::GetFileNameWithoutExtension($case.instance)
@@ -175,8 +177,8 @@ function Compare-NormalizedFile([string]$referencePath, [string]$actualPath) {
     if (-not (Test-Path $referencePath)) { return 'missing reference' }
     if (-not (Test-Path $actualPath))    { return 'missing output' }
 
-    $expected = [System.IO.File]::ReadAllLines($referencePath, $utf8NoBom)
-    $actual   = [System.IO.File]::ReadAllLines($actualPath, $utf8NoBom)
+    $expected = Get-NormalizedLines $referencePath
+    $actual   = Get-NormalizedLines $actualPath
     $count = [Math]::Min($expected.Length, $actual.Length)
     for ($i = 0; $i -lt $count; $i++) {
         if ($expected[$i] -ne $actual[$i]) { return "line $($i + 1)" }
@@ -212,7 +214,40 @@ function Compare-Summary([string]$referencePath, [string]$actualPath) {
     return $null
 }
 
-# Runs one case with the given executable in <outputRoot>\<case> and writes the normalized outputs there.
+# Reads the nodes of a tree file as JSON strings, without their run times.
+function Get-ComparableTreeNodes([string]$path) {
+    $tree = [System.IO.File]::ReadAllText($path, $utf8NoBom) | ConvertFrom-Json
+    $nodes = @()
+    foreach ($node in $tree.nodes) {
+        $node.PSObject.Properties.Remove('runTime')
+        $nodes += ($node | ConvertTo-Json -Depth 5 -Compress)
+    }
+    return ,$nodes
+}
+
+# Like Compare-Summary, but for trees: compares the header and each node, ignoring run times.
+function Compare-Tree([string]$referencePath, [string]$actualPath) {
+    if (-not (Test-Path $referencePath)) { return 'missing reference' }
+    if (-not (Test-Path $actualPath))    { return 'missing output' }
+
+    $expectedHeader = [System.IO.File]::ReadAllText($referencePath, $utf8NoBom) | ConvertFrom-Json
+    $actualHeader   = [System.IO.File]::ReadAllText($actualPath, $utf8NoBom) | ConvertFrom-Json
+    if ($expectedHeader.instance -ne $actualHeader.instance) { return 'field instance' }
+    if ($expectedHeader.search -ne $actualHeader.search)     { return 'field search' }
+
+    $expected = Get-ComparableTreeNodes $referencePath
+    $actual   = Get-ComparableTreeNodes $actualPath
+    $count = [Math]::Min($expected.Length, $actual.Length)
+    for ($i = 0; $i -lt $count; $i++) {
+        if ($expected[$i] -ne $actual[$i]) { return "node $i" }
+    }
+    if ($expected.Length -ne $actual.Length) {
+        return "nodes $($expected.Length) vs $($actual.Length)"
+    }
+    return $null
+}
+
+# Runs one case with the given executable in <outputRoot>\<case>.
 function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$commit) {
     $runDir = Join-Path $outputRoot $case.name
     if (Test-Path $runDir) { Remove-Item $runDir -Recurse -Force }
@@ -224,17 +259,12 @@ function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$c
     $stderrRaw    = Join-Path $runDir 'stderr.raw.log'
 
     $process = Start-Process -FilePath $executable `
-        -ArgumentList @("`"$instancePath`"", "`"$configPath`"") `
+        -ArgumentList @("`"$instancePath`"", "`"$configPath`"", '--sol', 'solution.json', '--tree', 'tree.json') `
         -WorkingDirectory $runDir `
         -RedirectStandardOutput $stdoutRaw `
         -RedirectStandardError $stderrRaw `
         -NoNewWindow -Wait -PassThru
 
-    $tree     = Get-ChildItem -Path $runDir -Filter '*.txt' | Select-Object -First 1
-    $solution = Get-ChildItem -Path $runDir -Filter '*.sol' | Select-Object -First 1
-
-    if ($tree)     { Write-Lines (Join-Path $runDir 'tree.txt')     (Get-NormalizedLines $tree.FullName) }
-    if ($solution) { Write-Lines (Join-Path $runDir 'solution.sol') (Get-NormalizedLines $solution.FullName) }
     Write-Lines (Join-Path $runDir 'stdout.txt') (Get-NormalizedLines $stdoutRaw)
 
     $summary = Get-Summary $case $stdoutRaw $process.ExitCode $commit
@@ -243,10 +273,10 @@ function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$c
     return [pscustomobject]@{ RunDir = $runDir; Summary = $summary }
 }
 
-# Copies the normalized outputs of a run into a reference folder.
+# Copies the compared outputs of a run into a reference folder.
 function Save-Reference([string]$runDir, [string]$refDir) {
     New-Item -ItemType Directory -Path $refDir -Force | Out-Null
-    foreach ($f in $normalizedFiles) {
+    foreach ($f in $comparedFiles) {
         $source = Join-Path $runDir $f
         if (Test-Path $source) { Copy-Item $source (Join-Path $refDir $f) }
     }
@@ -366,8 +396,8 @@ try {
         else {
             $refDir = Join-Path $baselineDir $c.name
             $differences = @()
-            foreach ($f in $normalizedFiles) {
-                $comparer = if ($f -eq 'summary.json') { 'Compare-Summary' } else { 'Compare-NormalizedFile' }
+            foreach ($f in $comparedFiles) {
+                $comparer = switch ($f) { 'summary.json' { 'Compare-Summary' } 'tree.json' { 'Compare-Tree' } default { 'Compare-NormalizedFile' } }
                 $diff = & $comparer (Join-Path $refDir $f) (Join-Path $run.RunDir $f)
                 if ($diff) { $differences += "$f ($diff)" }
             }
@@ -376,6 +406,8 @@ try {
                 $failed = $true
             }
         }
+        # The normalized console output is only needed for the comparison; stdout.raw.log keeps everything.
+        Remove-Item (Join-Path $run.RunDir 'stdout.txt') -ErrorAction SilentlyContinue
 
         $s = $run.Summary
         $rows += [pscustomobject]@{
