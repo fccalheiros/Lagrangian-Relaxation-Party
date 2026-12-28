@@ -15,5 +15,29 @@ Here you have some links to my work. Unfortunately, my master's thesis is writte
 
 -  [Master's thesis](https://repositorio.unicamp.br/Busca/Download?codigoArquivo=489487) - PDF File
 -  [Article: Optimal Rectangular Partitions](https://onlinelibrary.wiley.com/doi/abs/10.1002/net.10058)
+
+## Building
+
+- Windows: open `VSFiles/Mestrado.vcxproj` in Visual Studio 2022 and build Release x64.
+- Linux: `make` (g++ or clang++), which produces `build/linux/Mestrado`.
+
+## Usage
+
+    Mestrado <instance file> <configuration file> [options]
+
+| Option | Description |
+|---|---|
+| `--sol <file>` | Solution file. Default: `<instance>.<search>.sol.json` |
+| `--tree <file>` | Branch & Bound tree file. Default: `<instance>.<search>.tree.json` |
+| `--lp <file>` | Writes the linear program to the file and exits without solving |
+| `--set <key>=<value>` | Overrides a configuration value; repeatable. E.g. `--set lagrangian.maxIterations=500` |
+| `--version` | Prints the version and exits |
+| `--help` | Prints the usage and exits |
+
+Instances are in `Instances/`; configuration parameters are described in [Configuration Parameters](Configuration.md). The default file names carry instance and search, so several runs can share a folder.
+
+## Output
+
+The execution log goes to the console. The solution and the Branch & Bound tree are written as JSON files, described in [Output Files](OUTPUT.md).
   
-One more important information. Although this code was originally written in C++ using [Standard Template Library](https://en.wikipedia.org/wiki/Standard_Template_Library) in an old version of [emacs editor](https://www.gnu.org/software/emacs/) in the late 90s, it was adapted to run in Microsoft Visual Studio 2019:tm:.
+One more important information. Although this code was originally written in C++ using [Standard Template Library](https://en.wikipedia.org/wiki/Standard_Template_Library) in an old version of [emacs editor](https://www.gnu.org/software/emacs/) in the late 90s, it was adapted to run in Microsoft Visual Studio 2022:tm:.
