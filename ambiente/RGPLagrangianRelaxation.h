@@ -2,6 +2,7 @@
 #define _RGPLagrangianRelaxation_H
 
 #include "LagrangianRelaxation.h"
+#include "Manager.h"
 #include "RGPVariable.h"
 
 class RGPManager;
@@ -35,6 +36,9 @@ protected:
 
 private:
     std::vector<RectangleExtendedSegments> _heuristicSolutionSegments;
+
+    int MarkFixableVariables(VariableIterator rangeBegin, VariableIterator rangeEnd,
+        float baseBound, float fixingThreshold, float relaxedValue);
 };
 
 

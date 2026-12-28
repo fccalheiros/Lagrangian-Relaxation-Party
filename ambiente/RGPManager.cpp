@@ -138,6 +138,8 @@ void RGPManager::CreateProblem() {
     msg << std::fixed << std::setw(10) << std::setprecision(0) << _nonZeroCount;
 
     _outputStream << std::endl;
+    _outputStream << "Grid Width: " << _gridSize << std::endl;
+    _outputStream << "Grid Height: " << _gridSize << std::endl;
     _outputStream << "Points: " << _numPoints << std::endl;
     _outputStream << "Original Variables: " << _colunas << std::endl;
     _outputStream << "Variables after first reduction: " << _colunas2 << std::endl;
@@ -151,9 +153,13 @@ void RGPManager::CreateProblem() {
 
 void RGPManager::PostProblemCreationPriceOut() {
     VariableIterator it, last;
-     
+    bool perConstraint = (_config->columnGeneration.priceOutStrategy == PriceOutStrategy::COST_PER_CONSTRAINT);
+
      for (GetActiveVariablesRange(it, last); it != last; it++) {
-         if ((*it)->getCost() > _cutoffForPricing) {
+         float measure = (*it)->getCost();
+         if (perConstraint && (*it)->getCoveredConstraints() > 0)
+             measure /= (*it)->getCoveredConstraints();
+         if (measure > _cutoffForPricing) {
              MarkVariableForPriceOut(it);
              _colunas4--;
 		 }
@@ -387,7 +393,8 @@ void RGPManager::PrintSolution(std::string filename) {
 
     std::ofstream file(filename);
     file << _numPoints << std::endl;
-    file << _gridSize << std::endl;
+    // Width and height: the grid is square, but the format allows rectangular ones.
+    file << _gridSize << " " << _gridSize << std::endl;
 
     PointsIterator it,last;
     _instancePoints.LimitePontosX(it,last);
@@ -395,12 +402,12 @@ void RGPManager::PrintSolution(std::string filename) {
         file << (*it).first << " " << (*it).second << std::endl;
     }
 
-    PrintIncumbentRectangles(file);
+    PrintRectangles(file, _incumbentSolution);
 }
 
-void RGPManager::PrintIncumbentRectangles(std::ostream& out) {
+void RGPManager::PrintRectangles(std::ostream& out, const std::vector<Variable*>& variables) {
     int x1, y1, x2, y2;
-    for (Variable* var : _incumbentSolution) {
+    for (Variable* var : variables) {
         static_cast<RGPVariable*>(var)->getRectangle(x1, y1, x2, y2);
         out << "x" << var->getName() << " - " << x1 << " " << y1 << " " << x2 << " " << y2 << std::endl;
     }
@@ -408,7 +415,9 @@ void RGPManager::PrintIncumbentRectangles(std::ostream& out) {
 
 void RGPManager::OnIncumbentImproved(float value) {
     _outputStream << "Incumbent Solution: " << value << std::endl;
-    PrintIncumbentRectangles(_outputStream);
+    // The node incumbent lacks the variables fixed to one on the path from the root.
+    PrintRectangles(_outputStream, _incumbentSolution);
+    PrintRectangles(_outputStream, GetBranchFixedToOne());
     _outputStream << "End Incumbent Solution" << std::endl;
 }
 

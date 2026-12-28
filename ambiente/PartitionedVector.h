@@ -313,11 +313,11 @@ public:
     }
 
     // =====================================================
-    // BATCH: ACTIVE -> FIXED
+    // BATCH: ACTIVE / PRICED_OUT -> FIXED
     // (equivalent to CommitFixing)
     // =====================================================
 
-    // Stable, so the remaining active elements keep their order.
+    // Stable, so the remaining active and priced-out elements keep their order.
     template <class Predicate>
     size_t CommitFixing(Predicate pred) {
 
@@ -331,6 +331,18 @@ public:
         }
 
         _active_end = remaining_end;
+
+        // Selected priced-out elements go to the front of their range, which then joins the fixed one.
+        auto selected_end = std::stable_partition(_fixed_end, _data.end(), pred);
+
+        count += std::distance(_fixed_end, selected_end);
+
+        for (auto it = _fixed_end; it != selected_end; ++it) {
+            _policy.OnMoveToFixed(*it);
+            _policy.OnCommit(*it);
+        }
+
+        _fixed_end = selected_end;
 
         return count;
     }

@@ -50,6 +50,13 @@ static bool TryParseRelaxationSolver(const std::string& value, RelaxationSolver&
     return false;
 }
 
+static bool TryParsePriceOutStrategy(const std::string& value, PriceOutStrategy& parsed)
+{
+    if (value == "ABSOLUTE_COST") { parsed = PriceOutStrategy::ABSOLUTE_COST; return true; }
+    if (value == "COST_PER_CONSTRAINT") { parsed = PriceOutStrategy::COST_PER_CONSTRAINT; return true; }
+    return false;
+}
+
 static bool TryParseMILPSolver(const std::string& value, MILPSolver& parsed)
 {
     if (value == "GUROBI") { parsed = MILPSolver::GUROBI; return true; }
@@ -93,6 +100,16 @@ std::string RelaxationSolverToString(RelaxationSolver value)
     case RelaxationSolver::GENERIC: return "GENERIC";
     }
     return "RGP";
+}
+
+std::string PriceOutStrategyToString(PriceOutStrategy value)
+{
+    switch (value)
+    {
+    case PriceOutStrategy::ABSOLUTE_COST: return "ABSOLUTE_COST";
+    case PriceOutStrategy::COST_PER_CONSTRAINT: return "COST_PER_CONSTRAINT";
+    }
+    return "ABSOLUTE_COST";
 }
 
 std::string MILPSolverToString(MILPSolver value)
@@ -153,12 +170,18 @@ bool Configuration::Load(const std::string& fileName)
         if (j.contains("columnGeneration"))
         {
             const json& cg = j["columnGeneration"];
-            if (!HasOnlyKeys(cg, { "pricingFrequency", "priceOutRatio", "priceOutCutoff" }))
+            if (!HasOnlyKeys(cg, { "pricingFrequency", "priceOutRatio", "priceOutStrategy", "priceOutCutoff", "priceInMarginRatio", "keepPricedOutInChildren" }))
                 return false;
 
             columnGeneration.pricingFrequency = cg.value("pricingFrequency", columnGeneration.pricingFrequency);
             columnGeneration.priceOutRatio = cg.value("priceOutRatio", columnGeneration.priceOutRatio);
             columnGeneration.priceOutCutoff = cg.value("priceOutCutoff", columnGeneration.priceOutCutoff);
+            columnGeneration.priceInMarginRatio = cg.value("priceInMarginRatio", columnGeneration.priceInMarginRatio);
+            columnGeneration.keepPricedOutInChildren = cg.value("keepPricedOutInChildren", columnGeneration.keepPricedOutInChildren);
+
+            if (cg.contains("priceOutStrategy") &&
+                !TryParsePriceOutStrategy(cg.value("priceOutStrategy", ""), columnGeneration.priceOutStrategy))
+                return false;
         }
 
         if (j.contains("branchAndBound"))
@@ -257,7 +280,10 @@ std::string Configuration::Print() const
     ss << "\n    [columnGeneration]\n";
     ss << "        pricingFrequency=" << columnGeneration.pricingFrequency << "\n";
     ss << "        priceOutRatio=" << columnGeneration.priceOutRatio << "\n";
+    ss << "        priceOutStrategy=" << PriceOutStrategyToString(columnGeneration.priceOutStrategy) << "\n";
     ss << "        priceOutCutoff=" << columnGeneration.priceOutCutoff << "\n";
+    ss << "        priceInMarginRatio=" << columnGeneration.priceInMarginRatio << "\n";
+    ss << "        keepPricedOutInChildren=" << columnGeneration.keepPricedOutInChildren << "\n";
 
     ss << "\n    [branchAndBound]\n";
     ss << "        searchAlgorithm=" << SearchAlgorithmToString(branchAndBound.searchAlgorithm) << "\n";

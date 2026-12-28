@@ -195,7 +195,7 @@ void BBTree::PrepareNodeExecution(int node)
     if (node != 0) {
         int father = getFather(node);
         v = _nodes[father]._branchVariable;
-        _nodes[node].Attach(_nodes[father]._manager->CopyAndClean(NULL, true, false),
+        _nodes[node].Attach(_nodes[father]._manager->CopyAndClean(NULL, true, _config->columnGeneration.keepPricedOutInChildren),
                             _nodes[father]._solver->getNew());
         _nodes[node]._manager->SetVariableForBranch(v,_nodes[node]._value);
 		_nodes[node]._upperBound = getUpperBound();

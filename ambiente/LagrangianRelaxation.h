@@ -67,7 +67,6 @@ protected:
   
 	float _somaMultiplicadores;
 
-	bool _ordenou;
 	bool _reStart;
 	int _lastPricingIteration = -1;
 

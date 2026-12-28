@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <algorithm>
+#include <cassert>
 #include <stdexcept>
 
 /************ Comeco da LagrangianRelaxation *********************/
@@ -20,7 +21,6 @@ LagrangianRelaxation::LagrangianRelaxation(Configuration *config):
     _fracionario = 0;
     _reStart = false;
     _somaMultiplicadores = 0;
-    _ordenou = false;
     _valorFracionario = 0;
 }
 
@@ -107,32 +107,16 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
     valor += InitialCost;
     sol.erase(sol.begin(), sol.end());
 
-    bool naoOrdena = (_iteracoes > 100) && ((_iteracoes % 2) == 0);
+    // Only the relaxed solution is sorted; the rest of the active variables stays unsorted.
+    size_t solutionSize = _manager->PartitionAndSortActiveVariables(NonPositiveLagrangian(),
+        CompareLagrangian<Variable*>(), SortMode::PARALLEL_MERGE);
 
     VariableIterator vIt, vEnd;
-    
-
-    if (naoOrdena) {
-        _manager->GetActiveVariablesRange(vIt, vEnd);
-        _ordenou = false;
-        while (vIt != vEnd) {
-            if ((*vIt)->_lagrangianCost <= 0) {
-                sol.push_back(*vIt);
-                valor += (*vIt)->_lagrangianCost;
-            }
-            vIt++;
-        }
-    }
-    else {
-		_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
-        _manager->GetActiveVariablesRange(vIt, vEnd);
-        _ordenou = true;
-        while (vIt != vEnd && (*vIt)->_lagrangianCost <= 0) {
-            sol.push_back(*vIt);
-            valor += (*vIt)->_lagrangianCost;
-            vIt++;
-        }
-        
+    _manager->GetActiveVariablesRange(vIt, vEnd);
+    sol.reserve(solutionSize);
+    for (size_t i = 0; i < solutionSize; i++, vIt++) {
+        sol.push_back(*vIt);
+        valor += (*vIt)->_lagrangianCost;
     }
     _manager->GetOutputStream() << std::endl;
 }
@@ -526,10 +510,20 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
         VariableIterator vFirst, vLast;
         _manager->GetPricedOutVariablesRange(vFirst, vLast);
 		if (std::distance(vFirst, vLast) == 0) return false;
+
+        float relaxedCostSum = 0.0f;
+        for (Variable* var : relaxed)
+            relaxedCostSum += var->getCost();
+        float averageCost = relaxed.empty() ? 0.0f : relaxedCostSum / relaxed.size();
+        float entryLimit = static_cast<float>(_config->columnGeneration.priceInMarginRatio) * averageCost;
+
+        // Columns inside the margin enter the restricted problem; only those with negative cost join the relaxed solution.
         for ( ; vFirst != vLast; vFirst++) {
-            if ((*vFirst)->getLagrangianCost() < -_config->numerical.epsilon) {
+            float lagrangianCost = (*vFirst)->getLagrangianCost();
+            if (lagrangianCost < entryLimit - _config->numerical.epsilon) {
 				_manager->MarkVariableForPriceIn(vFirst);
-				relaxed.push_back(*vFirst);
+				if (lagrangianCost < -_config->numerical.epsilon)
+					relaxed.push_back(*vFirst);
 				isAnyVariablePricedIn = true;
             }
 		}   
@@ -578,17 +572,11 @@ void LagrangianRelaxation::Restart() {
 
 Variable* LagrangianRelaxation::ChooseBranchVariableLowLagrangian() {
 
-    VariableIterator vIt, vEnd, vSelected;
-    float MIN = static_cast<float>(_config->numerical.plusInfinity);
-
+    VariableIterator vIt, vEnd;
     _manager->GetActiveVariablesRange(vIt, vEnd);
+    assert(vIt != vEnd);
 
-    for (; vIt != vEnd; vIt++) {
-        if ((*vIt)->_lagrangianCost < MIN) {
-            MIN = (*vIt)->_lagrangianCost;
-            vSelected = vIt;
-        }
-    }
+    VariableIterator vSelected = std::min_element(vIt, vEnd, CompareLagrangian<Variable*>());
     return (*vSelected)->CopyAndClean(NULL);
 
 }
@@ -615,7 +603,7 @@ Variable* LagrangianRelaxation::ChooseBranchVariableHighIncumbentCost() {
 
     }
 
-    return (*(_manager->_variables.begin()))->CopyAndClean(NULL);
+    return ChooseBranchVariableLowLagrangian();
 }
 
 

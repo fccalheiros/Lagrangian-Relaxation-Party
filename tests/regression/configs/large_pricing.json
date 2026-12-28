@@ -1,0 +1,45 @@
+{
+  "lagrangian": {
+    "solver": "RGP",
+    "maxIterations": 8000,
+    "initialAlpha": 2,
+    "changeAlphaIterations": 300,
+    "stopGap": 2,
+    "lambda": 0.5,
+    "restart": {
+      "enabled": false,
+      "iterations": 1001
+    }
+  },
+  "columnGeneration": {
+    "pricingFrequency": 150,
+    "priceOutRatio": 0,
+    "priceOutCutoff": 50,
+    "priceInMarginRatio": 0.25
+  },
+  "branchAndBound": {
+    "searchAlgorithm": "BFS",
+    "variableSelection": "HIGH_INCUMBENT_COST",
+    "maxDepth": 15,
+    "maxNodes": 500,
+    "threads": 12
+  },
+  "fixing": {
+    "activationGapRatio": 0.91,
+    "fixingStep": 0.05,
+    "maxFixingRatio": 0.5,
+    "cleanupRatio": 0.0000001
+  },
+  "cuts": {
+    "enabled": true
+  },
+  "numerical": {
+    "plusInfinity": 1073610756.0,
+    "minusInfinity": -1073610755.0
+  },
+  "milp": {
+	"enabled": true,
+	"maxVariables": 2000,
+	"solver":"GUROBI"
+  }
+}

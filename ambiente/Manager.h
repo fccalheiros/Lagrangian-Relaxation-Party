@@ -55,6 +55,9 @@ protected:
 
     std::vector<Variable*> _incumbentSolution;
 
+    // Copies of the variables fixed to one by branching, from the root to this node.
+    std::vector<Variable*> _branchFixedToOne;
+
     // Sorting control
     size_t _max_sort_depth;
     std::shared_ptr<ParallelSorter> _sorter;
@@ -222,6 +225,16 @@ public:
         _sorter->Sort(begin, end, comp, mode);
     }
 
+    // Moves the active variables that satisfy pred to the front, sorts only them and returns their count.
+    template <class Predicate, class StrictWeakOrdering>
+    size_t PartitionAndSortActiveVariables(Predicate pred, StrictWeakOrdering comp, SortMode mode = SortMode::SEQUENTIAL_MERGE) {
+        VariableIterator begin, end;
+        GetActiveVariablesRange(begin, end);
+        VariableIterator middle = std::partition(begin, end, pred);
+        _sorter->Sort(begin, middle, comp, mode);
+        return static_cast<size_t>(std::distance(begin, middle));
+    }
+
     template <class RandomAccessIterator, class StrictWeakOrdering>
     void pop_heap_t(RandomAccessIterator last, StrictWeakOrdering comp) {
         VariableIterator begin, end;
@@ -309,6 +322,14 @@ public:
     void AddToIncumbent(Variable* var);
 
     std::vector<Variable*>& GetIncumbentSolution();
+
+    // Replaces the variables fixed to one on the path with copies of the given ones.
+    void StoreBranchFixedToOne(const std::vector<Variable*>& variables);
+
+    // Appends a copy of a variable fixed to one by branching.
+    void AddBranchFixedToOne(Variable* var);
+
+    const std::vector<Variable*>& GetBranchFixedToOne() const;
 
     // =====================================================
     // Output

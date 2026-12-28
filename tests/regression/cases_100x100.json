@@ -1,0 +1,32 @@
+{
+  "cases": [
+    { "name": "w100h100n40i1__default",  "instance": "w100h100n40i1.pt",  "config": "default.json", "label": "w100h100n40i1 · default" },
+    { "name": "w100h100n41i2__default",  "instance": "w100h100n41i2.pt",  "config": "default.json", "label": "w100h100n41i2 · default" },
+    { "name": "w100h100n42i3__default",  "instance": "w100h100n42i3.pt",  "config": "default.json", "label": "w100h100n42i3 · default" },
+    { "name": "w100h100n43i4__default",  "instance": "w100h100n43i4.pt",  "config": "default.json", "label": "w100h100n43i4 · default" },
+    { "name": "w100h100n44i5__default",  "instance": "w100h100n44i5.pt",  "config": "default.json", "label": "w100h100n44i5 · default" },
+    { "name": "w100h100n45i6__default",  "instance": "w100h100n45i6.pt",  "config": "default.json", "label": "w100h100n45i6 · default" },
+    { "name": "w100h100n46i7__default",  "instance": "w100h100n46i7.pt",  "config": "default.json", "label": "w100h100n46i7 · default" },
+    { "name": "w100h100n47i8__default",  "instance": "w100h100n47i8.pt",  "config": "default.json", "label": "w100h100n47i8 · default" },
+    { "name": "w100h100n48i9__default",  "instance": "w100h100n48i9.pt",  "config": "default.json", "label": "w100h100n48i9 · default" },
+    { "name": "w100h100n49i10__default", "instance": "w100h100n49i10.pt", "config": "default.json", "label": "w100h100n49i10 · default" },
+    { "name": "w100h100n50i11__large", "instance": "w100h100n50i11.pt", "config": "large.json", "label": "w100h100n50i11 · large" },
+    { "name": "w100h100n51i12__large", "instance": "w100h100n51i12.pt", "config": "large.json", "label": "w100h100n51i12 · large" },
+    { "name": "w100h100n52i13__large", "instance": "w100h100n52i13.pt", "config": "large.json", "label": "w100h100n52i13 · large" },
+    { "name": "w100h100n53i14__large", "instance": "w100h100n53i14.pt", "config": "large.json", "label": "w100h100n53i14 · large" },
+    { "name": "w100h100n54i15__large", "instance": "w100h100n54i15.pt", "config": "large.json", "label": "w100h100n54i15 · large" },
+    { "name": "w100h100n55i16__large", "instance": "w100h100n55i16.pt", "config": "large.json", "label": "w100h100n55i16 · large" },
+    { "name": "w100h100n56i17__large", "instance": "w100h100n56i17.pt", "config": "large.json", "label": "w100h100n56i17 · large" },
+    { "name": "w100h100n57i18__large", "instance": "w100h100n57i18.pt", "config": "large.json", "label": "w100h100n57i18 · large" },
+    { "name": "w100h100n58i19__large", "instance": "w100h100n58i19.pt", "config": "large.json", "label": "w100h100n58i19 · large" },
+    { "name": "w100h100n59i20__large", "instance": "w100h100n59i20.pt", "config": "large.json", "label": "w100h100n59i20 · large" },
+    { "name": "w100h100n60i1__large_threads",  "instance": "w100h100n60i1.pt",  "config": "large_threads.json", "label": "w100h100n60i1 · large_threads" },
+    { "name": "w100h100n65i5__large_threads",  "instance": "w100h100n65i5.pt",  "config": "large_threads.json", "label": "w100h100n65i5 · large_threads" },
+    { "name": "w100h100n70i10__large_threads", "instance": "w100h100n70i10.pt", "config": "large_threads.json", "label": "w100h100n70i10 · large_threads" },
+    { "name": "w100h100n71i11__large_threads", "instance": "w100h100n71i11.pt", "config": "large_threads.json", "label": "w100h100n71i11 · large_threads" },
+    { "name": "w100h100n75i15__large_threads", "instance": "w100h100n75i15.pt", "config": "large_threads.json", "label": "w100h100n75i15 · large_threads" },
+    { "name": "w100h100n80i20__large_threads", "instance": "w100h100n80i20.pt", "config": "large_threads.json", "label": "w100h100n80i20 · large_threads" },
+    { "name": "w100h100n85i5__large_threads",  "instance": "w100h100n85i5.pt",  "config": "large_threads.json", "label": "w100h100n85i5 · large_threads" },
+    { "name": "w100h100n90i10__large_threads", "instance": "w100h100n90i10.pt", "config": "large_threads.json", "label": "w100h100n90i10 · large_threads" }
+  ]
+}

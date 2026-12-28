@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-    Regression test: runs every case listed in cases.json and compares the
-    normalized outputs against a baseline.
+    Regression test: runs every case listed in a cases file (default
+    cases.json) and compares the normalized outputs against a baseline.
 
 .DESCRIPTION
     Each case runs in its own folder under output\<case>. The tree (.txt),
     solution (.sol) and console output are normalized (timings, thread ids,
     wall-clock times and the profiling report are removed) and compared with
-    the baseline. A summary (status, value, nodes, iterations) is also
-    extracted and compared.
+    the baseline. A summary (instance, configuration, status, value, nodes,
+    iterations) is also extracted and compared.
 
     Baseline sources:
       - default: the stored references in references\<case>;
@@ -17,8 +17,7 @@
         configs and instances always come from the current working tree.
 
     With -UpdateReferences the normalized outputs replace the stored
-    references. Previous references are deleted first: all of them when no
-    -Case or -First filter is given, otherwise only the selected cases.
+    references of the selected cases; references of other cases are kept.
 
     Exit code: 0 when every case matches, 1 otherwise.
 
@@ -34,11 +33,15 @@
 .PARAMETER WindowsSdkVersion
     Windows SDK used to build the baseline commit. Default: latest installed.
 
+.PARAMETER CasesFile
+    JSON file with the cases to run. A relative path is resolved against the
+    script folder. Default: cases.json.
+
 .PARAMETER Case
-    Optional list of case names (as in cases.json) to run.
+    Optional list of case names (as in the cases file) to run.
 
 .PARAMETER First
-    Runs only the first N selected cases, in cases.json order (quick check).
+    Runs only the first N selected cases, in cases file order (quick check).
     Default 0: all cases.
 
 .EXAMPLE
@@ -52,6 +55,9 @@
 
 .EXAMPLE
     .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe -UpdateReferences
+
+.EXAMPLE
+    .\Run-Regression.ps1 -Exe ..\..\VSFiles\x64\Release\Mestrado.exe -CasesFile cases_100x100.json
 #>
 [CmdletBinding()]
 param(
@@ -63,6 +69,8 @@ param(
     [string]$BaselineCommit,
 
     [string]$WindowsSdkVersion,
+
+    [string]$CasesFile = 'cases.json',
 
     [string[]]$Case,
 
@@ -101,8 +109,25 @@ function Get-NormalizedLines([string]$path) {
     return ,$result.ToArray()
 }
 
-# Extracts the comparable results of a run from its raw console output.
-function Get-Summary([string]$stdoutPath, [int]$exitCode) {
+# Returns the last total time of the given kind printed by the branch and bound, in seconds.
+function Get-TotalSeconds([string]$text, [string]$kind) {
+    $found = [regex]::Matches($text, "(?m)^\s*$kind time:\s*([\d.]+)")
+    if ($found.Count -eq 0) { return $null }
+    return [double]::Parse($found[$found.Count - 1].Groups[1].Value, [System.Globalization.CultureInfo]::InvariantCulture)
+}
+
+# Short hash of the working tree commit, with '+' when tracked files have uncommitted changes.
+function Get-WorkingTreeCommit {
+    $sha = (& git -C $repoRoot rev-parse --short HEAD)
+    if ($LASTEXITCODE -ne 0) { return $null }
+    if (& git -C $repoRoot status --porcelain --untracked-files=no) { $sha += '+' }
+    return $sha
+}
+
+# Extracts the results of a run from its raw console output.
+# The instance and configuration names also label the run in the web viewer.
+# The info block is not compared: it holds the viewer label and run-dependent data.
+function Get-Summary($case, [string]$stdoutPath, [int]$exitCode, [string]$commit) {
     $text = [System.IO.File]::ReadAllText($stdoutPath, $ansi)
 
     $status = 'UNKNOWN'
@@ -122,12 +147,22 @@ function Get-Summary([string]$stdoutPath, [int]$exitCode) {
     $iterations = $null
     if ($text -match '(?m)^GLOBAL\s+SolveRelaxation\s+(\d+)') { $iterations = [int]$Matches[1] }
 
+    $info = [ordered]@{}
+    if ($case.PSObject.Properties['label']) { $info.label = $case.label }
+    $info.executionSeconds = Get-TotalSeconds $text 'Execution'
+    $info.cpuSeconds       = Get-TotalSeconds $text 'CPU'
+    $info.date             = Get-Date -Format 's'
+    $info.commit           = $commit
+
     return [ordered]@{
+        instance   = [System.IO.Path]::GetFileNameWithoutExtension($case.instance)
+        config     = [System.IO.Path]::GetFileNameWithoutExtension($case.config)
         exitCode   = $exitCode
         status     = $status
         value      = $value
         nodes      = $nodes
         iterations = $iterations
+        info       = $info
     }
 }
 
@@ -152,8 +187,33 @@ function Compare-NormalizedFile([string]$referencePath, [string]$actualPath) {
     return $null
 }
 
+# Reads a summary without its info block.
+function Get-ComparableSummary([string]$path) {
+    $summary = [System.IO.File]::ReadAllText($path, $utf8NoBom) | ConvertFrom-Json
+    $summary.PSObject.Properties.Remove('info')
+    return $summary
+}
+
+# Like Compare-NormalizedFile, but for summaries: compares the fields outside the info block.
+function Compare-Summary([string]$referencePath, [string]$actualPath) {
+    if (-not (Test-Path $referencePath)) { return 'missing reference' }
+    if (-not (Test-Path $actualPath))    { return 'missing output' }
+
+    $expected = Get-ComparableSummary $referencePath
+    $actual   = Get-ComparableSummary $actualPath
+    $fields = @($expected.PSObject.Properties.Name) + @($actual.PSObject.Properties.Name) | Select-Object -Unique
+    foreach ($field in $fields) {
+        $expectedValue = $null
+        $actualValue   = $null
+        if ($expected.PSObject.Properties[$field]) { $expectedValue = $expected.$field }
+        if ($actual.PSObject.Properties[$field])   { $actualValue   = $actual.$field }
+        if ($expectedValue -ne $actualValue) { return "field $field" }
+    }
+    return $null
+}
+
 # Runs one case with the given executable in <outputRoot>\<case> and writes the normalized outputs there.
-function Invoke-Case($case, [string]$executable, [string]$outputRoot) {
+function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$commit) {
     $runDir = Join-Path $outputRoot $case.name
     if (Test-Path $runDir) { Remove-Item $runDir -Recurse -Force }
     New-Item -ItemType Directory -Path $runDir | Out-Null
@@ -177,7 +237,7 @@ function Invoke-Case($case, [string]$executable, [string]$outputRoot) {
     if ($solution) { Write-Lines (Join-Path $runDir 'solution.sol') (Get-NormalizedLines $solution.FullName) }
     Write-Lines (Join-Path $runDir 'stdout.txt') (Get-NormalizedLines $stdoutRaw)
 
-    $summary = Get-Summary $stdoutRaw $process.ExitCode
+    $summary = Get-Summary $case $stdoutRaw $process.ExitCode $commit
     Write-Lines (Join-Path $runDir 'summary.json') @(($summary | ConvertTo-Json))
 
     return [pscustomobject]@{ RunDir = $runDir; Summary = $summary }
@@ -248,7 +308,10 @@ function Build-Commit([string]$commit, [string]$workDir) {
 # Main
 # ------------------------------------------------------------
 
-$cases = (Get-Content -Raw -Path (Join-Path $root 'cases.json') | ConvertFrom-Json).cases
+$casesPath = $CasesFile
+if (-not [System.IO.Path]::IsPathRooted($casesPath)) { $casesPath = Join-Path $root $casesPath }
+if (-not (Test-Path $casesPath)) { throw "Cases file not found: $casesPath" }
+$cases = (Get-Content -Raw -Encoding UTF8 -Path $casesPath | ConvertFrom-Json).cases
 if ($Case) {
     $unknown = $Case | Where-Object { $cases.name -notcontains $_ }
     if ($unknown) { throw "Unknown case(s): $($unknown -join ', ')" }
@@ -276,26 +339,24 @@ try {
 
         foreach ($c in $cases) {
             Write-Host "Running baseline $($c.name) ..."
-            $run = Invoke-Case $c $baseline.Exe $baselineOutput
+            $run = Invoke-Case $c $baseline.Exe $baselineOutput ($baseline.Sha.Substring(0, 7))
             Save-Reference $run.RunDir (Join-Path $baselineDir $c.name)
         }
     }
 
     if ($UpdateReferences) {
-        if (-not $Case -and $First -eq 0 -and (Test-Path $referencesDir)) {
-            Remove-Item $referencesDir -Recurse -Force
-        }
         foreach ($c in $cases) {
             $refDir = Join-Path $referencesDir $c.name
             if (Test-Path $refDir) { Remove-Item $refDir -Recurse -Force }
         }
     }
 
+    $candidateCommit = Get-WorkingTreeCommit
     $rows = @()
 
     foreach ($c in $cases) {
         Write-Host "Running $($c.name) ..."
-        $run = Invoke-Case $c $exePath $outputDir
+        $run = Invoke-Case $c $exePath $outputDir $candidateCommit
         $result = 'EQUAL'
 
         if ($UpdateReferences) {
@@ -306,7 +367,8 @@ try {
             $refDir = Join-Path $baselineDir $c.name
             $differences = @()
             foreach ($f in $normalizedFiles) {
-                $diff = Compare-NormalizedFile (Join-Path $refDir $f) (Join-Path $run.RunDir $f)
+                $comparer = if ($f -eq 'summary.json') { 'Compare-Summary' } else { 'Compare-NormalizedFile' }
+                $diff = & $comparer (Join-Path $refDir $f) (Join-Path $run.RunDir $f)
                 if ($diff) { $differences += "$f ($diff)" }
             }
             if ($differences.Count -gt 0) {

@@ -32,6 +32,9 @@ Manager::~Manager()
     for (Variable* var : _incumbentSolution) {
         delete var;
     }
+    for (Variable* var : _branchFixedToOne) {
+        delete var;
+    }
 }
 
 void Manager::ReleaseRuntimeResources()
@@ -483,6 +486,28 @@ void Manager::AddToIncumbent(Variable* var)
 std::vector<Variable*>& Manager::GetIncumbentSolution()
 {
     return _incumbentSolution;
+}
+
+void Manager::StoreBranchFixedToOne(const std::vector<Variable*>& variables)
+{
+    for (Variable* var : _branchFixedToOne) {
+        delete var;
+    }
+    _branchFixedToOne.clear();
+
+    for (Variable* var : variables) {
+        _branchFixedToOne.push_back(var->CopyAndClean(NULL));
+    }
+}
+
+void Manager::AddBranchFixedToOne(Variable* var)
+{
+    _branchFixedToOne.push_back(var->CopyAndClean(NULL));
+}
+
+const std::vector<Variable*>& Manager::GetBranchFixedToOne() const
+{
+    return _branchFixedToOne;
 }
 
 // =====================================================

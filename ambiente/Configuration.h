@@ -26,6 +26,12 @@ enum class RelaxationSolver
     GENERIC
 };
 
+enum class PriceOutStrategy
+{
+    ABSOLUTE_COST,
+    COST_PER_CONSTRAINT
+};
+
 enum class MILPSolver
 {
     GUROBI,
@@ -39,6 +45,7 @@ std::string SearchAlgorithmToString(SearchAlgorithm value);
 std::string VariableSelectionToString(VariableSelection value);
 std::string MILPSolverToString(MILPSolver value);
 std::string RelaxationSolverToString(RelaxationSolver value);
+std::string PriceOutStrategyToString(PriceOutStrategy value);
 
 struct RestartConfig
 {
@@ -61,7 +68,10 @@ struct ColumnGenerationConfig
 {
     int pricingFrequency = 10001;
     double priceOutRatio = 0.0;
+    PriceOutStrategy priceOutStrategy = PriceOutStrategy::ABSOLUTE_COST;
     double priceOutCutoff = 1073610756.0;
+    double priceInMarginRatio = 0.0;
+    bool keepPricedOutInChildren = false;
 };
 
 struct BranchAndBoundConfig

@@ -87,6 +87,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager, bool dropFi
     }
 
     //cuts are not copied
+    m->StoreBranchFixedToOne(_branchFixedToOne);
 
     m->setUpperBound(getUpperBound());
     m->_variableCount = static_cast<int>(m->_variables.size());
@@ -329,6 +330,8 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
     else
     { 
         ConstraintIterator  cIt, cEnd, cBegin, cRecicle;
+
+        AddBranchFixedToOne(v);
 
         //Delete logically all constraints from the choosen variable
         for ( (*vBranch)->GetConstraintRange(cIt, cEnd); cIt != cEnd; cIt++) {

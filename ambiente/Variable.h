@@ -299,6 +299,10 @@ public:
 
 };
 
+struct NonPositiveLagrangian {
+    bool operator() (const Variable* v) const { return v->_lagrangianCost <= 0; }
+};
+
 template <class T = Variable*> struct  NotCompareLagrangian {
 public:
 

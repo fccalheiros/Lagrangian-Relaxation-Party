@@ -1,16 +1,16 @@
 {
   "cases": [
-    { "name": "w20h20n14i1__default",   "instance": "w20h20n14i1.pt", "config": "default.json" },
-    { "name": "w20h20n17i4__branching", "instance": "w20h20n17i4.pt", "config": "branching.json" },
-    { "name": "w20h20n17i4__custom",    "instance": "w20h20n17i4.pt", "config": "custom.json" },
-    { "name": "w20h20n17i4__dfs",       "instance": "w20h20n17i4.pt", "config": "dfs.json" },
-    { "name": "w20h20n15i2__default",   "instance": "w20h20n15i2.pt", "config": "default.json" },
-    { "name": "w20h20n16i3__default",   "instance": "w20h20n16i3.pt", "config": "default.json" },
-    { "name": "w20h20n17i4__default",   "instance": "w20h20n17i4.pt", "config": "default.json" },
-    { "name": "w20h20n18i5__default",   "instance": "w20h20n18i5.pt", "config": "default.json" },
-    { "name": "w20h20n19i6__default",   "instance": "w20h20n19i6.pt", "config": "default.json" },
-    { "name": "w20h20n17i4__pricing",   "instance": "w20h20n17i4.pt", "config": "pricing.json" },
-    { "name": "w20h20n17i4__generic",   "instance": "w20h20n17i4.pt", "config": "generic.json" },
-    { "name": "w20h20n17i4__generic_pricing", "instance": "w20h20n17i4.pt", "config": "generic_pricing.json" }
+    { "name": "w20h20n14i1__default",   "instance": "w20h20n14i1.pt", "config": "default.json", "label": "w20h20n14i1 · default" },
+    { "name": "w20h20n17i4__branching", "instance": "w20h20n17i4.pt", "config": "branching.json", "label": "w20h20n17i4 · branching" },
+    { "name": "w20h20n17i4__custom",    "instance": "w20h20n17i4.pt", "config": "custom.json", "label": "w20h20n17i4 · custom" },
+    { "name": "w20h20n17i4__dfs",       "instance": "w20h20n17i4.pt", "config": "dfs.json", "label": "w20h20n17i4 · dfs" },
+    { "name": "w20h20n15i2__default",   "instance": "w20h20n15i2.pt", "config": "default.json", "label": "w20h20n15i2 · default" },
+    { "name": "w20h20n16i3__default",   "instance": "w20h20n16i3.pt", "config": "default.json", "label": "w20h20n16i3 · default" },
+    { "name": "w20h20n17i4__default",   "instance": "w20h20n17i4.pt", "config": "default.json", "label": "w20h20n17i4 · default" },
+    { "name": "w20h20n18i5__default",   "instance": "w20h20n18i5.pt", "config": "default.json", "label": "w20h20n18i5 · default" },
+    { "name": "w20h20n19i6__default",   "instance": "w20h20n19i6.pt", "config": "default.json", "label": "w20h20n19i6 · default" },
+    { "name": "w20h20n17i4__pricing",   "instance": "w20h20n17i4.pt", "config": "pricing.json", "label": "w20h20n17i4 · pricing" },
+    { "name": "w20h20n17i4__generic",   "instance": "w20h20n17i4.pt", "config": "generic.json", "label": "w20h20n17i4 · generic" },
+    { "name": "w20h20n17i4__generic_pricing", "instance": "w20h20n17i4.pt", "config": "generic_pricing.json", "label": "w20h20n17i4 · generic_pricing" }
   ]
 }
