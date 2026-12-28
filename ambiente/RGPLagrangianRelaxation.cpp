@@ -51,8 +51,6 @@ void RGPLagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, fl
 		sol.push_back(var);
 		valor += var->_lagrangianCost;
 	}
-
-	_manager->GetOutputStream() << std::endl;
 }
 
 bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowerBound, float InitialCost, bool force) {
@@ -104,7 +102,7 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 			}
 
 			if (var->_lagrangianCost < entryLimit - _config->numerical.epsilon) {
-				_manager->GetOutputStream() << "x" << var->getName() << " : " << var->getCost() << " -> " << var->_lagrangianCost << std::endl;
+				_manager->GetTrace().PricedIn(var->getName(), var->getCost(), var->_lagrangianCost);
 				var->logicalPriceIn();
 				isAnyVariablePricedIn = true;
 			}
@@ -139,7 +137,7 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	float LI = _manager->getLowerBound();
 	float LS = _manager->getUpperBound();
 	
-	PrintIterationStatus(valor, InitialCost);
+	TraceIterationStatus(valor, InitialCost);
 
 
 	if ( valor < LI ) 
@@ -152,7 +150,6 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 			return false;
 
 	PROFILE("GLOBAL", "FixVariables");
-	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
 	// The bound below needs the whole problem, not only the active variables. When pricing already
 	// ran in this iteration the value holds for it, and a second pass with the same multipliers finds nothing.
@@ -162,8 +159,10 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 		columnsAdded = ColumnGeneration(solRel, wholeProblemValue, InitialCost, true);
 	if (columnsAdded) {
 		valor = wholeProblemValue;
-		if (valor < LI) return true;
-		if ((LS - valor) < static_cast<float>(_config->lagrangian.stopGap)) return true;
+		if (valor < LI || (LS - valor) < static_cast<float>(_config->lagrangian.stopGap)) {
+			_manager->GetTrace().FixingStopped();
+			return true;
+		}
 	}
 
 	_manager->SortActiveVariables(CompareLagrangian <Variable*>(), SortMode::PARALLEL_MERGE);
@@ -187,7 +186,7 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	fixedCount += MarkFixableVariables(rangeBegin, rangeEnd, baseBound, fixingThreshold, valor);
 	_manager->CommitFixing();
 
-	PrintFixingStats(fixedCount, consideredCount, LI, LS);
+	RecordFixing(fixedCount, consideredCount);
 	return columnsAdded;
 }
 
@@ -248,8 +247,7 @@ int RGPLagrangianRelaxation::MarkFixableVariables(VariableIterator rangeBegin, V
 				fixedInChunk = true;
 			}
 			else if (selectedCount != cardinality) {
-				_manager->GetOutputStream() << "Dif2: ";
-				_manager->GetOutputStream() << "x" << candidate->_name << " ++ " << boundWithCandidate << " ++ " << selectedCount << " ++ " << relaxedValue << std::endl;
+				_manager->GetTrace().Dif2(candidate->_name, boundWithCandidate, selectedCount, relaxedValue);
 			}
 		}
 	}

@@ -103,7 +103,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager, bool dropFi
             m->MarkVariableForPriceOut(it);
         m->CommitPriceOut();
     }
-    m->ClearOutputStream();
+    m->GetTrace().Clear();
 
     return m;
 }
@@ -234,6 +234,7 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     _hasUnvalidatedIteration = false;
 
     while ( ! shouldStop ) {   
+        _trace.SetIteration(_solver->_iteracoes);
         CleanUp();
         CustomProcessing();
         _solver->SolveRelaxation(relaxedSolution, relaxedValue, InitialCost);
@@ -259,7 +260,7 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
         setDualBound(_bestValidLowerBound);
 
     _solver->Finalizacao();
-    _outputStream << std::endl << PrintVariableVector(relaxedSolution) << std::endl;
+    _trace.Variables("rs", relaxedSolution);
     FinalStats();
 }
 
@@ -269,6 +270,7 @@ void LagrangianManager::ReviseLowerBoundAfterPricing(VariableSet& relaxedSolutio
         return;
     }
     ResetLagrangianCosts();
+    _trace.MultipliersReset();
     // The pricing was done with the previous multipliers: it does not validate the new relaxed value.
     _solver->InvalidatePricing();
     _solver->SolveRelaxation(relaxedSolution, relaxedValue, initialCost);
@@ -425,24 +427,6 @@ Constraint * LagrangianManager::getConstraintND (int i) {
     return _constraintsND[i];
 }
 
-void LagrangianManager::PrintLagrangian() {
-    unsigned int i = 0;
-    int j;
-    bool prim;
-    Variable *var;
-    j = 0;
-    prim = true;
-    for (i=0;i< _variables.size();i++) {
-        var = _variables[i];
-        if ( ! var->IsFixed() ) {
-            j++;
-            if ( (j % 12) == 0 )  _outputStream << std::endl;
-            if ( ! prim )  _outputStream << " + ";
-                prim = false;
-            _outputStream << var->_lagrangianCost << " x" << _variables[i]->getName();
-        }
-    }
-}
 
 
 void LagrangianManager::ImprimeLP(FILE *saida) {
@@ -692,7 +676,7 @@ void LagrangianManager::CleanUpProblem() {
             if (!finish) cItEnd--;
     }  
 
-    _outputStream << "CUTS after reduction: " << _cuts.size() << std::endl;
+    _trace.CutsAfterReduction(_cuts.size());
 }
 
 void LagrangianManager::Restart() {
@@ -716,60 +700,22 @@ void LagrangianManager::FinalStats() {
 
     float LI = getLowerBound();
     float LS = getUpperBound();
-    _outputStream << "Limite Superior: " << std::fixed << std::setprecision(0) << LS << std::endl;
-    _outputStream << "Limite Inferior: " << std::fixed << std::setprecision(4) << LI << std::endl;
-    _outputStream << std::defaultfloat;
-    _outputStream << "Cortes Submetidos: " << _cutsFound << std::endl;
-    _outputStream << "Cortes Inseridos:  " << _cutsInserted << std::endl;
-    _outputStream << "Cortes Removidos:  " << _cutsRemoved << std::endl;
-    _outputStream << "Cortes Finais:     " << static_cast<int>(_cuts.size()) << std::endl;
+    bool optimal = (LS - LI) < _config->lagrangian.stopGap;
 
-    if ( (LS-LI) < _config->lagrangian.stopGap) 
-        _outputStream << "Optimality proved " << std::endl;
-    else {
-        _outputStream << "Optimality not proved " << std::endl;   
-    }
-
+    int valueGatePasses = 0;
+    int gapGatePasses = 0;
+    float maxFixedRatio = 0.0f;
     LagrangianRelaxation* relaxation = dynamic_cast<LagrangianRelaxation*>(_solver);
-    if (relaxation != nullptr)
-        relaxation->PrintFixingSummary(_outputStream);
+    if (relaxation != nullptr) {
+        valueGatePasses = relaxation->ValueGatePasses();
+        gapGatePasses = relaxation->GapGatePasses();
+        maxFixedRatio = relaxation->MaxFixedRatio();
+    }
+
+    _trace.NodeSolverStats(_solver->_iteracoes, LS, LI, optimal, _cutsFound, _cutsInserted, _cutsRemoved,
+        static_cast<int>(_cuts.size()), valueGatePasses, gapGatePasses, maxFixedRatio,
+        _solver->TotalRunTime(), _solver->TotalCpuTime());
 }
 
 
-void LagrangianManager::CheckConstraints(VariableSet& sol) {
-
-    ConstraintIterator rest, fim, restLixo;
-    VariableIterator vIt, vEnd;
-    size_t i = 0;
-    size_t size = _constraints.size() + _cuts.size();
-    std::vector <bool> Check(size);
-
-    float maxCost = sol[sol.size() - 1]->getLagrangianCost();
-
-    for (GetConstraintRange(rest, fim), i = 0; rest != fim; rest++, i++) {
-        Check[i] = true;
-    }
-
-    for (GetCutsRange(rest, fim); rest != fim; rest++, i++) {
-        Check[i] = true;
-        for ((*rest)->ConstraintIterators(vIt, vEnd); vIt != vEnd; vIt++) {
-            Check[i] = Check[i] && (*vIt)->getLagrangianCost() >=  maxCost;
-        }
-    }
-   
-    for (GetActiveVariablesRange(vIt, vEnd) ; vIt != vEnd; vIt++) {
-        if ((*vIt)->getLagrangianCost() < maxCost) {
-            for ((*vIt)->GetConstraintRange(rest, fim); rest != fim; rest++) {
-                Check[(*rest)->_index] = false;
-            }
-        }
-    }
-
-    for (i = 0; i < size; i++) {
-        if (! Check[i])
-            _outputStream << "Constraint: " << i <<  std::endl;
-        
-    }
-
-}
 

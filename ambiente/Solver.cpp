@@ -26,10 +26,5 @@ void Solver::Inicializacao() {
 };
 
 void Solver::Finalizacao() {
-	_manager->GetOutputStream() << std::fixed << std::setprecision(2)
-		<< "Execution time : " << _timer.ElapsedSeconds() << " s" << std::endl
-		<< "CPU time       : " << _timer.CpuElapsedSeconds() << " s" << std::endl
-		<< std::defaultfloat
-		<< "Iterations     : " << _iteracoes << std::endl;
 }
 

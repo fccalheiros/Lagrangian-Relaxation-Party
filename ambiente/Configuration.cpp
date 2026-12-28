@@ -285,59 +285,46 @@ bool Configuration::Load(const std::string& fileName, const std::vector<std::str
     return true;
 }
 
-std::string Configuration::Print() const
+std::string Configuration::ToJson() const
 {
-    std::stringstream ss;
+    nlohmann::ordered_json j;
 
-    ss << "------------------------------------------------------\n";
-    ss << "Parameters\n";
-    ss << "------------------------------------------------------\n";
+    j["lagrangian"]["solver"] = RelaxationSolverToString(lagrangian.solver);
+    j["lagrangian"]["maxIterations"] = lagrangian.maxIterations;
+    j["lagrangian"]["initialAlpha"] = lagrangian.initialAlpha;
+    j["lagrangian"]["changeAlphaIterations"] = lagrangian.changeAlphaIterations;
+    j["lagrangian"]["stopGap"] = lagrangian.stopGap;
+    j["lagrangian"]["lambda"] = lagrangian.lambda;
+    j["lagrangian"]["restart"]["enabled"] = lagrangian.restart.enabled;
+    j["lagrangian"]["restart"]["iterations"] = lagrangian.restart.iterations;
 
-    ss << "\n    [lagrangian]\n";
-    ss << "        solver=" << RelaxationSolverToString(lagrangian.solver) << "\n";
-    ss << "        maxIterations=" << lagrangian.maxIterations << "\n";
-    ss << "        initialAlpha=" << lagrangian.initialAlpha << "\n";
-    ss << "        changeAlphaIterations=" << lagrangian.changeAlphaIterations << "\n";
-    ss << "        stopGap=" << lagrangian.stopGap << "\n";
-    ss << "        lambda=" << lagrangian.lambda << "\n";
-    ss << "        restart.enabled=" << lagrangian.restart.enabled << "\n";
-    ss << "        restart.iterations=" << lagrangian.restart.iterations << "\n";
+    j["columnGeneration"]["pricingFrequency"] = columnGeneration.pricingFrequency;
+    j["columnGeneration"]["priceOutRatio"] = columnGeneration.priceOutRatio;
+    j["columnGeneration"]["priceOutStrategy"] = PriceOutStrategyToString(columnGeneration.priceOutStrategy);
+    j["columnGeneration"]["priceOutCutoff"] = columnGeneration.priceOutCutoff;
+    j["columnGeneration"]["priceInMarginRatio"] = columnGeneration.priceInMarginRatio;
+    j["columnGeneration"]["keepPricedOutInChildren"] = columnGeneration.keepPricedOutInChildren;
 
-    ss << "\n    [columnGeneration]\n";
-    ss << "        pricingFrequency=" << columnGeneration.pricingFrequency << "\n";
-    ss << "        priceOutRatio=" << columnGeneration.priceOutRatio << "\n";
-    ss << "        priceOutStrategy=" << PriceOutStrategyToString(columnGeneration.priceOutStrategy) << "\n";
-    ss << "        priceOutCutoff=" << columnGeneration.priceOutCutoff << "\n";
-    ss << "        priceInMarginRatio=" << columnGeneration.priceInMarginRatio << "\n";
-    ss << "        keepPricedOutInChildren=" << columnGeneration.keepPricedOutInChildren << "\n";
+    j["branchAndBound"]["searchAlgorithm"] = SearchAlgorithmToString(branchAndBound.searchAlgorithm);
+    j["branchAndBound"]["variableSelection"] = VariableSelectionToString(branchAndBound.variableSelection);
+    j["branchAndBound"]["maxDepth"] = branchAndBound.maxDepth;
+    j["branchAndBound"]["maxNodes"] = branchAndBound.maxNodes;
+    j["branchAndBound"]["threads"] = branchAndBound.threads;
 
-    ss << "\n    [branchAndBound]\n";
-    ss << "        searchAlgorithm=" << SearchAlgorithmToString(branchAndBound.searchAlgorithm) << "\n";
-    ss << "        variableSelection=" << VariableSelectionToString(branchAndBound.variableSelection) << "\n";
-    ss << "        maxDepth=" << branchAndBound.maxDepth << "\n";
-    ss << "        maxNodes=" << branchAndBound.maxNodes << "\n";
-    ss << "        threads=" << branchAndBound.threads << "\n";
+    j["fixing"]["activationGapRatio"] = fixing.activationGapRatio;
+    j["fixing"]["fixingStep"] = fixing.fixingStep;
+    j["fixing"]["maxFixingRatio"] = fixing.maxFixingRatio;
+    j["fixing"]["cleanupRatio"] = fixing.cleanupRatio;
 
-    ss << "\n    [fixing]\n";
-    ss << "        activationGapRatio=" << fixing.activationGapRatio << "\n";
-    ss << "        fixingStep=" << fixing.fixingStep << "\n";
-    ss << "        maxFixingRatio=" << fixing.maxFixingRatio << "\n";
-    ss << "        cleanupRatio=" << fixing.cleanupRatio << "\n";
+    j["cuts"]["enabled"] = cuts.enabled;
 
-    ss << "\n    [cuts]\n";
-    ss << "        enabled=" << cuts.enabled << "\n";
+    j["numerical"]["plusInfinity"] = numerical.plusInfinity;
+    j["numerical"]["minusInfinity"] = numerical.minusInfinity;
+    j["numerical"]["epsilon"] = numerical.epsilon;
 
-    ss << "\n    [numerical]\n";
-    ss << "        plusInfinity=" << numerical.plusInfinity << "\n";
-    ss << "        minusInfinity=" << numerical.minusInfinity << "\n";
-	ss << "        epsilon=" << numerical.epsilon << "\n";
+    j["milp"]["enabled"] = milp.enabled;
+    j["milp"]["maxVariables"] = milp.maxVariables;
+    j["milp"]["solver"] = MILPSolverToString(milp.solver);
 
-    ss << "\n    [milp]\n";
-    ss << "        enabled=" << milp.enabled << "\n";
-    ss << "        maxVariables=" << milp.maxVariables << "\n";
-    ss << "        solver = " << MILPSolverToString(milp.solver) << "\n";
-
-    ss << "------------------------------------------------------\n";
-
-    return ss.str();
+    return j.dump();
 }

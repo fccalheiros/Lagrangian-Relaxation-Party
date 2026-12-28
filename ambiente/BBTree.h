@@ -102,12 +102,15 @@ public:
     // Output
     // ========================================================
 
-    std::string Print();
-
     // Writes the tree as JSON, one node per line, ordered by index.
     void Print(std::string filename, std::string instance);
 
-	void PrintBranchAndBoundFinalStats();
+    // The tree as JSON; multiline is the tree file layout, otherwise a single line.
+    std::string TreeJson(std::string instance, bool multiline);
+
+    inline int NodesExecuted() const {
+        return _nodesExecuted;
+    }
 
 protected:
 
@@ -140,8 +143,6 @@ protected:
     std::vector<std::thread> _workers;
 
     std::mutex _treeMutex;
-
-    std::mutex _printNodeStatsMutex;
 
     std::condition_variable _cv;
     
@@ -229,8 +230,6 @@ protected:
     void PrintNodeStart(int node);
 
     void PrintNodeStats(int node);
-
-    void PrintBFS(int node, std::string& output);
 
     void SetFantasyNumber(int node, int& number);
 

@@ -96,7 +96,7 @@ void RGPManager::ReadProblem(char *arq) {
 
     _instancePoints.FinalizaGrid(0,_gridSize,0,_gridSize);
 
-    _outputStream << _instancePoints.Print();
+    TraceInstancePoints();
 
 	ExtractInstanceNumber(arq);
     
@@ -134,19 +134,9 @@ void RGPManager::CreateProblem() {
 
     PostGenerationConstraintsReduction();
 
-    std::stringstream msg;
-    msg << std::fixed << std::setw(10) << std::setprecision(0) << _nonZeroCount;
-
-    _outputStream << std::endl;
-    _outputStream << "Grid Width: " << _gridSize << std::endl;
-    _outputStream << "Grid Height: " << _gridSize << std::endl;
-    _outputStream << "Points: " << _numPoints << std::endl;
-    _outputStream << "Original Variables: " << _colunas << std::endl;
-    _outputStream << "Variables after first reduction: " << _colunas2 << std::endl;
-    _outputStream << "Variables after second reduction: " << _colunas3 << std::endl; 
-    _outputStream << "Starting Variables: " << _colunas4 << std::endl; 
-    _outputStream << "Constraints: " << _constraints.size() << std::endl;
-    _outputStream << "Not Nulls: " << msg.str() << std::endl;
+    // The grid is square, but the record allows rectangular ones.
+    _trace.ProblemStats(_gridSize, _gridSize, _numPoints, _colunas, _colunas2, _colunas3, _colunas4,
+        _constraints.size(), _nonZeroCount);
 
     _variableCount = _colunas4;
 }
@@ -165,7 +155,6 @@ void RGPManager::PostProblemCreationPriceOut() {
 		 }
 	 }
 	 _variableCount = _colunas4;
-     _outputStream << "Variables after price out: " << _colunas4 << std::endl;
 }
 
 bool RGPManager::VerificaTerminalDentro(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2) {
@@ -311,14 +300,30 @@ void RGPManager::InsertVariableIntoConstraint(Variable *var1) {
 
 }
 
+void RGPManager::TraceInstancePoints() {
+    std::ostringstream points, gridX, gridY;
+    PointsIterator it, last;
+    _instancePoints.LimitePontosX(it, last);
+    for (bool first = true; it != last; it++, first = false)
+        points << (first ? "[" : ",") << "[" << (*it).first << "," << (*it).second << "]";
+    GridIterator g, gEnd;
+    _instancePoints.LimiteGridX(g, gEnd);
+    for (bool first = true; g != gEnd; g++, first = false)
+        gridX << (first ? "[" : ",") << *g;
+    _instancePoints.LimiteGridY(g, gEnd);
+    for (bool first = true; g != gEnd; g++, first = false)
+        gridY << (first ? "[" : ",") << *g;
+    _trace.InstancePoints(points.str() + "]", gridX.str() + "]", gridY.str() + "]");
+}
+
 void RGPManager::PostGenerationConstraintsReduction() {
 
     GridIterator x, fimx;
     int y,Iy,Ix, index;
 
+    std::ostringstream eliminated;
+    eliminated << "[";
     _instancePoints.LimiteGridX(x,fimx);
-    _outputStream << std::endl;
-    _outputStream << "Eliminated Constraints." << std::endl;
 
     for (x ++; x != ( fimx-1 ) ; x++) {
         y =  _instancePoints.retornaY(*x);
@@ -328,9 +333,10 @@ void RGPManager::PostGenerationConstraintsReduction() {
         index = (_numPoints + 1)*Iy + Ix;
 		// delegate memory managemenet to the base class, just mark the constraint for deletion
         _constraints[index]->LogicalDelete();
-        _outputStream << "Indice: " << index << " " << *x << " " << y << std::endl;
+        eliminated << (eliminated.tellp() > 1 ? "," : "") << "[" << index << "," << *x << "," << y << "]";
     }
-
+    eliminated << "]";
+    _trace.EliminatedConstraints(eliminated.str());
 } 
 
 
@@ -352,7 +358,7 @@ void RGPManager::CustomProcessing() {
 
         _JaImprimiu = true;
 
-        _outputStream << "Gerou arquivo com lp reduzido" << std::endl;
+        _trace.ReducedLP(file);
 
     }
 }
@@ -389,57 +395,71 @@ int RGPManager::GuilhotinaRecursivo(int x1, int y1, int x2, int y2) {
     return valorCorte;
 }
 
-// Writes the best solution as JSON, laid out by hand: one point list line and one line per variable.
-void RGPManager::PrintSolution(std::string filename, float bestValue, bool optimal) {
+// The best solution as JSON. Multiline is the solution file layout: one point list line and one line per variable.
+std::string RGPManager::SolutionJson(float bestValue, bool optimal, bool multiline) {
 
-    std::ofstream file(filename);
-    file << "{" << std::endl;
-    file << "  \"instance\": \"" << DefaultFilePrefix() << "\"," << std::endl;
+    const char* newLine = multiline ? "\n" : "";
+    const char* indent = multiline ? "  " : "";
+    const char* variableIndent = multiline ? "    " : "";
+
+    std::ostringstream out;
+    out << "{" << newLine;
+    out << indent << "\"instance\": \"" << DefaultFilePrefix() << "\"," << newLine;
     // The grid is square, but the format allows rectangular ones.
-    file << "  \"grid\": { \"width\": " << _gridSize << ", \"height\": " << _gridSize << " }," << std::endl;
-    file << "  \"bestValue\": " << bestValue << "," << std::endl;
-    file << "  \"optimal\": " << (optimal ? "true" : "false") << "," << std::endl;
+    out << indent << "\"grid\": { \"width\": " << _gridSize << ", \"height\": " << _gridSize << " }," << newLine;
+    out << indent << "\"bestValue\": " << bestValue << "," << newLine;
+    out << indent << "\"optimal\": " << (optimal ? "true" : "false") << "," << newLine;
 
-    file << "  \"points\": [";
+    out << indent << "\"points\": [";
     PointsIterator it,last;
     _instancePoints.LimitePontosX(it,last);
     for (bool first = true; it != last; it++, first = false) {
-        file << (first ? "" : ", ") << "[" << (*it).first << ", " << (*it).second << "]";
+        out << (first ? "" : ", ") << "[" << (*it).first << ", " << (*it).second << "]";
     }
-    file << "]," << std::endl;
+    out << "]," << newLine;
 
-    file << "  \"variables\": [" << std::endl;
+    out << indent << "\"variables\": [" << newLine;
     int x1, y1, x2, y2;
     for (size_t i = 0; i < _incumbentSolution.size(); i++) {
         Variable* var = _incumbentSolution[i];
         static_cast<RGPVariable*>(var)->getRectangle(x1, y1, x2, y2);
-        file << "    { \"id\": " << var->getName() << ", \"rectangle\": ["
-             << x1 << ", " << y1 << ", " << x2 << ", " << y2 << "] }"
-             << (i + 1 < _incumbentSolution.size() ? "," : "") << std::endl;
+        out << variableIndent << "{ \"id\": " << var->getName() << ", \"rectangle\": ["
+            << x1 << ", " << y1 << ", " << x2 << ", " << y2 << "] }"
+            << (i + 1 < _incumbentSolution.size() ? "," : "") << newLine;
     }
-    file << "  ]" << std::endl;
-    file << "}" << std::endl;
+    out << indent << "]" << newLine;
+    out << "}";
+    return out.str();
 }
 
-void RGPManager::PrintRectangles(std::ostream& out, const std::vector<Variable*>& variables) {
+void RGPManager::PrintSolution(std::string filename, float bestValue, bool optimal) {
+    std::ofstream file(filename);
+    file << SolutionJson(bestValue, optimal, true) << std::endl;
+}
+
+void RGPManager::AppendRectangles(std::ostream& out, const std::vector<Variable*>& variables, bool& first) {
     int x1, y1, x2, y2;
     for (Variable* var : variables) {
         static_cast<RGPVariable*>(var)->getRectangle(x1, y1, x2, y2);
-        out << "x" << var->getName() << " - " << x1 << " " << y1 << " " << x2 << " " << y2 << std::endl;
+        out << (first ? "" : ",") << "[" << var->getName() << "," << x1 << "," << y1 << "," << x2 << "," << y2 << "]";
+        first = false;
     }
 }
 
 void RGPManager::OnIncumbentImproved(float value) {
-    _outputStream << "Incumbent Solution: " << value << std::endl;
+    std::ostringstream variables;
+    bool first = true;
+    variables << "[";
     // The node incumbent lacks the variables fixed to one on the path from the root.
-    PrintRectangles(_outputStream, _incumbentSolution);
-    PrintRectangles(_outputStream, GetBranchFixedToOne());
-    _outputStream << "End Incumbent Solution" << std::endl;
+    AppendRectangles(variables, _incumbentSolution, first);
+    AppendRectangles(variables, GetBranchFixedToOne(), first);
+    variables << "]";
+    _trace.Incumbent(value, variables.str());
 }
 
 void RGPManager::FinalStats() {
     LagrangianManager::FinalStats();
-    _outputStream << std::endl << "Best Solution Found: " << std::endl << PrintVariableVector(_incumbentSolution);
+    _trace.Variables("is", _incumbentSolution);
 }
 
 std::string RGPManager::DefaultFilePrefix() {

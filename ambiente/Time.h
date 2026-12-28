@@ -314,12 +314,32 @@ public:
     // Print profiling data from a specific context
     // =====================================================
 
-    static void PrintReport(const std::string& context) {
+    // =====================================================
+    // Profiling data as a JSON array of
+    // [context, section, calls, counter, totalMs, avgMs, cpuSeconds, percent]
+    // =====================================================
+
+    static std::string ReportJson() {
+        std::unordered_map<std::string, double> contextTotalsMs;
+        std::vector<ReportLine> report = BuildReport("", contextTotalsMs);
+
+        std::ostringstream out;
+        out << "[";
+        for (size_t i = 0; i < report.size(); i++) {
+            const ReportLine& line = report[i];
+            out << (i > 0 ? "," : "") << "[\"" << line._context << "\",\"" << line._section << "\"," << line._calls << ","
+                << line._counter << "," << line._totalMs << "," << line._avgMs << "," << line._totalCpu << ","
+                << line._percent << "]";
+        }
+        out << "]";
+        return out.str();
+    }
+
+    // Report lines sorted by context and by total time; fills the total time of each context.
+    static std::vector<ReportLine> BuildReport(const std::string& context, std::unordered_map<std::string, double>& contextTotalsMs) {
 
         std::lock_guard<std::mutex> lock(_profilesMutex);
         std::vector<ReportLine> report;
-
-        std::unordered_map<std::string, double> contextTotalsMs;
 
         // =============================================
         // Compute total time by context. Different contexts can overlap, so
@@ -387,6 +407,13 @@ public:
                     return a._totalMs > b._totalMs;
                 }
         );
+        return report;
+    }
+
+    static void PrintReport(const std::string& context) {
+
+        std::unordered_map<std::string, double> contextTotalsMs;
+        std::vector<ReportLine> report = BuildReport(context, contextTotalsMs);
 
         // =============================================
         // Print report

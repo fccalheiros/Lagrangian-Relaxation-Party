@@ -79,7 +79,6 @@ void BBTree::GOSequential()
         }
     }
 
-	PrintBranchAndBoundFinalStats();
 }
 
 void BBTree::GOParallel()
@@ -101,7 +100,6 @@ void BBTree::GOParallel()
 
     _workers.clear();
 
-    PrintBranchAndBoundFinalStats();
 }
 
 void BBTree::WorkerExecutionLoop()
@@ -543,77 +541,22 @@ float BBTree::evaluateUpperBound(int node)
 // ============================================================
 
 void BBTree::PrintNodeStart(int node) {
-    
-    _nodes[node].ClearOutputStream();
-    std::stringstream& ss = _nodes[node].GetOutputStream();
-	if (node != 0) {
-        Variable* v = _nodes[getFather(node)]._branchVariable;
-        ss << std::endl << std::endl;
-        ss << std::string(64, '-') << std::endl;
-        ss << "   Starting new node: " << node;
-        ss << " [Thread "<< std::this_thread::get_id() << "] " << Timer::CurrentDateTimeMs() << std::endl;
-        ss << "   Father node:       " << _nodes[node]._father << std::endl;
-        ss << "   Branch Variable:   " << v->_name << " Cost: " << v->_cost << std::endl;
-        ss << "   Branch Value :     " << _nodes[node]._value << std::endl;
-        ss << "   Initial Cost:      " << _nodes[node]._initialCost << std::endl;
-        ss << std::string(64, '-') << std::endl;
-    }
-    else {
-        ss << std::endl;
-        ss << std::string(64, '-') << std::endl;
-        ss << "   Starting root node" << " [Thread "<< std::this_thread::get_id() << "] " << Timer::CurrentDateTimeMs() << std::endl;
-        ss << std::string(64, '-') << std::endl;
-    }
 
+    NodeTrace& trace = _nodes[node]._manager->GetTrace();
+    if (node == 0) {
+        trace.RootStart();
+        return;
+    }
+    int father = getFather(node);
+    Variable* v = _nodes[father]._branchVariable;
+    trace.Attach(_nodes[father]._manager->GetTrace().GetWriter(), node);
+    trace.NodeStart(father, v->_name, v->_cost, _nodes[node]._value, _nodes[node]._initialCost);
 }
 
 void BBTree::PrintNodeStats(int node) {
 
-    std::stringstream ss;
-    ss << _nodes[node].GetOutputStream().str();
-    if (_nodes[node]._manager != nullptr) {
-        ss << _nodes[node]._manager->GetOutputStream().str();
-    }
-
-    ss << std::string(64, '-') << std::endl;
-    ss << "   End node execution: " << node << " [Thread "<< std::this_thread::get_id() << "] " << Timer::CurrentDateTimeMs() << std::endl;
-
-    if (node != 0) {
-        Variable* v = _nodes[getFather(node)]._branchVariable;
-        ss << "   Father node: " << _nodes[node]._father << std::endl;
-        ss << "   Branch Variable: " << v->_name << std::endl
-           << "   Cost: " << v->_cost << std::endl
-           << "   Branch Value : " << _nodes[node]._value << std::endl;
-    }
-    ss << "   Optimality Proved?  " << _nodes[node]._optimalFound << std::endl;
-    ss << "   Upper Bound: " << _nodes[node]._upperBound
-       << " --- Lower Bound: " << _nodes[node]._lowerBound << std::endl;
-    ss << std::string(64, '-') << std::endl;
-
-    std::lock_guard<std::mutex> lock(_printNodeStatsMutex);
-
-    std::cout << ss.str();
-
-    _nodes[node].ClearOutputStream();
-    if (_nodes[node]._manager != nullptr) {
-        _nodes[node]._manager->ClearOutputStream();
-    }
-}
-
-void BBTree::PrintBranchAndBoundFinalStats() {
-    std::stringstream ss;
-    ss << Print();
-    ss << std::endl << std::endl;
-    ss << "Number of Nodes: " << _nodesExecuted << std::endl;
-
-    if (_nodes[0]._optimalFound) {
-        ss << "Branch End - Optimality proved : " << _nodes[0]._upperBound << std::endl;
-    }
-    else {
-        ss << "Branch End - Optimality not proved - Best Bound: " << _nodes[0]._upperBound << std::endl;
-        ss << "Lower Bound: " << evaluateLowerBound(0) << std::endl;
-    }
-    std::cout << ss.str();
+    if (_nodes[node]._manager != nullptr)
+        _nodes[node]._manager->GetTrace().NodeEnd(_nodes[node]._upperBound, _nodes[node]._lowerBound, _nodes[node]._optimalFound);
 }
 
 static const char* NodeStateToString(NodeState state)
@@ -629,91 +572,51 @@ static const char* NodeStateToString(NodeState state)
 
 void BBTree::Print(std::string filename, std::string instance)
 {
+    std::ofstream file(filename);
+    file << TreeJson(instance, true) << std::endl;
+}
+
+std::string BBTree::TreeJson(std::string instance, bool multiline)
+{
+    const char* newLine = multiline ? "\n" : "";
+    const char* indent = multiline ? "  " : "";
+    const char* nodeIndent = multiline ? "    " : "";
+
     int number = 1;
     SetFantasyNumber(0, number);
 
-    std::ofstream file(filename);
-    file << "{" << std::endl;
-    file << "  \"instance\": \"" << instance << "\"," << std::endl;
-    file << "  \"search\": \"" << SearchAlgorithmToString(_branchStrategy) << "\"," << std::endl;
-    file << "  \"nodes\": [" << std::endl;
+    std::ostringstream out;
+    out << "{" << newLine;
+    out << indent << "\"instance\": \"" << instance << "\"," << newLine;
+    out << indent << "\"search\": \"" << SearchAlgorithmToString(_branchStrategy) << "\"," << newLine;
+    out << indent << "\"nodes\": [" << newLine;
     for (size_t i = 0; i < _nodes.size(); i++) {
         const BBTreeNode& n = _nodes[i];
-        file << "    { \"id\": " << n._index;
-        if (n._index == 0) file << ", \"father\": null";
-        else               file << ", \"father\": " << n._father;
-        file << ", \"children\": [";
-        if (n._leftSon >= 0)  file << n._leftSon;
-        if (n._rightSon >= 0) file << (n._leftSon >= 0 ? ", " : "") << n._rightSon;
-        file << "], \"depth\": " << n._depth << ", \"column\": " << n._fantasyNumber;
-        if (n._index == 0) file << ", \"fixedValue\": null";
-        else               file << ", \"fixedValue\": " << n._value;
+        out << nodeIndent << "{ \"id\": " << n._index;
+        if (n._index == 0) out << ", \"father\": null";
+        else               out << ", \"father\": " << n._father;
+        out << ", \"children\": [";
+        if (n._leftSon >= 0)  out << n._leftSon;
+        if (n._rightSon >= 0) out << (n._leftSon >= 0 ? ", " : "") << n._rightSon;
+        out << "], \"depth\": " << n._depth << ", \"column\": " << n._fantasyNumber;
+        if (n._index == 0) out << ", \"fixedValue\": null";
+        else               out << ", \"fixedValue\": " << n._value;
         if (n._branchVariable != NULL)
-            file << ", \"branchVariable\": { \"id\": " << n._branchVariable->_name << ", \"cost\": " << n._branchVariable->_cost << " }";
+            out << ", \"branchVariable\": { \"id\": " << n._branchVariable->_name << ", \"cost\": " << n._branchVariable->_cost << " }";
         else
-            file << ", \"branchVariable\": null";
-        file << ", \"initialCost\": " << n._initialCost
-             << ", \"nodeUpperBound\": " << n._originalBound
-             << ", \"upperBound\": " << n._upperBound
-             << ", \"lowerBound\": " << n._lowerBound
-             << ", \"optimal\": " << (n._optimalFound ? "true" : "false")
-             << ", \"state\": \"" << NodeStateToString(n._state) << "\""
-             << ", \"runTime\": " << n._totalRunTime << " }"
-             << (i + 1 < _nodes.size() ? "," : "") << std::endl;
+            out << ", \"branchVariable\": null";
+        out << ", \"initialCost\": " << n._initialCost
+            << ", \"nodeUpperBound\": " << n._originalBound
+            << ", \"upperBound\": " << n._upperBound
+            << ", \"lowerBound\": " << n._lowerBound
+            << ", \"optimal\": " << (n._optimalFound ? "true" : "false")
+            << ", \"state\": \"" << NodeStateToString(n._state) << "\""
+            << ", \"runTime\": " << n._totalRunTime << " }"
+            << (i + 1 < _nodes.size() ? "," : "") << newLine;
     }
-    file << "  ]" << std::endl;
-    file << "}" << std::endl;
-}
-
-std::string BBTree::Print()
-{
-    int number = 1;
-    std::string str = "";
-    SetFantasyNumber(0, number);
-    PrintBFS(0, str);
-    return str;
-}
-
-void BBTree::PrintBFS(int node, std::string& output)
-{
-    if (node < 0)
-        return;
-
-    if ( _nodes[node]._state == NodeState::OPEN)
-        return;
-
-    std::stringstream work;
-
-    work << output;
-    work << "Fantasy Number: " << _nodes[node]._fantasyNumber << std::endl;
-    work << "Index:"           << _nodes[node]._index        
-         << " Left: "          << _nodes[node]._leftSon 
-         << " Right: "         << _nodes[node]._rightSon << std::endl;
-
-    if (_nodes[node]._branchVariable != NULL) {
-        work << "Branch Variable: " << _nodes[node]._branchVariable->_name << std::endl;
-		work << "Value:" 		    << _nodes[node]._branchVariable->_cost << std::endl;
-    }
-    else {
-        work << "Branch Variable : NULL"  << std::endl;
-        work << "Value: 0"                << std::endl;
-    }
-
-    work << "UB: "  << _nodes[node]._originalBound  << std::endl;
-    work << "LB: "  << _nodes[node]._lowerBound     << std::endl;
-
-    work << "Optimal found: " << _nodes[node]._optimalFound                    << std::endl;
-    work << "Executed: "      << (_nodes[node]._state == NodeState::EXECUTED)  << std::endl;
-    work << "Pruned: "        << (_nodes[node]._state == NodeState::PRUNED)    << std::endl;
-    work << "Run Time: "      << _nodes[node]._totalRunTime                    << std::endl;
-	//work << "Start Time: "    << _nodes[node]._startTime  
-    //     << " End Time: "     << _nodes[node]._endTime << std::endl;
-    work << std::string(64,'-') << std::endl;
-
-    output = work.str();
-
-    PrintBFS(_nodes[node]._leftSon, output);
-    PrintBFS(_nodes[node]._rightSon, output);
+    out << indent << "]" << newLine;
+    out << "}";
+    return out.str();
 }
 
 void BBTree::SetFantasyNumber(int node, int& number)

@@ -72,8 +72,6 @@ public:
           _startTime(other._startTime),
           _endTime(other._endTime) 
     {
-        _outputStream.str(other._outputStream.str());
-        _outputStream.clear();
     }
 
     BBTreeNode& operator=(const BBTreeNode& other) {
@@ -101,8 +99,6 @@ public:
         _solver = other._solver;
         _branchVariable = other._branchVariable;
         _value = other._value;
-        _outputStream.str(other._outputStream.str());
-        _outputStream.clear();
         return *this;
     }
 
@@ -119,15 +115,6 @@ public:
     bool ReachedFinalState() const {
         return _state == NodeState::EXECUTED || _state == NodeState::PRUNED;
 	}
-
-    std::stringstream& GetOutputStream() {
-        return _outputStream;
-    }
-
-    void ClearOutputStream() {
-        _outputStream.str("");
-        _outputStream.clear();
-    }
 
     // ========================================================
     // Problem instances
@@ -182,8 +169,6 @@ protected:
     // ========================================================
 
     double _totalRunTime = 0.0;
-
-    std::stringstream _outputStream;
 
 	std::string _startTime;
 

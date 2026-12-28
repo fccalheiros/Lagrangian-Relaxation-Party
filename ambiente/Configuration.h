@@ -131,7 +131,8 @@ public:
     // Overrides are "section.key=value" assignments applied over the file before it is parsed.
     bool Load(const std::string& fileName, const std::vector<std::string>& overrides = {});
 
-    std::string Print() const;
+    // The effective configuration, in the layout of the configuration file, on a single line.
+    std::string ToJson() const;
 };
 
 #endif

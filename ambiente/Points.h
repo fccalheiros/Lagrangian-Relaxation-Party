@@ -70,7 +70,6 @@ protected:
 
     void FinalizaGrid(int inix, int fimx, int iniy, int fimy);
 
-    std::string Print();
 
 };
 

@@ -118,7 +118,6 @@ void LagrangianRelaxation::SolveRelaxation(VariableSet& sol, float& valor, float
         sol.push_back(*vIt);
         valor += (*vIt)->_lagrangianCost;
     }
-    _manager->GetOutputStream() << std::endl;
 }
 
 // Reduced-cost fixing for a separable relaxation: a variable with non-negative Lagrangian cost
@@ -128,7 +127,7 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	float LB = _manager->getLowerBound();
 	float UB = _manager->getUpperBound();
 
-	PrintIterationStatus(relaxedValue, initialCost);
+	TraceIterationStatus(relaxedValue, initialCost);
 
 	if (relaxedValue < LB)
 		return false;
@@ -138,7 +137,6 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	_fixingGapGatePasses++;
 
 	PROFILE("GLOBAL", "FixVariables");
-	_manager->GetOutputStream() << "** Fixa Variaveis **" << std::endl;
 
 	// The test below needs the bound of the whole problem, not only of the active variables. When pricing
 	// already ran in this iteration the value holds for it, and a second pass with the same multipliers finds nothing.
@@ -150,8 +148,10 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 		relaxedValue = wholeValue;
 
 	float threshold = UB - static_cast<float>(_config->lagrangian.stopGap);
-	if (relaxedValue > threshold)
+	if (relaxedValue > threshold) {
+		_manager->GetTrace().FixingStopped();
 		return columnsAdded;
+	}
 
 	int fixedCount = 0;
 	size_t consideredCount = _manager->getActiveVariablesCount() + _manager->getPricedOutVariablesCount();
@@ -178,42 +178,24 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 		}
 	}
 
-	PrintFixingStats(fixedCount, consideredCount, LB, UB);
+	RecordFixing(fixedCount, consideredCount);
 	return columnsAdded;
 }
 
-void LagrangianRelaxation::PrintIterationStatus(float relaxedValue, float initialCost) {
-	std::stringstream& out = _manager->GetOutputStream();
-	out << _iteracoes << " : " << _manager->getUpperBound() << " --- " << _manager->getLowerBound()
-		<< " --- " << _somaMultiplicadores + initialCost << " --- " << relaxedValue
-		<< " ---> " << _alfa << std::endl;
-	out << "Variables : " << _manager->_countFixed << " "
-		<< _manager->getActiveVariablesCount() << " " << _manager->_variables.size() << std::endl;
+void LagrangianRelaxation::TraceIterationStatus(float relaxedValue, float initialCost) {
+	_manager->GetTrace().IterationValues(_manager->getUpperBound(), _manager->getLowerBound(),
+		_somaMultiplicadores + initialCost, relaxedValue, _alfa, _manager->_countFixed,
+		static_cast<int>(_manager->getActiveVariablesCount()), _manager->_variables.size());
 }
 
-// Prints how many of the considered variables were fixed in this call.
-void LagrangianRelaxation::PrintFixingStats(int fixedCount, size_t consideredCount, float LB, float UB) {
-	std::stringstream& out = _manager->GetOutputStream();
+// Traces how many of the considered variables were fixed in this call and keeps the largest ratio.
+void LagrangianRelaxation::RecordFixing(int fixedCount, size_t consideredCount) {
 	if (fixedCount > 0) {
-		out << "Fixadas: " << fixedCount << std::endl;
 		float fixedRatio = static_cast<float>(fixedCount) / static_cast<float>(consideredCount);
-		if (fixedRatio > _maxFixedRatio) {
+		if (fixedRatio > _maxFixedRatio)
 			_maxFixedRatio = fixedRatio;
-			out << "Maior porcentual " << fixedRatio << std::endl;
-		}
-		else
-			out << "Porcentual " << fixedRatio << std::endl;
-		if (_isFirstFixing) {
-			out << "Primeira Fixacao - Fator =  " << LB / UB << std::endl;
-			_isFirstFixing = false;
-		}
 	}
-	out << "Total: " << consideredCount << std::endl;
-}
-
-void LagrangianRelaxation::PrintFixingSummary(std::ostream& out) const {
-	out << "Vezes 1  = " << _fixingValueGatePasses << std::endl << "Vezes 2 = " << _fixingGapGatePasses << std::endl;
-	out << "Fator Maior = " << _maxFixedRatio << std::endl;
+	_manager->GetTrace().Fixing(fixedCount, consideredCount);
 }
 
 
@@ -231,7 +213,7 @@ void LagrangianRelaxation::UpdateSubgradient(VariableSet &sol){
     int solSize = static_cast<int>(sol.size());
 
     int tamanho = static_cast<int>(_manager->_constraints.size() + _manager->_cuts.size());
-    _manager->GetOutputStream() << "CUTS: " << _manager->_cuts.size() << std::endl; 
+    _manager->GetTrace().Cuts(_manager->_cuts.size());
     std::vector <float> Gw(tamanho);
     float moduloGw = 0;
 
@@ -375,7 +357,11 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
     VariableIterator begin, It, end;
     _manager->GetActiveVariablesRange(It,end);
     while ( ( !particao ) && ( !impossivel ) ) {
-        if (valor > LS) return particao;
+        if (valor > LS) {
+            _manager->GetActiveVariablesRange(begin, end);
+            _manager->GetTrace().Heuristic(descobertas, valor, static_cast<long>(std::distance(begin, It)));
+            return particao;
+        }
         var = *It;
         if ( var->IsActive() ) {
             if ( ! TemIntercessao(solHeu,var) ) {
@@ -392,12 +378,8 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
 
     _manager->GetActiveVariablesRange(begin, end);
 
-    if (particao) {
-        _manager->GetOutputStream() << "Primal Solution Found: " << valor << " --- " << std::distance(begin,It) << std::endl;
-    }
-    else
-        _manager->GetOutputStream() << "Primal Solution Fail:  " << descobertas << " Cost: " << valor << " --- " << std::distance(begin, It) << std::endl;
-  
+    _manager->GetTrace().Heuristic(descobertas, valor, static_cast<long>(std::distance(begin, It)));
+
     return particao;
 
 }
@@ -450,12 +432,12 @@ bool LagrangianRelaxation::Price(VariableSet& relaxed) {
     int count = 0;
     for (; vIt != vEnd; vIt++) {
         if ((*vIt)->getLagrangianCost() < max && (*vIt)->IsPricedOut()) {
-            _manager->GetOutputStream() << "x" << (*vIt)->getName() << " : " << (*vIt)->getLagrangianCost() << std::endl;
+            _manager->GetTrace().PricedIn((*vIt)->getName(), (*vIt)->getCost(), (*vIt)->getLagrangianCost());
             _manager->PriceInVariable(vIt);
             count++;
         }
     }
-    _manager->GetOutputStream() << "Pricing Variables Included: " << count << std::endl;
+    _manager->GetTrace().Message("Pricing Variables Included: " + std::to_string(count));
     return true;
  }
 

@@ -11,6 +11,7 @@
 #include "Constraint.h"
 #include "LagrangianManager.h"
 #include "BBTree.h"
+#include "TraceWriter.h"
 
 class RGPManager;
 
@@ -20,6 +21,7 @@ struct CommandLineOptions {
     std::string configFile;
     std::string solutionFile;
     std::string treeFile;
+    std::string traceFile;
     std::string lpFile;
     std::vector<std::string> overrides;
     bool help = false;
@@ -27,14 +29,14 @@ struct CommandLineOptions {
 };
 
 int originalMain(int argc, char* argv[]);
-static void StartStats();
-static void EndStats();
+static void StartTrace(TraceWriter& trace, const Configuration* config, const std::string& configWarning, RGPManager* manager);
+static void FinishTrace(TraceWriter& trace, BBTree& bbTree, RGPManager* manager);
 static bool ReadCommandLine(int argc, char* argv[], CommandLineOptions& options, int& exitCode);
 static void FillDefaultFileNames(CommandLineOptions& options, RGPManager* manager, const Configuration* config);
 static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options);
 static bool ReadOptionValue(int argc, char* argv[], int& index, std::string& value);
 static void PrintUsage(const char* program);
-Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides);
+Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides, std::string& warning);
 
 #endif
 

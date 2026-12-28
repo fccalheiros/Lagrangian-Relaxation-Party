@@ -152,14 +152,12 @@ public:
     void ImprimeLP(FILE* saida);
     std::string PrintLP();
     void PrintLP(std::string filename);
-    void PrintLagrangian();
     void PrintSolution() override {};
     virtual void FinalStats() override;
     inline double TotalRunTime() const override { return _solver->TotalRunTime(); }
 
     inline virtual std::string DefaultFilePrefix() override { return "LagrangianManager"; }
 
-    void CheckConstraints(VariableSet& sol);
 
     static float GetMaxLagrangian(VariableSet sol) {
         VariableIterator it = std::max_element(sol.begin(), sol.end(), CompareLagrangian<Variable*>());

@@ -10,7 +10,7 @@
 #include <cctype>
 
 // Major 1: master's thesis; 2: branch and bound; 3: current work. Raised by hand before each commit.
-static const char* VERSION = "3.0.0";
+static const char* VERSION = "3.1.0";
 
 Timer globalTimer;
 
@@ -23,7 +23,8 @@ int originalMain (int argc, char * argv[]) {
 
     srand(13);
 
-    Configuration* config = LoadConfig(options.configFile, options.overrides);
+    std::string configWarning;
+    Configuration* config = LoadConfig(options.configFile, options.overrides, configWarning);
     Solver* solver;
     if (config->lagrangian.solver == RelaxationSolver::GENERIC)
         solver = new LagrangianRelaxation(config);
@@ -34,6 +35,8 @@ int originalMain (int argc, char * argv[]) {
     manager->GenerateProblem(&options.instanceFile[0]);
     FillDefaultFileNames(options, manager, config);
 
+    // Declared before the tree: the node managers hand their last records to it when they are destroyed.
+    std::unique_ptr<TraceWriter> trace;
     BBTree bbTree(manager, solver, config);
 
     if (!options.lpFile.empty()) {
@@ -41,9 +44,11 @@ int originalMain (int argc, char * argv[]) {
         file << manager->PrintLP();
     }
     else {
-        StartStats();
+        trace = std::make_unique<TraceWriter>(options.traceFile);
+        StartTrace(*trace, config, configWarning, manager);
+        globalTimer.Reset();
         bbTree.GO();
-        EndStats();
+        FinishTrace(*trace, bbTree, manager);
         AccumulatedScopedTimer::PrintReport();
         bbTree.Print(options.treeFile, manager->DefaultFilePrefix());
         manager->PrintSolution(options.solutionFile, bbTree.getUpperBound(), bbTree.IsOptimal());
@@ -82,23 +87,28 @@ static void FillDefaultFileNames(CommandLineOptions& options, RGPManager* manage
     std::string prefix = manager->DefaultFilePrefix() + "." + SearchAlgorithmToString(config->branchAndBound.searchAlgorithm);
     if (options.treeFile.empty())     options.treeFile = prefix + ".tree.json";
     if (options.solutionFile.empty()) options.solutionFile = prefix + ".sol.json";
+    if (options.traceFile.empty())    options.traceFile = prefix + ".trace.jsonl";
 }
 
-static void StartStats() {
-	globalTimer.Reset();
-    std::cout << std::string(80, '-') << std::endl;
-    std::cout << "Branch & Bound starting " << std::endl;
-    std::cout << std::string(80, '-') << std::endl;
+// Run-level records before the branch and bound; the root manager then writes the records it buffered.
+static void StartTrace(TraceWriter& trace, const Configuration* config, const std::string& configWarning, RGPManager* manager)
+{
+    trace.Version(VERSION);
+    trace.Config(config->ToJson());
+    if (!configWarning.empty())
+        trace.Warning(configWarning);
+    manager->GetTrace().Attach(&trace, 0);
 }
-static void EndStats() {
-    std::cout << std::fixed << std::setprecision(3);
-    std::cout << std::endl;
-    std::cout << std::string(80, '-') << std::endl;
-    std::cout << "Branch & Bound finish stats" << std::endl;
-    std::cout << "   Execution time: " << globalTimer.ElapsedSeconds()  << std::endl;
-    std::cout << "   CPU time: " << globalTimer.CpuElapsedSeconds() << std::endl;
-    std::cout << std::string(80, '-') << std::endl;
-    std::cout << std::flush;
+
+// Run-level records after the branch and bound.
+static void FinishTrace(TraceWriter& trace, BBTree& bbTree, RGPManager* manager)
+{
+    bool optimal = bbTree.IsOptimal();
+    trace.BranchAndBoundEnd(bbTree.NodesExecuted(), optimal, bbTree.getUpperBound(), bbTree.evaluateLowerBound(0),
+        globalTimer.ElapsedSeconds(), globalTimer.CpuElapsedSeconds());
+    trace.BestSolution(manager->SolutionJson(bbTree.getUpperBound(), optimal, false));
+    trace.Tree(bbTree.TreeJson(manager->DefaultFilePrefix(), false));
+    trace.Profiling(AccumulatedScopedTimer::ReportJson());
 }
 
 // Fills options from argv; false when an option is unknown or lacks its value, or the two files are missing.
@@ -111,6 +121,7 @@ static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options
         else if (arg == "--version") options.version = true;
         else if (arg == "--sol")  { if (!ReadOptionValue(argc, argv, i, options.solutionFile)) return false; }
         else if (arg == "--tree") { if (!ReadOptionValue(argc, argv, i, options.treeFile)) return false; }
+        else if (arg == "--trace") { if (!ReadOptionValue(argc, argv, i, options.traceFile)) return false; }
         else if (arg == "--lp")   { if (!ReadOptionValue(argc, argv, i, options.lpFile)) return false; }
         else if (arg == "--set") {
             std::string assignment;
@@ -148,28 +159,26 @@ static void PrintUsage(const char* program)
     std::cout << program << " InstanceFile ConfigurationFile [options]" << std::endl;
     std::cout << "   --sol <file>          solution file (default: <instance>.<search>.sol.json)" << std::endl;
     std::cout << "   --tree <file>         branch and bound tree file (default: <instance>.<search>.tree.json)" << std::endl;
+    std::cout << "   --trace <file>        execution trace file (default: <instance>.<search>.trace.jsonl)" << std::endl;
     std::cout << "   --lp <file>           writes the linear program to file and exits without solving" << std::endl;
     std::cout << "   --set <key>=<value>   overrides a configuration value, e.g. lagrangian.maxIterations=500; repeatable" << std::endl;
     std::cout << "   --version             prints the version and exits" << std::endl;
     std::cout << "   --help                prints this message and exits" << std::endl;
 }
 
-Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides) {
+// Loads the configuration; on failure warning tells why and the default values are used.
+Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides, std::string& warning) {
 
     Configuration* config = new Configuration();
 
     try {
-        if (!config->Load(configFile, overrides)) {
-            std::cout << "Unable to Parse File: " << configFile << std::endl;
-            std::cout << "Using default values: " << std::endl;
-        }
+        if (!config->Load(configFile, overrides))
+            warning = "Unable to parse file " + configFile + "; using default values";
     }
     catch (const std::exception& e) {
-        std::cout << e.what() << std::endl;
-        std::cout << "Unable to Parse File: " << configFile << std::endl;
-        std::cout << "Using default values: " << std::endl;
+        warning = std::string(e.what()) + ". Unable to parse file " + configFile + "; using default values";
     }
-
-    std::cout << config->Print();
+    if (!warning.empty())
+        std::cout << "Warning: " << warning << std::endl;
     return config;
 }

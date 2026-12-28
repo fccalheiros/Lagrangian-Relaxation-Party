@@ -47,6 +47,7 @@ class RGPManager : public LagrangianManager {
     inline virtual std::string DefaultFilePrefix();
     int getCardinality() const { return _numPoints + 1; };
     virtual void PrintSolution(std::string filename, float bestValue, bool optimal);
+    std::string SolutionJson(float bestValue, bool optimal, bool multiline);
 
   
  protected:
@@ -56,8 +57,8 @@ class RGPManager : public LagrangianManager {
 	virtual void PostProblemCreationPriceOut();
     virtual void CustomProcessing();
     void OnIncumbentImproved(float value) override;
-    // Writes one line per rectangle: "x<name> - x1 y1 x2 y2".
-    void PrintRectangles(std::ostream& out, const std::vector<Variable*>& variables);
+    // Appends one "[id,x1,y1,x2,y2]" array per variable, comma separated.
+    void AppendRectangles(std::ostream& out, const std::vector<Variable*>& variables, bool& first);
     bool VerificaTerminalDentro(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);
     bool VerificaTerminalNoCorner(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);
     bool VerificaSteiners(GridIterator x1, GridIterator y1, GridIterator x2, GridIterator y2);
@@ -66,6 +67,7 @@ class RGPManager : public LagrangianManager {
     void ExtractInstanceNumber(const char* filename);
   
     void PostGenerationConstraintsReduction();
+    void TraceInstancePoints();
 
     void CalculaSegmentos(RGPVariable *var, int px1, int py1, int px2, int py2);
 

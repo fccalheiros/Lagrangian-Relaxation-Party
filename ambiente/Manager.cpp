@@ -215,7 +215,7 @@ void Manager::CommitPriceIn()
         }
     );
 
-    _outputStream << "Commited Price In Variables: " << count << std::endl;
+    _trace.CommitPriceIn(count);
 }
 
 void Manager::CommitPriceOut()
@@ -226,7 +226,7 @@ void Manager::CommitPriceOut()
         }
     );
 
-    _outputStream << "Commited Price Out Variables: " << count << std::endl;
+    _trace.CommitPriceOut(count);
 }
 
 void Manager::MarkVariableForFixing(VariableIterator var)
@@ -298,8 +298,7 @@ void Manager::TestVariableVector()
     int active = 0;
     for (GetActiveVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if ((*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de ativas: ";
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
+            ReportWrongVariable("ativas", *vIt);
             return;
         }
         active++;
@@ -308,8 +307,7 @@ void Manager::TestVariableVector()
     int fixed = 0;
     for (GetZeroFixedVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if (!(*vIt)->IsFixed() || (*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de fixas" << std::endl;
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut() ;
+            ReportWrongVariable("fixas", *vIt);
             return;
         }
         fixed++;
@@ -318,23 +316,21 @@ void Manager::TestVariableVector()
     int pricedout = 0;
     for (GetPricedOutVariablesRange(vIt, vEnd); vIt != vEnd; vIt++) {
         if ((*vIt)->IsFixed() || !(*vIt)->IsPricedOut()) {
-            _outputStream << std::endl << "Achei uma variável errada na zona de priced out" << std::endl;
-            _outputStream << (*vIt)->IsFixed() << " - " << (*vIt)->IsPricedOut();
+            ReportWrongVariable("priced out", *vIt);
             return;
         }
         pricedout++;
     }
-    _outputStream << std::endl << "vector ok. Active: " << active << " Fixed: " << fixed << " PricedOut: " << pricedout << std::endl;
+    std::stringstream message;
+    message << "vector ok. Active: " << active << " Fixed: " << fixed << " PricedOut: " << pricedout;
+    _trace.Message(message.str());
 }
 
-std::string Manager::PrintVariableVector(const std::vector<Variable*>& s)
+void Manager::ReportWrongVariable(const char* range, Variable* var)
 {
-    std::stringstream work;
-
-    for (Variable* var : s) {
-        var->Print(work);
-    }
-    return work.str();
+    std::stringstream message;
+    message << "Achei uma variavel errada na zona de " << range << ": " << var->IsFixed() << " - " << var->IsPricedOut();
+    _trace.Message(message.str());
 }
 
 // =====================================================
@@ -359,7 +355,7 @@ void Manager::MarkConstraintForDeletion(Variable* var) {
         set++;
     }
     _countConstraints = static_cast<int>(_constraints.size() - set);
-    _outputStream << "Restricoes Marcadas: " << set << std::endl;
+    _trace.Message("Restricoes Marcadas: " + std::to_string(set));
 }
 
 void Manager::RemoveConstraint(ConstraintIterator &it) {
@@ -514,15 +510,9 @@ const std::vector<Variable*>& Manager::GetBranchFixedToOne() const
 // Output
 // =====================================================
 
-std::stringstream& Manager::GetOutputStream()
+NodeTrace& Manager::GetTrace()
 {
-    return _outputStream;
-}
-
-void Manager::ClearOutputStream()
-{
-    _outputStream.str("");
-    _outputStream.clear();
+    return _trace;
 }
 
 // =====================================================
@@ -533,7 +523,7 @@ void Manager::RequestFinalization()
 {
     PROFILE_COUNTER("STATS", "FinalizationRequested");
     _finalizationRequested.store(true);
-    _outputStream << "Finalization requested." << std::endl;
+    _trace.FinalizationRequested();
 }
 
 bool Manager::IsFinalizationRequested() const

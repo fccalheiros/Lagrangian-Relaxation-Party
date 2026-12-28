@@ -94,27 +94,36 @@ $outputDir     = Join-Path $root 'output'
 $exePath       = (Resolve-Path $Exe).Path
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-$ansi      = [System.Text.Encoding]::Default
 
-$comparedFiles = @('tree.json', 'solution.json', 'stdout.txt', 'summary.json')
+$comparedFiles = @('tree.json', 'solution.json', 'trace.txt', 'summary.json')
 
-# Returns the lines of a program output file without run-dependent content.
-function Get-NormalizedLines([string]$path) {
-    $result = New-Object System.Collections.Generic.List[string]
-    foreach ($line in [System.IO.File]::ReadAllLines($path, $ansi)) {
-        if ($line -match '={5,} PROFILING ={5,}') { break }
-        if ($line -match '(?i)(execution|cpu|run) time\s*:') { continue }
-        if ($line -match '^Version: ') { continue }
-        $result.Add(($line -replace '\[Thread \d+\] \d{2}:\d{2}:\d{2}\.\d+', '[Thread]'))
+# Returns the trace lines without run-dependent content, grouped by node.
+# Run-level records (no node id) come first. Within a node the order of the file is kept,
+# so parallel runs, which interleave nodes, compare equal to sequential ones.
+function Get-NormalizedTrace([string]$path) {
+    $runLevel = New-Object System.Collections.Generic.List[string]
+    $byNode = New-Object 'System.Collections.Generic.SortedDictionary[int,System.Collections.Generic.List[string]]'
+    foreach ($line in [System.IO.File]::ReadAllLines($path, $utf8NoBom)) {
+        if ($line -match '^\["(vr|pf|tr)",') { continue }
+        if ($line -match '^\["(n|e)",') { $line = $line -replace ',\d+,"[^"]*"\]$', ']' }
+        elseif ($line -match '^\["(ns|be)",') { $line = $line -replace ',[^,]*,[^,]*\]$', ']' }
+
+        if ($line -match '^\["(cf|wn|pb|pt|ec|be|bs)",') { $runLevel.Add($line) }
+        elseif ($line -match '^\[(\d+),' -or $line -match '^\["[a-z0-9]+",(\d+)') {
+            $node = [int]$Matches[1]
+            if (-not $byNode.ContainsKey($node)) { $byNode[$node] = New-Object System.Collections.Generic.List[string] }
+            $byNode[$node].Add($line)
+        }
+        else { $runLevel.Add($line) }
     }
+    $result = New-Object System.Collections.Generic.List[string]
+    $result.AddRange($runLevel)
+    foreach ($lines in $byNode.Values) { $result.AddRange($lines) }
     return ,$result.ToArray()
 }
 
-# Returns the last total time of the given kind printed by the branch and bound, in seconds.
-function Get-TotalSeconds([string]$text, [string]$kind) {
-    $found = [regex]::Matches($text, "(?m)^\s*$kind time:\s*([\d.]+)")
-    if ($found.Count -eq 0) { return $null }
-    return [double]::Parse($found[$found.Count - 1].Groups[1].Value, [System.Globalization.CultureInfo]::InvariantCulture)
+function Get-InvariantDouble([string]$text) {
+    return [double]::Parse($text, [System.Globalization.CultureInfo]::InvariantCulture)
 }
 
 # Short hash of the working tree commit, with '+' when tracked files have uncommitted changes.
@@ -125,36 +134,37 @@ function Get-WorkingTreeCommit {
     return $sha
 }
 
-# Extracts the results of a run from its raw console output.
+# Extracts the results of a run from its trace.
 # The instance and configuration names also label the run in the web viewer.
 # The info block is not compared: it holds the viewer label and run-dependent data.
-function Get-Summary($case, [string]$stdoutPath, [int]$exitCode, [string]$commit) {
-    $text = [System.IO.File]::ReadAllText($stdoutPath, $ansi)
+function Get-Summary($case, [string]$tracePath, [int]$exitCode, [string]$commit) {
+    $text = ''
+    if (Test-Path $tracePath) { $text = [System.IO.File]::ReadAllText($tracePath, $utf8NoBom) }
 
+    # ["be",nodes,optimal,upperBound,lowerBound,seconds,cpuSeconds]
     $status = 'UNKNOWN'
     $value  = $null
-    if ($text -match 'Branch End - Optimality proved : (\S+)') {
-        $status = 'PROVED'
-        $value  = $Matches[1]
+    $nodes  = $null
+    $seconds = $null
+    $cpuSeconds = $null
+    if ($text -match '(?m)^\["be",(\d+),(true|false),([^,]+),[^,]+,([^,]+),([^,\]]+)\]') {
+        $nodes   = [int]$Matches[1]
+        $status  = if ($Matches[2] -eq 'true') { 'PROVED' } else { 'NOT_PROVED' }
+        $value   = $Matches[3]
+        $seconds = Get-InvariantDouble $Matches[4]
+        $cpuSeconds = Get-InvariantDouble $Matches[5]
     }
-    elseif ($text -match 'Branch End - Optimality not proved - Best Bound: (\S+)') {
-        $status = 'NOT_PROVED'
-        $value  = $Matches[1]
-    }
-
-    $nodes = $null
-    if ($text -match 'Number of Nodes: (\d+)') { $nodes = [int]$Matches[1] }
 
     $iterations = $null
-    if ($text -match '(?m)^GLOBAL\s+SolveRelaxation\s+(\d+)') { $iterations = [int]$Matches[1] }
+    if ($text -match '\["GLOBAL","SolveRelaxation",(\d+)') { $iterations = [int]$Matches[1] }
 
     $info = [ordered]@{}
     if ($case.PSObject.Properties['label']) { $info.label = $case.label }
-    $info.executionSeconds = Get-TotalSeconds $text 'Execution'
-    $info.cpuSeconds       = Get-TotalSeconds $text 'CPU'
+    $info.executionSeconds = $seconds
+    $info.cpuSeconds       = $cpuSeconds
     $info.date             = Get-Date -Format 's'
     $info.commit           = $commit
-    if ($text -match '(?m)^Version: (\S+)') { $info.version = $Matches[1] }
+    if ($text -match '(?m)^\["vr","([^"]+)"\]') { $info.version = $Matches[1] }
 
     return [ordered]@{
         instance   = [System.IO.Path]::GetFileNameWithoutExtension($case.instance)
@@ -177,8 +187,8 @@ function Compare-NormalizedFile([string]$referencePath, [string]$actualPath) {
     if (-not (Test-Path $referencePath)) { return 'missing reference' }
     if (-not (Test-Path $actualPath))    { return 'missing output' }
 
-    $expected = Get-NormalizedLines $referencePath
-    $actual   = Get-NormalizedLines $actualPath
+    $expected = [System.IO.File]::ReadAllLines($referencePath, $utf8NoBom)
+    $actual   = [System.IO.File]::ReadAllLines($actualPath, $utf8NoBom)
     $count = [Math]::Min($expected.Length, $actual.Length)
     for ($i = 0; $i -lt $count; $i++) {
         if ($expected[$i] -ne $actual[$i]) { return "line $($i + 1)" }
@@ -257,17 +267,18 @@ function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$c
     $configPath   = Join-Path $configsDir $case.config
     $stdoutRaw    = Join-Path $runDir 'stdout.raw.log'
     $stderrRaw    = Join-Path $runDir 'stderr.raw.log'
+    $trace        = Join-Path $runDir 'trace.jsonl'
 
     $process = Start-Process -FilePath $executable `
-        -ArgumentList @("`"$instancePath`"", "`"$configPath`"", '--sol', 'solution.json', '--tree', 'tree.json') `
+        -ArgumentList @("`"$instancePath`"", "`"$configPath`"", '--sol', 'solution.json', '--tree', 'tree.json', '--trace', 'trace.jsonl') `
         -WorkingDirectory $runDir `
         -RedirectStandardOutput $stdoutRaw `
         -RedirectStandardError $stderrRaw `
         -NoNewWindow -Wait -PassThru
 
-    Write-Lines (Join-Path $runDir 'stdout.txt') (Get-NormalizedLines $stdoutRaw)
+    if (Test-Path $trace) { Write-Lines (Join-Path $runDir 'trace.txt') (Get-NormalizedTrace $trace) }
 
-    $summary = Get-Summary $case $stdoutRaw $process.ExitCode $commit
+    $summary = Get-Summary $case $trace $process.ExitCode $commit
     Write-Lines (Join-Path $runDir 'summary.json') @(($summary | ConvertTo-Json))
 
     return [pscustomobject]@{ RunDir = $runDir; Summary = $summary }
@@ -406,8 +417,8 @@ try {
                 $failed = $true
             }
         }
-        # The normalized console output is only needed for the comparison; stdout.raw.log keeps everything.
-        Remove-Item (Join-Path $run.RunDir 'stdout.txt') -ErrorAction SilentlyContinue
+        # The normalized trace is only needed for the comparison; trace.jsonl keeps everything.
+        Remove-Item (Join-Path $run.RunDir 'trace.txt') -ErrorAction SilentlyContinue
 
         $s = $run.Summary
         $rows += [pscustomobject]@{

@@ -59,6 +59,7 @@ class Solver {
   virtual Solver* getNew() { return new Solver(_config); }
 
   inline double TotalRunTime() const { return _timer.ElapsedSeconds(); }
+  inline double TotalCpuTime() const { return _timer.CpuElapsedSeconds(); }
 
 };
 #endif

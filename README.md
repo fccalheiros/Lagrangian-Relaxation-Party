@@ -29,6 +29,7 @@ Here you have some links to my work. Unfortunately, my master's thesis is writte
 |---|---|
 | `--sol <file>` | Solution file. Default: `<instance>.<search>.sol.json` |
 | `--tree <file>` | Branch & Bound tree file. Default: `<instance>.<search>.tree.json` |
+| `--trace <file>` | Execution trace file. Default: `<instance>.<search>.trace.jsonl` |
 | `--lp <file>` | Writes the linear program to the file and exits without solving |
 | `--set <key>=<value>` | Overrides a configuration value; repeatable. E.g. `--set lagrangian.maxIterations=500` |
 | `--version` | Prints the version and exits |
@@ -38,6 +39,6 @@ Instances are in `Instances/`; configuration parameters are described in [Config
 
 ## Output
 
-The execution log goes to the console. The solution and the Branch & Bound tree are written as JSON files, described in [Output Files](OUTPUT.md).
+The console shows a short summary of the run. The complete execution trace, the solution and the Branch & Bound tree are written to files, described in [Output Files](OUTPUT.md).
   
 One more important information. Although this code was originally written in C++ using [Standard Template Library](https://en.wikipedia.org/wiki/Standard_Template_Library) in an old version of [emacs editor](https://www.gnu.org/software/emacs/) in the late 90s, it was adapted to run in Microsoft Visual Studio 2022:tm:.

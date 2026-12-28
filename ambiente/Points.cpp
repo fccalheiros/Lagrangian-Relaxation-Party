@@ -122,30 +122,4 @@ void Points::FinalizaGrid(int inix, int fimx, int iniy, int fimy) {
 
 }
 
-std::string Points::Print() {
-
-    std::stringstream work;
-
-    work << "Points " << std::endl;
-
-    PointsIterator it = _px.begin();
-    for (; it != _px.end(); it++) {
-        work << (*it).first << " " << (*it).second << std::endl;
-    }
-    work << "X Grid" << std::endl;
-
-    GridIterator it2 = _gridX.begin();
-    for (; it2 != _gridX.end(); it2++)
-        work << *it2 << " ";
-    work << std::endl;
-
-    work<< "Y Grid" << std::endl;
-    it2 = _gridY.begin();
-    for (; it2 != _gridY.end(); it2++)
-        work << *it2 << " ";
-    work << std::endl;
-
-    return work.str();
-}
-
 

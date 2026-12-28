@@ -47,7 +47,6 @@ public:
     virtual Variable* CopyAndClean(Variable* v);
 
     // Writes a one-line description of the variable.
-    virtual void Print(std::ostream& out) const;
 
     int getName() const {
         return _name;

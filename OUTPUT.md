@@ -1,6 +1,6 @@
 # Output Files
 
-Besides the execution log on the console, each run writes two JSON files. Their names are given by `--sol` and `--tree`; by default they are `<instance>.<search>.sol.json` and `<instance>.<search>.tree.json`.
+Besides a short summary on the console, each run writes three files. Their names are given by `--sol`, `--tree` and `--trace`; by default they are `<instance>.<search>.sol.json`, `<instance>.<search>.tree.json` and `<instance>.<search>.trace.jsonl`.
 
 ## Solution
 
@@ -63,4 +63,66 @@ One line per node, ordered by id.
 | state | `EXECUTED`, or `PRUNED` for a node pruned before it ran |
 | runTime | Node run time, in seconds |
 
-The number of nodes reported in the log counts only executed nodes; the tree also lists the pruned ones.
+The number of nodes reported in the trace counts only executed nodes; the tree also lists the pruned ones.
+
+## Execution Trace
+
+Everything the run did, written for programs rather than people: [JSON Lines](https://jsonlines.org/), one record per line, each an array of positional fields. The first field is the record type, except for iteration rows, which start with the node number. All records of a node carry its number, so the nodes of a parallel run, which interleave in the file, can be told apart. Fields that change from run to run (thread, clock time, seconds) come last in their records.
+
+```
+["vr","3.0.0"]
+["cf",{"lagrangian":{"solver":"RGP","maxIterations":800, ... }}]
+["pb",20,20,17,11131,9075,4075,4075,324,62648]
+["n",0,null,null,null,null,0,31108,"19:01:39.410"]
+["s",0,0,1.07361e+09,-1.07361e+09,2,0,4075,4075]
+[0,0,0,94,4,[0,450,3882]]
+["ic",0,0,450,[[1436,4,8,5,9],[3322,12,13,13,14], ... ]]
+[0,1,10.3006,113.168,10,[0,436,3792]]
+["e",0,398,394.831,false,31108,"19:01:39.641"]
+["be",5,true,398,398.194,0.489792,0.49]
+```
+
+### Run
+
+| Record | Fields |
+|------------|------------|
+| `vr` | Program version |
+| `cf` | Effective configuration, in the layout of the configuration file |
+| `wn` | Warning text |
+| `pb` | Problem size: grid width, grid height, points, original variables, variables after the first and second reductions, starting variables, constraints, non-zero coefficients |
+| `pt` | Instance points as `[x, y]`, grid lines on x, grid lines on y |
+| `ec` | Constraints eliminated after generation, as `[index, x, y]` |
+| `be` | Branch & Bound end: executed nodes, optimal, upper bound, lower bound, seconds, CPU seconds |
+| `bs` | Best solution, the [solution](#solution) object on one line |
+| `tr` | Tree, the [tree](#branch--bound-tree) object on one line |
+| `pf` | Profiling, as `[context, section, calls, counter, total ms, average ms, CPU seconds, percent]` |
+
+### Node
+
+| Record | Fields |
+|------------|------------|
+| `n` | Node start: node, father, branch variable of the father, its cost, value given to it, initial cost, thread, time. The root has nulls for the four branch fields |
+| `e` | Node end: node, upper bound, lower bound, optimal, thread, time |
+| `ns` | Node solver statistics: node, iterations, upper bound, lower bound, optimal, cuts found, inserted, removed and left at the end, value gate passes, gap gate passes, maximum fixed ratio, seconds, CPU seconds |
+| `rs` | Relaxed solution at the node end: node, variables as `[id, cost, lagrangian cost]` |
+| `is` | Incumbent of the node at its end: node, variables as `[id, cost, lagrangian cost]` |
+
+### Iteration
+
+An iteration row is `[node, iteration, multiplier sum, relaxed value, cuts, heuristic]`. The heuristic field is `[uncovered, cost, position]`: constraints left uncovered (0 when it found a solution), the cost reached, and how many variables it scanned in the sorted order. When the heuristic ended exactly as in its previous call in the same node, the field is `1`. It is absent when the heuristic did not run.
+
+The remaining records also carry the iteration number after the node.
+
+| Record | Fields |
+|------------|------------|
+| `s` | State, written only when a value changes: upper bound, lower bound, alpha, fixed variables, active variables, total variables |
+| `f` | Fixing: variables fixed, variables considered. Without fields, fixing stopped before considering variables |
+| `d2` | Dif2 test: variable, bound with it, selected count, relaxed value |
+| `k` | Cuts left after a reduction |
+| `ci` | Price-in commit: variables priced in, and each as `[id, cost, lagrangian cost]` |
+| `co` | Price-out commit: variables priced out |
+| `rm` | Lagrangian multipliers reset after pricing |
+| `ic` | New incumbent: value, variables as `[id, x1, y1, x2, y2]`, including those fixed to 1 on the path from the root |
+| `fr` | Finalization requested by another node |
+| `lp` | Reduced linear program written: file name |
+| `ms` | Free text message |

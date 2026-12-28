@@ -10,6 +10,7 @@
 #include "Variable.h"
 #include "PartitionedVector.h"
 #include "ParallelSort.h"
+#include "TraceWriter.h"
 
 class Solver;
 class Configuration;
@@ -51,7 +52,7 @@ protected:
 
     std::atomic<bool> _finalizationRequested;
 
-    std::stringstream _outputStream;
+    NodeTrace _trace;
 
     std::vector<Variable*> _incumbentSolution;
 
@@ -192,8 +193,8 @@ public:
     void GetPricedOutVariablesRange(VariableIterator& begin, VariableIterator& end);
 
     void TestVariableVector();
+    void ReportWrongVariable(const char* range, Variable* var);
 
-    std::string PrintVariableVector(const std::vector<Variable*>& s);
 
     // =====================================================
     // Variable sorting utilities
@@ -335,9 +336,7 @@ public:
     // Output
     // =====================================================
 
-    std::stringstream& GetOutputStream();
-
-    void ClearOutputStream();
+    NodeTrace& GetTrace();
 
     // =====================================================
     // Finalization
