@@ -27,6 +27,7 @@
     { "name": "w100h100n75i15__large_threads", "instance": "w100h100n75i15.pt", "config": "large_threads.json", "label": "w100h100n75i15 · large_threads" },
     { "name": "w100h100n80i20__large_threads", "instance": "w100h100n80i20.pt", "config": "large_threads.json", "label": "w100h100n80i20 · large_threads" },
     { "name": "w100h100n85i5__large_threads",  "instance": "w100h100n85i5.pt",  "config": "large_threads.json", "label": "w100h100n85i5 · large_threads" },
-    { "name": "w100h100n90i10__large_threads", "instance": "w100h100n90i10.pt", "config": "large_threads.json", "label": "w100h100n90i10 · large_threads" }
+    { "name": "w100h100n90i10__large_threads", "instance": "w100h100n90i10.pt", "config": "large_threads.json", "label": "w100h100n90i10 · large_threads" },
+    { "name": "w100h100n90i10__large_pricing", "instance": "w100h100n90i10.pt", "config": "large_pricing.json", "label": "w100h100n90i10 · large_pricing" }
   ]
 }

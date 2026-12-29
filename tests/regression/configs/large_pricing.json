@@ -1,7 +1,7 @@
 {
   "lagrangian": {
     "solver": "RGP",
-    "maxIterations": 8000,
+    "maxIterations": 10000,
     "initialAlpha": 2,
     "changeAlphaIterations": 300,
     "stopGap": 2,
@@ -12,10 +12,12 @@
     }
   },
   "columnGeneration": {
-    "pricingFrequency": 150,
+    "pricingFrequency": 100,
     "priceOutRatio": 0,
-    "priceOutCutoff": 50,
-    "priceInMarginRatio": 0.25
+    "priceOutStrategy": "COST_PER_CONSTRAINT",
+    "priceOutCutoff": 0.75,
+    "priceInMarginRatio": 0,
+    "keepPricedOutInChildren": true
   },
   "branchAndBound": {
     "searchAlgorithm": "BFS",
