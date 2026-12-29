@@ -119,7 +119,8 @@ The remaining records also carry the iteration number after the node.
 | `f` | Fixing: variables fixed, variables considered. Without fields, fixing stopped before considering variables |
 | `d2` | Dif2 test: variable, bound with it, selected count, relaxed value |
 | `k` | Cuts left after a reduction |
-| `ci` | Price-in commit: variables priced in, and each as `[id, cost, lagrangian cost]` |
+| `ci` | Price-in commit: variables priced in, entry limit of the pricing (null when the solver gives none), and each variable as `[id, cost, lagrangian cost]` |
+| `pw` | Watched variables (`--watch`) still priced out at a pricing: entry limit, and each as `[id, lagrangian cost]`. A variable enters when its lagrangian cost is below the limit |
 | `co` | Price-out commit: variables priced out |
 | `rm` | Lagrangian multipliers reset after pricing |
 | `ic` | New incumbent: value, variables as `[id, x1, y1, x2, y2]`, including those fixed to 1 on the path from the root |

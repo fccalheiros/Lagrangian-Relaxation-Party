@@ -86,6 +86,9 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 		// Columns between limit and entryLimit do not change the relaxed solution, they only enrich the restricted problem.
 		float averageCost = relaxed.empty() ? 0.0f : relaxedCostSum / relaxed.size();
 		float entryLimit = limit + static_cast<float>(_config->columnGeneration.priceInMarginRatio) * averageCost;
+		NodeTrace& trace = _manager->GetTrace();
+		trace.PricingLimit(entryLimit);
+		bool watching = trace.IsWatching();
 
 		for (; vIt != vLast; ++vIt) {
 
@@ -96,13 +99,16 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 				var->_lagrangianCost -= var->_constraints[i]->_lagrangian;
 			}
 
+			if (watching && trace.IsWatched(var->getName()))
+				trace.WatchedVariable(var->getName(), var->_lagrangianCost);
+
 			if (var->_lagrangianCost < bestRC) {
 				bestRC = var->_lagrangianCost;
 				bestVar = vIt;
 			}
 
 			if (var->_lagrangianCost < entryLimit - _config->numerical.epsilon) {
-				_manager->GetTrace().PricedIn(var->getName(), var->getCost(), var->_lagrangianCost);
+				trace.PricedIn(var->getName(), var->getCost(), var->_lagrangianCost);
 				var->logicalPriceIn();
 				isAnyVariablePricedIn = true;
 			}
@@ -114,6 +120,8 @@ bool RGPLagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newL
 				std::push_heap(cheapest.begin(), cheapest.end(), CompareLagrangian<Variable*>());
 			}
 		}
+
+		trace.CommitPriceWatch();
 
 		if (!isAnyVariablePricedIn && _manager->OptimalFound()) {
 			if (bestRC < limit && bestVar != vLast) {

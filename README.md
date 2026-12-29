@@ -31,6 +31,7 @@ Here you have some links to my work. Unfortunately, my master's thesis is writte
 | `--tree <file>` | Branch & Bound tree file. Default: `<instance>.<search>.tree.json` |
 | `--trace <file>` | Execution trace file. Default: `<instance>.<search>.trace.jsonl` |
 | `--lp <file>` | Writes the linear program to the file and exits without solving |
+| `--watch <ids>` | Records in the trace the lagrangian cost of these variables at each pricing while they are priced out, e.g. `157491,222621` |
 | `--set <key>=<value>` | Overrides a configuration value; repeatable. E.g. `--set lagrangian.maxIterations=500` |
 | `--version` | Prints the version and exits |
 | `--help` | Prints the usage and exits |

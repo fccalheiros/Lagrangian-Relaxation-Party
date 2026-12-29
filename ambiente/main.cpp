@@ -10,7 +10,7 @@
 #include <cctype>
 
 // Major 1: master's thesis; 2: branch and bound; 3: current work. Raised by hand before each commit.
-static const char* VERSION = "3.1.0";
+static const char* VERSION = "3.2.0";
 
 Timer globalTimer;
 
@@ -45,6 +45,7 @@ int originalMain (int argc, char * argv[]) {
     }
     else {
         trace = std::make_unique<TraceWriter>(options.traceFile);
+        trace->SetWatchList(options.watchList);
         StartTrace(*trace, config, configWarning, manager);
         globalTimer.Reset();
         bbTree.GO();
@@ -123,6 +124,10 @@ static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options
         else if (arg == "--tree") { if (!ReadOptionValue(argc, argv, i, options.treeFile)) return false; }
         else if (arg == "--trace") { if (!ReadOptionValue(argc, argv, i, options.traceFile)) return false; }
         else if (arg == "--lp")   { if (!ReadOptionValue(argc, argv, i, options.lpFile)) return false; }
+        else if (arg == "--watch") {
+            std::string list;
+            if (!ReadOptionValue(argc, argv, i, list) || !ParseVariableList(list, options.watchList)) return false;
+        }
         else if (arg == "--set") {
             std::string assignment;
             if (!ReadOptionValue(argc, argv, i, assignment)) return false;
@@ -139,6 +144,21 @@ static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options
     if (positional.size() != 2) return false;
     options.instanceFile = positional[0];
     options.configFile = positional[1];
+    return true;
+}
+
+// Reads comma-separated variable ids; false when one is not a number.
+static bool ParseVariableList(const std::string& text, std::vector<int>& variables)
+{
+    std::stringstream stream(text);
+    std::string item;
+    while (std::getline(stream, item, ',')) {
+        if (item.empty() || item.find_first_not_of("0123456789") != std::string::npos) {
+            std::cout << "Invalid variable id in --watch: " << item << std::endl;
+            return false;
+        }
+        variables.push_back(std::stoi(item));
+    }
     return true;
 }
 
@@ -161,6 +181,7 @@ static void PrintUsage(const char* program)
     std::cout << "   --tree <file>         branch and bound tree file (default: <instance>.<search>.tree.json)" << std::endl;
     std::cout << "   --trace <file>        execution trace file (default: <instance>.<search>.trace.jsonl)" << std::endl;
     std::cout << "   --lp <file>           writes the linear program to file and exits without solving" << std::endl;
+    std::cout << "   --watch <ids>         records the lagrangian cost of these variables at each pricing, e.g. 157491,222621" << std::endl;
     std::cout << "   --set <key>=<value>   overrides a configuration value, e.g. lagrangian.maxIterations=500; repeatable" << std::endl;
     std::cout << "   --version             prints the version and exits" << std::endl;
     std::cout << "   --help                prints this message and exits" << std::endl;

@@ -7,6 +7,7 @@
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 class Variable;
@@ -33,11 +34,18 @@ public:
     void Tree(const std::string& json);
     void Profiling(const std::string& rows);
 
+    // Variables whose lagrangian cost is recorded at each pricing while they are priced out.
+    // Set before the nodes run and only read afterwards, so it needs no lock.
+    void SetWatchList(const std::vector<int>& variables);
+    bool IsWatching() const { return !_watched.empty(); }
+    bool IsWatched(int variable) const { return _watched.count(variable) > 0; }
+
     static std::string Quote(const std::string& text);
 
 private:
     std::ofstream _file;
     std::mutex _mutex;
+    std::unordered_set<int> _watched;
 };
 
 // Trace records of one node. Records are buffered and handed to the TraceWriter in blocks:
@@ -83,6 +91,13 @@ public:
     void FixingStopped();
     void Dif2(int variable, float bound, int selected, float relaxedValue);
     void CutsAfterReduction(size_t count);
+    // Pricing: the entry limit goes with the price-in and price-watch records of the same pricing.
+    void PricingLimit(float limit);
+    bool IsWatching() const { return _writer != nullptr && _writer->IsWatching(); }
+    bool IsWatched(int variable) const { return _writer != nullptr && _writer->IsWatched(variable); }
+    void WatchedVariable(int variable, float lagrangianCost);
+    // Writes the costs of the watched variables of this pricing, when there are any.
+    void CommitPriceWatch();
     void PricedIn(int variable, float cost, float lagrangianCost);
     void CommitPriceIn(size_t count);
     void CommitPriceOut(size_t count);
@@ -126,6 +141,9 @@ private:
     long _heuristicPosition = 0;
 
     std::string _pricedIn;
+    std::string _watchedCosts;
+    bool _hasPricingLimit = false;
+    float _pricingLimit = 0.0f;
 };
 
 #endif

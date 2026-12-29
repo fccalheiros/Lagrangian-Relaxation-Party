@@ -24,6 +24,7 @@ struct CommandLineOptions {
     std::string traceFile;
     std::string lpFile;
     std::vector<std::string> overrides;
+    std::vector<int> watchList;
     bool help = false;
     bool version = false;
 };
@@ -34,6 +35,7 @@ static void FinishTrace(TraceWriter& trace, BBTree& bbTree, RGPManager* manager)
 static bool ReadCommandLine(int argc, char* argv[], CommandLineOptions& options, int& exitCode);
 static void FillDefaultFileNames(CommandLineOptions& options, RGPManager* manager, const Configuration* config);
 static bool ParseCommandLine(int argc, char* argv[], CommandLineOptions& options);
+static bool ParseVariableList(const std::string& text, std::vector<int>& variables);
 static bool ReadOptionValue(int argc, char* argv[], int& index, std::string& value);
 static void PrintUsage(const char* program);
 Configuration* LoadConfig(const std::string& configFile, const std::vector<std::string>& overrides, std::string& warning);

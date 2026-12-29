@@ -21,6 +21,12 @@ bool TraceWriter::IsOpen() const
     return _file.is_open();
 }
 
+void TraceWriter::SetWatchList(const std::vector<int>& variables)
+{
+    _watched.clear();
+    _watched.insert(variables.begin(), variables.end());
+}
+
 void TraceWriter::Write(const std::string& lines)
 {
     std::lock_guard<std::mutex> lock(_mutex);
@@ -339,12 +345,46 @@ void NodeTrace::PricedIn(int variable, float cost, float lagrangianCost)
     _pricedIn += entry.str();
 }
 
+void NodeTrace::PricingLimit(float limit)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    _hasPricingLimit = true;
+    _pricingLimit = limit;
+}
+
+void NodeTrace::WatchedVariable(int variable, float lagrangianCost)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    std::ostringstream entry;
+    entry << (_watchedCosts.empty() ? "" : ",") << "[" << variable << "," << lagrangianCost << "]";
+    _watchedCosts += entry.str();
+}
+
+void NodeTrace::CommitPriceWatch()
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    if (_watchedCosts.empty())
+        return;
+    BeginEvent("pw");
+    _buffer << ",";
+    if (_hasPricingLimit) _buffer << _pricingLimit;
+    else                  _buffer << "null";
+    _buffer << ",[" << _watchedCosts << "]";
+    _watchedCosts.clear();
+    EndRecord();
+}
+
+// The limit is null when the solver did not report one.
 void NodeTrace::CommitPriceIn(size_t count)
 {
     std::lock_guard<std::mutex> lock(_mutex);
     BeginEvent("ci");
-    _buffer << "," << count << ",[" << _pricedIn << "]";
+    _buffer << "," << count << ",";
+    if (_hasPricingLimit) _buffer << _pricingLimit;
+    else                  _buffer << "null";
+    _buffer << ",[" << _pricedIn << "]";
     _pricedIn.clear();
+    _hasPricingLimit = false;
     EndRecord();
 }
 

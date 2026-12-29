@@ -498,10 +498,15 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
             relaxedCostSum += var->getCost();
         float averageCost = relaxed.empty() ? 0.0f : relaxedCostSum / relaxed.size();
         float entryLimit = static_cast<float>(_config->columnGeneration.priceInMarginRatio) * averageCost;
+        NodeTrace& trace = _manager->GetTrace();
+        trace.PricingLimit(entryLimit);
+        bool watching = trace.IsWatching();
 
         // Columns inside the margin enter the restricted problem; only those with negative cost join the relaxed solution.
         for ( ; vFirst != vLast; vFirst++) {
             float lagrangianCost = (*vFirst)->getLagrangianCost();
+            if (watching && trace.IsWatched((*vFirst)->getName()))
+                trace.WatchedVariable((*vFirst)->getName(), lagrangianCost);
             if (lagrangianCost < entryLimit - _config->numerical.epsilon) {
 				_manager->MarkVariableForPriceIn(vFirst);
 				if (lagrangianCost < -_config->numerical.epsilon)
@@ -509,6 +514,7 @@ bool LagrangianRelaxation::ColumnGeneration(VariableSet& relaxed, float& newLowe
 				isAnyVariablePricedIn = true;
             }
 		}   
+        trace.CommitPriceWatch();
         if (isAnyVariablePricedIn) {
             _manager->CommitPriceIn();
             newLowerBound = _somaMultiplicadores + InitialCost;
