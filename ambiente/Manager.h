@@ -322,6 +322,10 @@ public:
     // Appends a copy of the variable to the incumbent.
     void AddToIncumbent(Variable* var);
 
+    // Gives the incumbent copies the current lagrangian cost of their variables in this node;
+    // NaN for a variable that is not in the node, such as one fixed to 1 on the path.
+    void RefreshIncumbentLagrangianCosts();
+
     std::vector<Variable*>& GetIncumbentSolution();
 
     // Replaces the variables fixed to one on the path with copies of the given ones.

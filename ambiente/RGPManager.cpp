@@ -459,6 +459,7 @@ void RGPManager::OnIncumbentImproved(float value) {
 
 void RGPManager::FinalStats() {
     LagrangianManager::FinalStats();
+    RefreshIncumbentLagrangianCosts();
     _trace.Variables("is", _incumbentSolution);
 }
 

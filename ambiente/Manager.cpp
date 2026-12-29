@@ -3,6 +3,9 @@
 #include "Solver.h"
 #include "Configuration.h"
 #include "Time.h"
+
+#include <limits>
+#include <unordered_map>
 #include "Variable.h"
 #include "Constraint.h"
 #include <functional>
@@ -477,6 +480,38 @@ void Manager::StoreIncumbent(const std::vector<Variable*>& solution)
 void Manager::AddToIncumbent(Variable* var)
 {
     _incumbentSolution.push_back(var->CopyAndClean(NULL));
+}
+
+void Manager::RefreshIncumbentLagrangianCosts()
+{
+    std::unordered_map<int, Variable*> copies;
+    for (Variable* copy : _incumbentSolution) {
+        copy->_lagrangianCost = std::numeric_limits<float>::quiet_NaN();
+        copies[copy->getName()] = copy;
+    }
+
+    VariableIterator it, last;
+    for (GetActiveVariablesRange(it, last); it != last; it++) {
+        auto found = copies.find((*it)->getName());
+        if (found != copies.end())
+            found->second->_lagrangianCost = (*it)->getLagrangianCost();
+    }
+
+    // The costs of inactive variables are out of date: recomputed from the constraint multipliers,
+    // as the pricing does, so cut multipliers are left out.
+    for (int range = 0; range < 2; range++) {
+        if (range == 0) GetZeroFixedVariablesRange(it, last);
+        else            GetPricedOutVariablesRange(it, last);
+        for (; it != last; it++) {
+            auto found = copies.find((*it)->getName());
+            if (found == copies.end())
+                continue;
+            float lagrangianCost = (*it)->getCost();
+            for (int i = 0; i < (*it)->getCoveredConstraints(); i++)
+                lagrangianCost -= (*it)->_constraints[i]->_lagrangian;
+            found->second->_lagrangianCost = lagrangianCost;
+        }
+    }
 }
 
 std::vector<Variable*>& Manager::GetIncumbentSolution()

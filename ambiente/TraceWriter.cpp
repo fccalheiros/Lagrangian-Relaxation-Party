@@ -1,5 +1,6 @@
 #include "TraceWriter.h"
 
+#include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <thread>
@@ -243,8 +244,10 @@ void NodeTrace::Variables(const char* type, const std::vector<Variable*>& variab
     std::lock_guard<std::mutex> lock(_mutex);
     _buffer << "[\"" << type << "\"," << _node << ",[";
     for (size_t i = 0; i < variables.size(); i++) {
-        _buffer << (i > 0 ? "," : "") << "[" << variables[i]->getName() << "," << variables[i]->getCost() << ","
-                << variables[i]->getLagrangianCost() << "]";
+        _buffer << (i > 0 ? "," : "") << "[" << variables[i]->getName() << "," << variables[i]->getCost() << ",";
+        if (std::isnan(variables[i]->getLagrangianCost())) _buffer << "null";
+        else                                               _buffer << variables[i]->getLagrangianCost();
+        _buffer << "]";
     }
     _buffer << "]";
     EndRecord();
