@@ -54,6 +54,8 @@ protected:
 
 	Variable* ChooseBranchVariableLowLagrangian();
 	Variable* ChooseBranchVariableHighIncumbentCost();
+	// Copy of a node variable chosen for branching; keeps its lagrangian cost, which the child priority uses.
+	Variable* CopyBranchVariable(Variable* var);
 	
 	virtual void AddToHeuristicSolution(VariableSet & solution, Variable *var);
 	virtual void ClearHeuristicSolution(VariableSet& solution);

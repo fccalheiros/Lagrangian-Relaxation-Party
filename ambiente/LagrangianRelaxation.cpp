@@ -565,8 +565,14 @@ Variable* LagrangianRelaxation::ChooseBranchVariableLowLagrangian() {
     assert(vIt != vEnd);
 
     VariableIterator vSelected = std::min_element(vIt, vEnd, CompareLagrangian<Variable*>());
-    return (*vSelected)->CopyAndClean(NULL);
+    return CopyBranchVariable(*vSelected);
 
+}
+
+Variable* LagrangianRelaxation::CopyBranchVariable(Variable* var) {
+    Variable* copy = var->CopyAndClean(NULL);
+    copy->_lagrangianCost = var->getLagrangianCost();
+    return copy;
 }
 Variable* LagrangianRelaxation::ChooseBranchVariableHighIncumbentCost() {
 
@@ -585,7 +591,7 @@ Variable* LagrangianRelaxation::ChooseBranchVariableHighIncumbentCost() {
             _manager->GetActiveVariablesRange(vItAll, vEndAll);
             for (; vItAll != vEndAll; vItAll++) {
                 if ((*vIt)->_name == (*vItAll)->_name)
-                    return (*vIt)->CopyAndClean(NULL);
+                    return CopyBranchVariable(*vItAll);
             }
         }
 
