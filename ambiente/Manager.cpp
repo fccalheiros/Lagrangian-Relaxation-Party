@@ -435,10 +435,13 @@ void Manager::InsertCut(Constraint *constraint) {
     ConstraintIterator begin;
     ConstraintIterator end;
     _cutsFound++;
+    constraint->ComputeKey();
 
     for (GetCutsRange(begin, end); begin != end; begin++) {
-        if ( (*begin)->Compare(constraint) )
-            return; 
+        if ( (*begin)->Compare(constraint) ) {
+            delete constraint;
+            return;
+        }
     }
 
     constraint->SortVariablesByName();

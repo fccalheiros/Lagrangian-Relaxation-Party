@@ -639,6 +639,7 @@ void LagrangianManager::CleanUpProblem() {
             }
             else if (!finish) vItFim--;
         }
+        constraint->ComputeKey();
         cIt++;      
     }
 

@@ -29,7 +29,7 @@ protected:
 	ConstraintSign _sense;
 	bool _deleted;
 	bool _covered;
-	int _key;
+	unsigned int _key;
 
 
 public:
@@ -62,7 +62,9 @@ public:
 	float getRHS() const  { return _rhs; }
 	ConstraintSign  getDirection()  const { return _sense; }
 	float getLagrangian() const { return _lagrangian; }
-	int getKey() const { return _key; }
+	unsigned int getKey() const { return _key; }
+	// Sum of the variable names: a cheap filter before comparing two cuts.
+	void ComputeKey();
 
 	void setRHS(float rhs) { _rhs = rhs; }
 	bool setDirection(ConstraintSign dir);

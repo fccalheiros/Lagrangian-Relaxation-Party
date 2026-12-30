@@ -90,7 +90,6 @@ void Constraint::CleanUpConstraint() {
 
 
 void Constraint::InsertVariable(Variable* var, float coef) {
-    _key += var->_name;
     size_t i = _variables.size();
     size_t j = _variables.capacity();
     if (i == j) {
@@ -101,8 +100,13 @@ void Constraint::InsertVariable(Variable* var, float coef) {
 }
 
 void Constraint::RemoveVariable(VariableIterator & it) {
-    //_key -= (*it)->_name;
     _variables.erase(it);
+}
+
+void Constraint::ComputeKey() {
+    _key = 0;
+    for (Variable* var : _variables)
+        _key += static_cast<unsigned int>(var->_name);
 }
 
 bool Constraint::Compare(Constraint* other) {
