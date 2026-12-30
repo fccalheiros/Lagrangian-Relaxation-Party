@@ -13,7 +13,6 @@
   },
   "columnGeneration": {
     "pricingFrequency": 75,
-    "priceOutRatio": 0,
     "priceOutStrategy": "COST_PER_CONSTRAINT",
     "priceOutCutoff": 1.55,
     "keepPricedOutInChildren": true

@@ -13,7 +13,6 @@
   },
   "columnGeneration": {
     "pricingFrequency": 100,
-    "priceOutRatio": 0,
     "priceOutStrategy": "COST_PER_CONSTRAINT",
     "priceOutCutoff": 0.75,
     "priceInMarginRatio": 0,

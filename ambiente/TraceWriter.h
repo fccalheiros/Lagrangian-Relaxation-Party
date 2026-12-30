@@ -114,7 +114,7 @@ private:
     void FlushIfFull();
     void FlushLocked();
 
-    static const size_t FLUSH_SIZE = 64 * 1024;
+    static const size_t FLUSH_SIZE = 4 * 1024;
 
     std::mutex _mutex;
     TraceWriter* _writer = nullptr;

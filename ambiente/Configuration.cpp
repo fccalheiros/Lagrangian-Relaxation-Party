@@ -196,11 +196,10 @@ bool Configuration::Load(const std::string& fileName, const std::vector<std::str
         if (j.contains("columnGeneration"))
         {
             const json& cg = j["columnGeneration"];
-            if (!HasOnlyKeys(cg, { "pricingFrequency", "priceOutRatio", "priceOutStrategy", "priceOutCutoff", "priceInMarginRatio", "keepPricedOutInChildren" }))
+            if (!HasOnlyKeys(cg, { "pricingFrequency", "priceOutStrategy", "priceOutCutoff", "priceInMarginRatio", "keepPricedOutInChildren" }))
                 return false;
 
             columnGeneration.pricingFrequency = cg.value("pricingFrequency", columnGeneration.pricingFrequency);
-            columnGeneration.priceOutRatio = cg.value("priceOutRatio", columnGeneration.priceOutRatio);
             columnGeneration.priceOutCutoff = cg.value("priceOutCutoff", columnGeneration.priceOutCutoff);
             columnGeneration.priceInMarginRatio = cg.value("priceInMarginRatio", columnGeneration.priceInMarginRatio);
             columnGeneration.keepPricedOutInChildren = cg.value("keepPricedOutInChildren", columnGeneration.keepPricedOutInChildren);
@@ -299,7 +298,6 @@ std::string Configuration::ToJson() const
     j["lagrangian"]["restart"]["iterations"] = lagrangian.restart.iterations;
 
     j["columnGeneration"]["pricingFrequency"] = columnGeneration.pricingFrequency;
-    j["columnGeneration"]["priceOutRatio"] = columnGeneration.priceOutRatio;
     j["columnGeneration"]["priceOutStrategy"] = PriceOutStrategyToString(columnGeneration.priceOutStrategy);
     j["columnGeneration"]["priceOutCutoff"] = columnGeneration.priceOutCutoff;
     j["columnGeneration"]["priceInMarginRatio"] = columnGeneration.priceInMarginRatio;

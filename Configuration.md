@@ -28,7 +28,6 @@ Parameters related to column generation and pricing.
 | Parameter | Description |
 |------------|------------|
 | pricingFrequency | Number of iterations between pricing executions. |
-| priceOutRatio | Price-out ratio |
 | priceOutStrategy | Criterion of the initial price-out (RGP problems): `ABSOLUTE_COST` (default) prices out variables whose cost exceeds `priceOutCutoff`; `COST_PER_CONSTRAINT` prices out variables whose cost divided by the number of covered constraints exceeds `priceOutCutoff`. |
 | priceOutCutoff | Cutoff of the initial price-out; its scale depends on `priceOutStrategy`. |
 | priceInMarginRatio | Extra price-in margin above the entry limit, as a fraction of the average cost of the relaxed solution variables. Columns inside the margin enter the restricted problem but not the relaxed solution. Default 0. |

@@ -13,7 +13,6 @@
   },
   "columnGeneration": {
     "pricingFrequency": 75,
-    "priceOutRatio": 0,
     "priceOutCutoff": 20
   },
   "branchAndBound": {

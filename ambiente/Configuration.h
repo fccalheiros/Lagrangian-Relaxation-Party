@@ -68,7 +68,6 @@ struct LagrangianConfig
 struct ColumnGenerationConfig
 {
     int pricingFrequency = 10001;
-    double priceOutRatio = 0.0;
     PriceOutStrategy priceOutStrategy = PriceOutStrategy::ABSOLUTE_COST;
     double priceOutCutoff = 1073610756.0;
     double priceInMarginRatio = 0.0;
