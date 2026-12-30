@@ -349,7 +349,7 @@ bool LagrangianRelaxation::RunPrimalHeuristic(VariableSet &solRel, VariableSet &
     Variable *var;
     bool particao = false;
     bool impossivel = false;
-    int descobertas = _manager->_countConstraints + _lagrangianManager->_countConstraintsND; 
+    int descobertas = _manager->_countConstraints;
 
     InicializacoesHeuristica(solHeu);
     valor = InitialCost;

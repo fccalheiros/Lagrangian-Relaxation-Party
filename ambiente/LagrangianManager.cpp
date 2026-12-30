@@ -72,19 +72,23 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager, bool dropFi
     size_t fixedCount = dropFixed ? 0 : static_cast<size_t>(getZeroFixedVariablesCount());
 	m->_variables.reserve(activeCount + pricedOutCount + fixedCount);
 
+    std::unordered_map<Variable*, Variable*> copies;
+    copies.reserve(activeCount + pricedOutCount);
+
     GetActiveVariablesRange(var, varFim);
     for (; var != varFim; var++)
-        CopyVariableTo(m, var);
+        copies[*var] = CopyVariableTo(m, var);
 
     GetPricedOutVariablesRange(var, varFim);
     for (; var != varFim; var++)
-        CopyVariableTo(m, var);
+        copies[*var] = CopyVariableTo(m, var);
 
     if (!dropFixed) {
         GetZeroFixedVariablesRange(var, varFim);
         for (; var != varFim; var++)
             CopyVariableTo(m, var);
     }
+    RelinkConstraintsND(m, copies);
 
     //cuts are not copied
     m->StoreBranchFixedToOne(_branchFixedToOne);
@@ -108,7 +112,7 @@ LagrangianManager* LagrangianManager::CopyAndClean(Manager* manager, bool dropFi
     return m;
 }
 
-void LagrangianManager::CopyVariableTo(LagrangianManager* m, VariableIterator source) {
+Variable* LagrangianManager::CopyVariableTo(LagrangianManager* m, VariableIterator source) {
     //copy variable
     Variable* v = (*source)->CopyAndClean(NULL);
     m->InsertVariable(v);
@@ -128,6 +132,26 @@ void LagrangianManager::CopyVariableTo(LagrangianManager* m, VariableIterator so
             m->_incumbentSolution.push_back(v->CopyAndClean(NULL));
             break;
         }
+    return v;
+}
+
+void LagrangianManager::RelinkConstraintsND(LagrangianManager* m, const std::unordered_map<Variable*, Variable*>& copies) {
+    for (size_t i = 0; i < _constraintsND.size(); i++) {
+        VariableIterator it, end;
+        _constraintsND[i]->ConstraintIterators(it, end);
+        for (; it != end; it++) {
+            std::unordered_map<Variable*, Variable*>::const_iterator found = copies.find(*it);
+            if (found != copies.end())
+                m->_constraintsND[i]->InsertVariable(found->second, 1);
+        }
+    }
+}
+
+void LagrangianManager::RemoveBranchFromConstraintsND(Variable* branchVariable) {
+    for (Constraint* constraint : _constraintsND) {
+        constraint->setRHS(constraint->getRHS() - constraint->getCoefficient(branchVariable));
+        constraint->RemoveVariablesIf(InDeletedConstraint());
+    }
 }
 
 LagrangianManager::~LagrangianManager() {
@@ -340,6 +364,7 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
             (*cIt)->LogicalDelete();
 		}
 
+        RemoveBranchFromConstraintsND(*vBranch);
 
         //Remove variables that were in logically deleted constraints 
         //Removal will include vBranch 
@@ -387,7 +412,7 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
             if ((*cIt)->LogicalDeleted()) {
                 cRecicle = cIt;
                 if (!sai) cIt--;
-                RemoveConstraint(cRecicle);
+                RemoveConstraintND(cRecicle);
             }
             else if (!sai) cIt--;
         }
@@ -578,51 +603,10 @@ void LagrangianManager::CleanUpProblem() {
     VariableIterator vIt, vItFim, vItRecicle;
     bool finish;
    
-    //Code commented since restriction dont store its variable anymore. Instead variables have pointers to its restrictions.
-    /*
-    GetNDConstraintRange(cIt,cItEnd);
-    _countConstraintsND = _constraintsND.size();
-    while ( cIt != cItEnd ) {
-        constraint = *cIt;
-        ((Constraint *)constraint)->ConstraintIterators(vIt,vItFim);
-        finish = (vIt == vItFim);
-        while ( ! finish ) {
-            var = (*vIt);
-	        if ( var->_isFixedToZero ) {
-	            vItRecicle =vIt;
-	            vIt++;
-	            ((Constraint *)constraint)->RemoveVariable(vItRecicle);
-	        }
-            else 
-	            vIt++;
-            finish = (vIt == vItFim);
-        }
-        cIt++;
-    }
+    // Unlike partition constraints, non-dualized constraints and cuts store their variables.
+    for (Constraint* ndConstraint : _constraintsND)
+        ndConstraint->RemoveVariablesIf(IsFixedVariable());
 
-    GetConstraintRange(cIt, cItEnd);
-    _countConstraints = _constraints.size();
-    while (cIt != cItEnd) {
-        constraint = *cIt;
-        ((Constraint*)constraint)->ConstraintIterators(vIt, vItFim);
-        finish = (vIt == vItFim);
-        while (!finish) {
-            var = (*vIt);
-            if (var->_isFixedToZero) {
-                vItRecicle = vIt;
-                vIt++;
-                ((Constraint*)constraint)->RemoveVariable(vItRecicle);
-            }
-            else
-                vIt++;
-            finish = (vIt == vItFim);
-        }
-        cIt++;
-    }   
-
-    */
-
-    // Cuts otherwise store their variables.
     GetCutsRange(cIt,cItEnd);
     while ( cIt != cItEnd ) {
         constraint = *cIt;

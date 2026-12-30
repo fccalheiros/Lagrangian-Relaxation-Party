@@ -113,6 +113,9 @@ void RGPManager::CreateProblem() {
     for (i=0; i < numConstraints; i++) 
         InsertConstraint( new Constraint(1, ConstraintSign::Equal, 0, 0) );        
 
+    InsertConstraintND(new Constraint(static_cast<float>(getCardinality()), ConstraintSign::Equal, 0,
+        static_cast<int>(estimatedVariableCount)));
+
     _instancePoints.LimiteGridX(x1,fimx);
 
     for (; x1 != ( fimx-1 ) ; x1++) {
@@ -269,6 +272,7 @@ void RGPManager::CreateVariable(GridIterator x1, GridIterator y1, GridIterator x
     _colunas4++;
     InsertVariable(var);
     InsertVariableIntoConstraint(var);
+    getConstraintND(0)->InsertVariable(var, 1);
 
 }
 

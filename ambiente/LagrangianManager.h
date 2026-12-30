@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <string>
 #include <sstream>
+#include <unordered_map>
 
 #include "Variable.h"
 #include "Constraint.h"
@@ -74,8 +75,13 @@ private:
     // Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
     bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
 
-    // Copies one variable into manager m, linking it to m's constraints and incumbent.
-    void CopyVariableTo(LagrangianManager* m, VariableIterator source);
+    // Copies one variable into manager m, linking it to m's constraints and incumbent; returns the copy.
+    Variable* CopyVariableTo(LagrangianManager* m, VariableIterator source);
+    // Fills m's non-dualized constraints with the copies of this manager's variables in them.
+    void RelinkConstraintsND(LagrangianManager* m, const std::unordered_map<Variable*, Variable*>& copies);
+    // Removes from the non-dualized constraints the variables a branch to one deletes,
+    // moving the branch variable to the right-hand side.
+    void RemoveBranchFromConstraintsND(Variable* branchVariable);
 
 public:
     // ========================================================

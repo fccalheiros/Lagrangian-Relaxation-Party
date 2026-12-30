@@ -57,6 +57,10 @@ public:
 	void SortVariablesByName();
 	void ConstraintIterators(VariableIterator& begin, VariableIterator& end);
 	void CleanUpConstraint();
+	// Removes, in one pass, the variables that satisfy the predicate; keeps the order of the others.
+	template <class Predicate> void RemoveVariablesIf(Predicate predicate) {
+		_variables.erase(std::remove_if(_variables.begin(), _variables.end(), predicate), _variables.end());
+	}
 
 
 	float getRHS() const  { return _rhs; }
@@ -89,6 +93,20 @@ public:
 		return false;
 	}
 
+};
+
+struct IsFixedVariable {
+	bool operator() (Variable* v) const { return v->IsFixed(); }
+};
+
+// True for a variable in some logically deleted constraint.
+struct InDeletedConstraint {
+	bool operator() (Variable* v) const {
+		for (Constraint* c : v->_constraints)
+			if (c->LogicalDeleted())
+				return true;
+		return false;
+	}
 };
 #endif
 
