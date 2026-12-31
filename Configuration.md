@@ -85,10 +85,14 @@ General numerical constants.
 
 ## MILP
 
-Parameters related to solve residual MILP
+Parameters related to solve residual MILP. The Branch & Bound does not call it yet, so they have no effect on the search.
 
 | Parameter | Description |
 |------------|------------|
 | enabled | Enables the residual MILP solver. |
-| maxVariables | Maximum number of active variables allowed to trigger MILP solving. |
+| maxVariables | Maximum number of variables not fixed to zero, active or priced out, allowed to trigger MILP solving. |
+| maxConstraints | Maximum number of constraints in the MILP. Cuts only take the room left by the others. |
+| timeLimit | Time limit of each MILP call, in seconds. |
+| includeCuts | Adds the cuts of the node to the MILP. |
+| callStrategy | When a node calls the MILP, always within the two size limits. `NODE_END`: at the end of a node that did not prove optimality. `WITHIN_LIMITS`: as soon as the node fits the limits. |
 | solver | MILP solver backend to use. Currently only GUROBI is supported.|

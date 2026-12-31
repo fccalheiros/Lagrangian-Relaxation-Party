@@ -78,6 +78,13 @@ static bool TryParsePriceOutStrategy(const std::string& value, PriceOutStrategy&
     return false;
 }
 
+static bool TryParseMILPCallStrategy(const std::string& value, MILPCallStrategy& parsed)
+{
+    if (value == "NODE_END") { parsed = MILPCallStrategy::NODE_END; return true; }
+    if (value == "WITHIN_LIMITS") { parsed = MILPCallStrategy::WITHIN_LIMITS; return true; }
+    return false;
+}
+
 static bool TryParseMILPSolver(const std::string& value, MILPSolverType& parsed)
 {
     if (value == "GUROBI") { parsed = MILPSolverType::GUROBI; return true; }
@@ -131,6 +138,16 @@ std::string PriceOutStrategyToString(PriceOutStrategy value)
     case PriceOutStrategy::COST_PER_CONSTRAINT: return "COST_PER_CONSTRAINT";
     }
     return "ABSOLUTE_COST";
+}
+
+std::string MILPCallStrategyToString(MILPCallStrategy value)
+{
+    switch (value)
+    {
+    case MILPCallStrategy::NODE_END: return "NODE_END";
+    case MILPCallStrategy::WITHIN_LIMITS: return "WITHIN_LIMITS";
+    }
+    return "NODE_END";
 }
 
 std::string MILPSolverToString(MILPSolverType value)
@@ -262,12 +279,18 @@ bool Configuration::Load(const std::string& fileName, const std::vector<std::str
         if (j.contains("milp"))
         {
             const json& lp = j["milp"];
-            if (!HasOnlyKeys(lp, { "enabled", "maxVariables", "solver" }))
+            if (!HasOnlyKeys(lp, { "enabled", "maxVariables", "maxConstraints", "timeLimit", "includeCuts", "callStrategy", "solver" }))
                 return false;
 
             //lagrangian.restart.enabled = restart.value("enabled", lagrangian.restart.enabled);
             milp.enabled = lp.value("enabled", milp.enabled);
             milp.maxVariables = lp.value("maxVariables", milp.maxVariables);
+            milp.maxConstraints = lp.value("maxConstraints", milp.maxConstraints);
+            milp.timeLimit = lp.value("timeLimit", milp.timeLimit);
+            milp.includeCuts = lp.value("includeCuts", milp.includeCuts);
+            if (lp.contains("callStrategy") &&
+                !TryParseMILPCallStrategy(lp.value("callStrategy", ""), milp.callStrategy))
+                return false;
             if (lp.contains("solver") && 
                 !TryParseMILPSolver(lp.value("solver", ""), milp.solver))
                 return false;
@@ -322,6 +345,10 @@ std::string Configuration::ToJson() const
 
     j["milp"]["enabled"] = milp.enabled;
     j["milp"]["maxVariables"] = milp.maxVariables;
+    j["milp"]["maxConstraints"] = milp.maxConstraints;
+    j["milp"]["timeLimit"] = milp.timeLimit;
+    j["milp"]["includeCuts"] = milp.includeCuts;
+    j["milp"]["callStrategy"] = MILPCallStrategyToString(milp.callStrategy);
     j["milp"]["solver"] = MILPSolverToString(milp.solver);
 
     return j.dump();

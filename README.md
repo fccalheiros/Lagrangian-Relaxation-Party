@@ -21,6 +21,17 @@ Here you have some links to my work. Unfortunately, my master's thesis is writte
 - Windows: open `VSFiles/Mestrado.vcxproj` in Visual Studio 2022 and build Release x64.
 - Linux: `make` (g++ or clang++), which produces `build/linux/Mestrado`.
 
+### Optional: Gurobi
+
+The residual MILP needs [Gurobi](https://www.gurobi.com) 13.0 and the `GUROBI_HOME` environment variable pointing to its installation. The builds above do not use it.
+
+- Windows: build the ReleaseGurobi or DebugGurobi x64 configuration.
+- Linux: `make USE_GUROBI=1`, which produces `build/linux-gurobi/Mestrado`.
+
+These builds fail when Gurobi is not found. At run time, if the MILP is enabled but its solver or license is missing, the program prints a warning and runs without it. On Linux the Gurobi library must be present for the program to start.
+
+The Branch & Bound does not call the MILP yet.
+
 ## Usage
 
     Mestrado <instance file> <configuration file> [options]

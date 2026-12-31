@@ -33,6 +33,13 @@ enum class PriceOutStrategy
     COST_PER_CONSTRAINT
 };
 
+// When a node calls the residual MILP; the size limits apply to every strategy.
+enum class MILPCallStrategy
+{
+    NODE_END,       // at the end of a node that did not prove optimality
+    WITHIN_LIMITS   // as soon as the node fits the size limits
+};
+
 enum class MILPSolverType
 {
     GUROBI,
@@ -45,6 +52,7 @@ enum class MILPSolverType
 std::string SearchAlgorithmToString(SearchAlgorithm value);
 std::string VariableSelectionToString(VariableSelection value);
 std::string MILPSolverToString(MILPSolverType value);
+std::string MILPCallStrategyToString(MILPCallStrategy value);
 std::string RelaxationSolverToString(RelaxationSolver value);
 std::string PriceOutStrategyToString(PriceOutStrategy value);
 
@@ -108,6 +116,10 @@ struct MILPConfig
 {
     bool enabled = false;
 	int maxVariables = 2000;
+	int maxConstraints = 2000;
+	double timeLimit = 60.0;   // seconds per call
+	bool includeCuts = false;
+	MILPCallStrategy callStrategy = MILPCallStrategy::NODE_END;
 	MILPSolverType solver = MILPSolverType::GUROBI;
 };
 
