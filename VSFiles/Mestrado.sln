@@ -8,17 +8,23 @@ EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
+		DebugGurobi|x64 = DebugGurobi|x64
 		Debug|x86 = Debug|x86
 		Release|x64 = Release|x64
+		ReleaseGurobi|x64 = ReleaseGurobi|x64
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Debug|x64.ActiveCfg = Debug|x64
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Debug|x64.Build.0 = Debug|x64
+		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.DebugGurobi|x64.ActiveCfg = DebugGurobi|x64
+		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.DebugGurobi|x64.Build.0 = DebugGurobi|x64
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Debug|x86.ActiveCfg = Debug|Win32
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Debug|x86.Build.0 = Debug|Win32
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Release|x64.ActiveCfg = Release|x64
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Release|x64.Build.0 = Release|x64
+		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.ReleaseGurobi|x64.ActiveCfg = ReleaseGurobi|x64
+		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.ReleaseGurobi|x64.Build.0 = ReleaseGurobi|x64
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Release|x86.ActiveCfg = Release|Win32
 		{113B3777-39AD-4AA5-B57F-B4D2C60E3654}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection

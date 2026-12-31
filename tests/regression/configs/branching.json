@@ -36,7 +36,7 @@
     "minusInfinity": -1073610755.0
   },
   "milp": {
-	"enabled": true,
+	"enabled": false,
 	"maxVariables": 2000,
 	"solver":"GUROBI"
   }

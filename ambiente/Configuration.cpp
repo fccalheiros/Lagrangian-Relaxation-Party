@@ -78,13 +78,13 @@ static bool TryParsePriceOutStrategy(const std::string& value, PriceOutStrategy&
     return false;
 }
 
-static bool TryParseMILPSolver(const std::string& value, MILPSolver& parsed)
+static bool TryParseMILPSolver(const std::string& value, MILPSolverType& parsed)
 {
-    if (value == "GUROBI") { parsed = MILPSolver::GUROBI; return true; }
-    if (value == "CBC") { parsed = MILPSolver::CBC; return true; }
-    if (value == "SCIP") { parsed = MILPSolver::SCIP; return true; }
-    if (value == "CPLEX") { parsed = MILPSolver::CPLEX; return true; }
-    if (value == "NONE") { parsed = MILPSolver::NONE; return true; }
+    if (value == "GUROBI") { parsed = MILPSolverType::GUROBI; return true; }
+    if (value == "CBC") { parsed = MILPSolverType::CBC; return true; }
+    if (value == "SCIP") { parsed = MILPSolverType::SCIP; return true; }
+    if (value == "CPLEX") { parsed = MILPSolverType::CPLEX; return true; }
+    if (value == "NONE") { parsed = MILPSolverType::NONE; return true; }
     return false;
 }
 
@@ -133,14 +133,14 @@ std::string PriceOutStrategyToString(PriceOutStrategy value)
     return "ABSOLUTE_COST";
 }
 
-std::string MILPSolverToString(MILPSolver value)
+std::string MILPSolverToString(MILPSolverType value)
 {
     switch (value)
     {
-    case MILPSolver::GUROBI: return "GUROBI";
-    case MILPSolver::CBC: return "CBC";
-    case MILPSolver::SCIP: return "SCIP";
-    case MILPSolver::CPLEX: return "CPLEX";
+    case MILPSolverType::GUROBI: return "GUROBI";
+    case MILPSolverType::CBC: return "CBC";
+    case MILPSolverType::SCIP: return "SCIP";
+    case MILPSolverType::CPLEX: return "CPLEX";
     }
     return "NONE";
 }

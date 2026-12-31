@@ -33,7 +33,7 @@ enum class PriceOutStrategy
     COST_PER_CONSTRAINT
 };
 
-enum class MILPSolver
+enum class MILPSolverType
 {
     GUROBI,
     CBC,
@@ -44,7 +44,7 @@ enum class MILPSolver
 
 std::string SearchAlgorithmToString(SearchAlgorithm value);
 std::string VariableSelectionToString(VariableSelection value);
-std::string MILPSolverToString(MILPSolver value);
+std::string MILPSolverToString(MILPSolverType value);
 std::string RelaxationSolverToString(RelaxationSolver value);
 std::string PriceOutStrategyToString(PriceOutStrategy value);
 
@@ -108,7 +108,7 @@ struct MILPConfig
 {
     bool enabled = false;
 	int maxVariables = 2000;
-	MILPSolver solver = MILPSolver::GUROBI;
+	MILPSolverType solver = MILPSolverType::GUROBI;
 };
 
 class Configuration

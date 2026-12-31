@@ -123,6 +123,7 @@ The remaining records also carry the iteration number after the node.
 | `pw` | Watched variables (`--watch`) still priced out at a pricing: entry limit, and each as `[id, lagrangian cost]`. A variable enters when its lagrangian cost is below the limit |
 | `co` | Price-out commit: variables priced out |
 | `rm` | Lagrangian multipliers reset after pricing |
+| `mi` | Residual MILP solved in the node: variables, constraints without the cuts, cuts, status (`optimal`, `infeasible`, `time_feasible`, `time_no_solution` or `failed`), value (null without a solution), bound (null when there is none), seconds, and the solver statistics: branch and bound nodes, simplex iterations, solutions found. The solver is `milp.solver` in `cf` |
 | `ic` | New incumbent: value, variables as `[id, x1, y1, x2, y2]`, including those fixed to 1 on the path from the root |
 | `fr` | Finalization requested by another node |
 | `lp` | Reduced linear program written: file name |

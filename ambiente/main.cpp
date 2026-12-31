@@ -4,13 +4,14 @@
 #include "RGPManager.h"
 #include "LagrangianRelaxation.h"
 #include "RGPLagrangianRelaxation.h"
+#include "MILP/MILPSolver.h"
 
 #include <fstream>
 #include <iomanip>
 #include <cctype>
 
 // Major 1: master's thesis; 2: branch and bound; 3: current work. Raised by hand before each commit.
-static const char* VERSION = "3.3.0";
+static const char* VERSION = "3.4.0";
 
 Timer globalTimer;
 
@@ -25,6 +26,7 @@ int originalMain (int argc, char * argv[]) {
 
     std::string configWarning;
     Configuration* config = LoadConfig(options.configFile, options.overrides, configWarning);
+    DisableUnavailableMILP(config->milp);
     Solver* solver;
     if (config->lagrangian.solver == RelaxationSolver::GENERIC)
         solver = new LagrangianRelaxation(config);

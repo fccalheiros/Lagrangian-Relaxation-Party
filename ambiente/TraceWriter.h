@@ -11,6 +11,7 @@
 #include <vector>
 
 class Variable;
+struct MILPResult;
 
 // Execution trace: one JSON array per line, its first element the record type (see OUTPUT.md).
 // Owns the trace file and also writes the short summary lines of the console.
@@ -102,6 +103,8 @@ public:
     void CommitPriceIn(size_t count);
     void CommitPriceOut(size_t count);
     void MultipliersReset();
+    // Residual MILP solved in the node; constraints does not include the cuts.
+    void MILP(size_t variables, size_t constraints, size_t cuts, const MILPResult& result);
     void Incumbent(float value, const std::string& variables);
     void FinalizationRequested();
     void ReducedLP(const std::string& file);

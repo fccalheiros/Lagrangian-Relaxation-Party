@@ -1,4 +1,5 @@
 #include "TraceWriter.h"
+#include "MILP/MILPSolver.h"
 
 #include <cmath>
 #include <iomanip>
@@ -396,6 +397,19 @@ void NodeTrace::CommitPriceOut(size_t count)
     std::lock_guard<std::mutex> lock(_mutex);
     BeginEvent("co");
     _buffer << "," << count;
+    EndRecord();
+}
+
+void NodeTrace::MILP(size_t variables, size_t constraints, size_t cuts, const MILPResult& result)
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    BeginEvent("mi");
+    _buffer << "," << variables << "," << constraints << "," << cuts
+            << "," << TraceWriter::Quote(MILPStatusName(result.status)) << ",";
+    if (!result.solution.empty()) _buffer << result.value; else _buffer << "null";
+    _buffer << ",";
+    if (result.hasBound) _buffer << result.bound; else _buffer << "null";
+    _buffer << "," << result.seconds << "," << result.nodes << "," << result.simplexIterations << "," << result.solutions;
     EndRecord();
 }
 
