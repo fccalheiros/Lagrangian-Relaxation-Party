@@ -30,8 +30,6 @@ The residual MILP needs [Gurobi](https://www.gurobi.com) 13.0 and the `GUROBI_HO
 
 These builds fail when Gurobi is not found. At run time, if the MILP is enabled but its solver or license is missing, the program prints a warning and runs without it. On Linux the Gurobi library must be present for the program to start.
 
-The Branch & Bound does not call the MILP yet.
-
 ## Usage
 
     Mestrado <instance file> <configuration file> [options]

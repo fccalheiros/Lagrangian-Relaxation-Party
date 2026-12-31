@@ -75,6 +75,11 @@ private:
     // Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
     bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
 
+    // The node is still open and its residual problem fits the MILP limits.
+    bool CanCallMILP();
+    // Solves the residual problem with the MILP solver and updates the bounds and the incumbent.
+    void SolveResidualMILP(float initialCost);
+
     // Copies one variable into manager m, linking it to m's constraints and incumbent; returns the copy.
     Variable* CopyVariableTo(LagrangianManager* m, VariableIterator source);
     // Fills m's non-dualized constraints with the copies of this manager's variables in them.

@@ -41,5 +41,8 @@ public:
 // Returns null when the solver was not compiled in.
 std::unique_ptr<MILPSolver> CreateMILPSolver(MILPSolverType type);
 
+// Solver of the calling thread, created on its first use: starting one checks the license.
+MILPSolver* GetThreadMILPSolver(MILPSolverType type);
+
 // Turns the MILP off, with a warning, when its solver cannot run.
 void DisableUnavailableMILP(MILPConfig& config);

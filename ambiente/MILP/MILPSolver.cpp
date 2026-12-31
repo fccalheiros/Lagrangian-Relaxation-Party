@@ -25,6 +25,11 @@ std::unique_ptr<MILPSolver> CreateMILPSolver(MILPSolverType type) {
     return nullptr;
 }
 
+MILPSolver* GetThreadMILPSolver(MILPSolverType type) {
+    static thread_local std::unique_ptr<MILPSolver> solver = CreateMILPSolver(type);
+    return solver.get();
+}
+
 void DisableUnavailableMILP(MILPConfig& config) {
     if (!config.enabled)
         return;

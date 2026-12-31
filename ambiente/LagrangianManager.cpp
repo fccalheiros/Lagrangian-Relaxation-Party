@@ -1,6 +1,7 @@
 #include "LagrangianManager.h"
 #include "LagrangianRelaxation.h"
 #include "Solver.h"
+#include "MILP/ResidualMILPBuilder.h"
 #include <sstream>
 #include <iomanip>
 #include <fstream>
@@ -283,9 +284,45 @@ void LagrangianManager::Solve(float InitialCost, float KnownBound ) {
     if (_hasUnvalidatedIteration)
         setDualBound(_bestValidLowerBound);
 
+    if (_config->milp.callStrategy == MILPCallStrategy::NODE_END && CanCallMILP())
+        SolveResidualMILP(InitialCost);
+
     _solver->Finalizacao();
     _trace.Variables("rs", relaxedSolution);
     FinalStats();
+}
+
+bool LagrangianManager::CanCallMILP() {
+    return _config->milp.enabled
+        && !OptimalFound()
+        && !IsFinalizationRequested()
+        && getActiveVariablesCount() + getPricedOutVariablesCount() <= _config->milp.maxVariables
+        && _constraints.size() + _constraintsND.size() <= static_cast<size_t>(_config->milp.maxConstraints);
+}
+
+void LagrangianManager::SolveResidualMILP(float initialCost) {
+    ResidualMILPBuilder builder(this);
+    size_t constraintCount = _constraints.size() + _constraintsND.size();
+    MILPModel model = builder.Build(initialCost, _config->milp.includeCuts, _config->milp.maxConstraints);
+    MILPResult result = GetThreadMILPSolver(_config->milp.solver)->Solve(model, _config->milp.timeLimit);
+
+    _trace.MILP(model.objective.size(), constraintCount, model.rows.size() - constraintCount, result);
+    if (result.status == MILPStatus::FAILED) {
+        _trace.Message("MILP failed: " + result.message);
+        return;
+    }
+
+    if (result.solutions > 0 && result.value < getUpperBound()) {
+        std::vector<Variable*> solution;
+        builder.ExtractSolution(result, solution);
+        UpdateBounds(getLowerBound(), static_cast<float>(result.value), solution, true);
+    }
+
+    // Fixing keeps only what can improve the UB, so an infeasible residual proves the UB for this node.
+    if (result.status == MILPStatus::INFEASIBLE)
+        setLowerBound(getUpperBound());
+    else if (result.hasBound && result.bound > getLowerBound())
+        setLowerBound(static_cast<float>(result.bound));
 }
 
 void LagrangianManager::ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
