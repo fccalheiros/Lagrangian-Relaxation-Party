@@ -130,7 +130,7 @@ bool LagrangianRelaxation::ShouldStop(bool lastIteration, bool validated, bool c
 void LagrangianRelaxation::TraceStats() {
     float LI = _manager->getLowerBound();
     float LS = _manager->getUpperBound();
-    bool optimal = (LS - LI) < _config->lagrangian.stopGap;
+    bool optimal = (LS - LI) < _config->problem.optimalityGap;
 
     _manager->GetTrace().NodeSolverStats(_iteracoes, LS, LI, optimal, _manager->_cutsFound, _manager->_cutsInserted,
         _manager->_cutsRemoved, static_cast<int>(_manager->_cuts.size()), _fixingValueGatePasses, _fixingGapGatePasses,
@@ -240,7 +240,7 @@ bool LagrangianRelaxation::FixVariables(VariableSet& relaxedSolution, float& rel
 	if (columnsAdded)
 		relaxedValue = wholeValue;
 
-	float threshold = UB - static_cast<float>(_config->lagrangian.stopGap);
+	float threshold = UB - static_cast<float>(_config->problem.optimalityGap);
 	if (relaxedValue > threshold) {
 		_manager->GetTrace().FixingStopped();
 		return columnsAdded;

@@ -154,7 +154,7 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 	if ( (LI/LS)  < _config->fixing.activationGapRatio) 
 			return false;
 	_fixingGapGatePasses++;
-	if ( ( LS - valor)  < static_cast<float>(_config->lagrangian.stopGap) ) 
+	if ( ( LS - valor)  < static_cast<float>(_config->problem.optimalityGap) ) 
 			return false;
 
 	PROFILE("GLOBAL", "FixVariables");
@@ -167,7 +167,7 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 		columnsAdded = ColumnGeneration(solRel, wholeProblemValue, InitialCost, true);
 	if (columnsAdded) {
 		valor = wholeProblemValue;
-		if (valor < LI || (LS - valor) < static_cast<float>(_config->lagrangian.stopGap)) {
+		if (valor < LI || (LS - valor) < static_cast<float>(_config->problem.optimalityGap)) {
 			_manager->GetTrace().FixingStopped();
 			return true;
 		}
@@ -178,9 +178,9 @@ bool RGPLagrangianRelaxation::FixVariables(VariableSet &solRel, float& valor, fl
 
 	// disabled
 	//at first run a lowcost fixation algorithm
-	//float V2 = LS - (valor - _manager->GetMaxLagrangian(solRel)) - _config->lagrangian.stopGap;
+	//float V2 = LS - (valor - _manager->GetMaxLagrangian(solRel)) - _config->problem.optimalityGap;
 
-	float fixingThreshold = LS - static_cast<float>(_config->lagrangian.stopGap);
+	float fixingThreshold = LS - static_cast<float>(_config->problem.optimalityGap);
 	float baseBound = _somaMultiplicadores + InitialCost;
 
 	VariableIterator rangeBegin, rangeEnd;

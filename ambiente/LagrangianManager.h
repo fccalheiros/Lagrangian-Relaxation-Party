@@ -72,7 +72,7 @@ public:
     virtual void CustomProcessing() {}
 
     inline bool OptimalFound() override {
-        return ((getUpperBound() - getLowerBound()) < _config->lagrangian.stopGap);
+        return ((getUpperBound() - getLowerBound()) < _config->problem.optimalityGap);
     }
     inline ObjectiveSense getDirection() const { return getObjectiveSense(); }
 

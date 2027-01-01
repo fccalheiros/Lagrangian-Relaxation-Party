@@ -56,6 +56,12 @@ std::string MILPCallStrategyToString(MILPCallStrategy value);
 std::string RelaxationSolverToString(RelaxationSolver value);
 std::string PriceOutStrategyToString(PriceOutStrategy value);
 
+// What depends on the formulation of the problem being solved.
+struct ProblemConfig
+{
+    int optimalityGap = 1;   // bounds closer than this prove the optimum
+};
+
 struct RestartConfig
 {
     bool enabled = false;
@@ -68,7 +74,6 @@ struct LagrangianConfig
     int maxIterations = 10000;
     int initialAlpha = 2;
     int changeAlphaIterations = 400;
-    int stopGap = 1;
     double lambda = 0.5;
     RestartConfig restart;
 };
@@ -127,6 +132,7 @@ class Configuration
 {
 public:
 
+    ProblemConfig problem;
     LagrangianConfig lagrangian;
     ColumnGenerationConfig columnGeneration;
     BranchAndBoundConfig branchAndBound;

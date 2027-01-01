@@ -180,13 +180,22 @@ bool Configuration::Load(const std::string& fileName, const std::vector<std::str
                 return false;
         }
 
-        if (!HasOnlyKeys(j, { "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical", "milp" }))
+        if (!HasOnlyKeys(j, { "problem", "lagrangian", "columnGeneration", "branchAndBound", "fixing", "cuts", "numerical", "milp" }))
             return false;
+
+        if (j.contains("problem"))
+        {
+            const json& prob = j["problem"];
+            if (!HasOnlyKeys(prob, { "optimalityGap" }))
+                return false;
+
+            problem.optimalityGap = prob.value("optimalityGap", problem.optimalityGap);
+        }
 
         if (j.contains("lagrangian"))
         {
             const json& lag = j["lagrangian"];
-            if (!HasOnlyKeys(lag, { "solver", "maxIterations", "initialAlpha", "changeAlphaIterations", "stopGap", "lambda", "restart" }))
+            if (!HasOnlyKeys(lag, { "solver", "maxIterations", "initialAlpha", "changeAlphaIterations", "lambda", "restart" }))
                 return false;
 
             if (lag.contains("solver") &&
@@ -196,7 +205,6 @@ bool Configuration::Load(const std::string& fileName, const std::vector<std::str
             lagrangian.maxIterations = lag.value("maxIterations", lagrangian.maxIterations);
             lagrangian.initialAlpha = lag.value("initialAlpha", lagrangian.initialAlpha);
             lagrangian.changeAlphaIterations = lag.value("changeAlphaIterations", lagrangian.changeAlphaIterations);
-            lagrangian.stopGap = lag.value("stopGap", lagrangian.stopGap);
             lagrangian.lambda = lag.value("lambda", lagrangian.lambda);
 
             if (lag.contains("restart"))
@@ -311,11 +319,11 @@ std::string Configuration::ToJson() const
 {
     nlohmann::ordered_json j;
 
+    j["problem"]["optimalityGap"] = problem.optimalityGap;
     j["lagrangian"]["solver"] = RelaxationSolverToString(lagrangian.solver);
     j["lagrangian"]["maxIterations"] = lagrangian.maxIterations;
     j["lagrangian"]["initialAlpha"] = lagrangian.initialAlpha;
     j["lagrangian"]["changeAlphaIterations"] = lagrangian.changeAlphaIterations;
-    j["lagrangian"]["stopGap"] = lagrangian.stopGap;
     j["lagrangian"]["lambda"] = lagrangian.lambda;
     j["lagrangian"]["restart"]["enabled"] = lagrangian.restart.enabled;
     j["lagrangian"]["restart"]["iterations"] = lagrangian.restart.iterations;

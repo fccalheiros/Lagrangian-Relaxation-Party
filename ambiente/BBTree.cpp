@@ -64,7 +64,7 @@ void BBTree::GO()
 
 void BBTree::GOSequential()
 {
-    ResidualMILP milp(_config->milp, _config->lagrangian.stopGap);
+    ResidualMILP milp(_config->milp, _config->problem.optimalityGap);
 
     while (true) {
 
@@ -108,7 +108,7 @@ void BBTree::GOParallel()
 
 void BBTree::WorkerExecutionLoop()
 {
-    ResidualMILP milp(_config->milp, _config->lagrangian.stopGap);
+    ResidualMILP milp(_config->milp, _config->problem.optimalityGap);
 
     while (true)
     {
@@ -226,7 +226,7 @@ void BBTree::FinalizeNodeExecution(int node)
     _nodesExecuted++;
     _nodes[node]._lowerBound = std::max(_nodes[node]._lowerBound, _nodes[node]._manager->getLowerBound());
     _nodes[node]._upperBound = _nodes[node]._manager->getUpperBound();
-    _nodes[node]._optimalFound = (_nodes[node]._upperBound - _nodes[node]._lowerBound) < _config->lagrangian.stopGap;
+    _nodes[node]._optimalFound = (_nodes[node]._upperBound - _nodes[node]._lowerBound) < _config->problem.optimalityGap;
     _nodes[node]._originalBound = _nodes[node]._manager->getPrimalBound();
     _nodes[node]._totalRunTime = _nodes[node]._solver->TotalRunTime();
 	_nodes[node]._endTime = Timer::CurrentDateTimeMs();
@@ -259,7 +259,7 @@ void BBTree::ExecuteNode(int node, ResidualMILP& milp)
 bool BBTree::IsOpen(int node) const
 {
     Manager* manager = _nodes[node]._manager;
-    return (manager->getUpperBound() - _nodes[node]._lowerBound) >= _config->lagrangian.stopGap
+    return (manager->getUpperBound() - _nodes[node]._lowerBound) >= _config->problem.optimalityGap
         && !manager->IsFinalizationRequested();
 }
 
@@ -403,7 +403,7 @@ void BBTree::PropagateBoundsToRoot(int nodeIndex)
 
         UpdateAncestorIncumbent(node, father, UB);
 
-        if ((UB - father->_lowerBound) < _config->lagrangian.stopGap) {
+        if ((UB - father->_lowerBound) < _config->problem.optimalityGap) {
             father->_optimalFound = true;
             pruneSubTree(father);
         }
@@ -428,7 +428,7 @@ void BBTree::UpdateAncestorIncumbent(BBTreeNode* node, BBTreeNode* father, float
 }
 
 bool BBTree::CheckGlobalOptimality() {
-    return ( getUpperBound() - getLowerBound() ) < _config->lagrangian.stopGap;
+    return ( getUpperBound() - getLowerBound() ) < _config->problem.optimalityGap;
 }
 
 void BBTree::UpdateNodePriority(int node) {
@@ -524,7 +524,7 @@ void BBTree::reBoundSubtree(int node)
         return;
 
     float UB = getUpperBound();
-    if ((UB - _nodes[node]._lowerBound) < _config->lagrangian.stopGap) {
+    if ((UB - _nodes[node]._lowerBound) < _config->problem.optimalityGap) {
         _nodes[node]._optimalFound = true;
         pruneSubTree(node);
     }

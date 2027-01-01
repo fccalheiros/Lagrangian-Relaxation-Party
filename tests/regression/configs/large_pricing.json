@@ -1,10 +1,12 @@
 {
+  "problem": {
+    "optimalityGap": 2
+  },
   "lagrangian": {
     "solver": "RGP",
     "maxIterations": 10000,
     "initialAlpha": 2,
     "changeAlphaIterations": 300,
-    "stopGap": 2,
     "lambda": 0.5,
     "restart": {
       "enabled": false,

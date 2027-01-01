@@ -1,5 +1,15 @@
 # Configuration Parameters
 
+## Problem
+
+Parameters that depend on the formulation of the problem being solved.
+
+| Parameter | Description |
+|------------|------------|
+| optimalityGap | Bounds closer than this prove the optimum. It must not exceed the smallest difference between two objective values: 2 for rectangular partitions, whose cost is always a multiple of 2. |
+
+---
+
 ## Lagrangian
 
 Parameters related to the Lagrangian relaxation procedure.
@@ -9,7 +19,6 @@ Parameters related to the Lagrangian relaxation procedure.
 | maxIterations | Maximum number of subgradient iterations |
 | initialAlpha | Initial alpha parameter |
 | changeAlphaIterations | Iterations before alpha update |
-| stopGap | Gap used as stopping criterion |
 | lambda | Subgradient lambda parameter |
 
 ### Restart
