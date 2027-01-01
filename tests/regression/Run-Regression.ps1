@@ -107,6 +107,7 @@ function Get-NormalizedTrace([string]$path) {
         if ($line -match '^\["(vr|pf|tr)",') { continue }
         if ($line -match '^\["(n|e)",') { $line = $line -replace ',\d+,"[^"]*"\]$', ']' }
         elseif ($line -match '^\["(ns|be)",') { $line = $line -replace ',[^,]*,[^,]*\]$', ']' }
+        elseif ($line -match '^\["mi",') { $line = $line -replace ',[^,]*((,[^,]*){3})\]$', '$1]' }
 
         if ($line -match '^\["(cf|wn|pb|pt|ec|be|bs)",') { $runLevel.Add($line) }
         elseif ($line -match '^\[(\d+),' -or $line -match '^\["[a-z0-9]+",(\d+)') {
@@ -269,8 +270,13 @@ function Invoke-Case($case, [string]$executable, [string]$outputRoot, [string]$c
     $stderrRaw    = Join-Path $runDir 'stderr.raw.log'
     $trace        = Join-Path $runDir 'trace.jsonl'
 
+    $arguments = @("`"$instancePath`"", "`"$configPath`"", '--sol', 'solution.json', '--tree', 'tree.json', '--trace', 'trace.jsonl')
+    if ($case.PSObject.Properties['set']) {
+        foreach ($assignment in $case.set) { $arguments += @('--set', $assignment) }
+    }
+
     $process = Start-Process -FilePath $executable `
-        -ArgumentList @("`"$instancePath`"", "`"$configPath`"", '--sol', 'solution.json', '--tree', 'tree.json', '--trace', 'trace.jsonl') `
+        -ArgumentList $arguments `
         -WorkingDirectory $runDir `
         -RedirectStandardOutput $stdoutRaw `
         -RedirectStandardError $stderrRaw `

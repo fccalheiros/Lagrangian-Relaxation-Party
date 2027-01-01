@@ -1,0 +1,28 @@
+{
+  "cases": [
+    { "name": "w20h20n14i1__default_milp_within", "instance": "w20h20n14i1.pt", "config": "default.json", "label": "w20h20n14i1 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n15i2__default_milp_within", "instance": "w20h20n15i2.pt", "config": "default.json", "label": "w20h20n15i2 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n16i3__default_milp_within", "instance": "w20h20n16i3.pt", "config": "default.json", "label": "w20h20n16i3 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n18i5__default_milp_within", "instance": "w20h20n18i5.pt", "config": "default.json", "label": "w20h20n18i5 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n19i6__default_milp_within", "instance": "w20h20n19i6.pt", "config": "default.json", "label": "w20h20n19i6 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n17i4__branching_milp_within", "instance": "w20h20n17i4.pt", "config": "branching.json", "label": "w20h20n17i4 · branching_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n17i4__branching_milp_end_cuts", "instance": "w20h20n17i4.pt", "config": "branching.json", "label": "w20h20n17i4 · branching_milp_end_cuts",
+      "set": ["milp.enabled=true", "milp.callStrategy=NODE_END", "milp.includeCuts=true"] },
+    { "name": "w20h20n17i4__generic_pricing_milp_end", "instance": "w20h20n17i4.pt", "config": "generic_pricing.json", "label": "w20h20n17i4 · generic_pricing_milp_end",
+      "set": ["milp.enabled=true", "milp.callStrategy=NODE_END"] },
+    { "name": "w20h20n17i4__dfs_milp_within", "instance": "w20h20n17i4.pt", "config": "dfs.json", "label": "w20h20n17i4 · dfs_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n17i4__pricing_milp_within", "instance": "w20h20n17i4.pt", "config": "pricing.json", "label": "w20h20n17i4 · pricing_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] },
+    { "name": "w20h20n17i4__branching_milp_within_too_large", "instance": "w20h20n17i4.pt", "config": "branching.json", "label": "w20h20n17i4 · branching_milp_within_too_large",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS", "milp.maxVariables=3000"] },
+    { "name": "w100h100n43i4__default_milp_within", "instance": "w100h100n43i4.pt", "config": "default.json", "label": "w100h100n43i4 · default_milp_within",
+      "set": ["milp.enabled=true", "milp.callStrategy=WITHIN_LIMITS"] }
+  ]
+}
