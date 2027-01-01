@@ -7,8 +7,6 @@
 #include "Time.h"
 #include "Configuration.h"
 
-typedef std::vector<Variable *> VariableSet;
-
 class Manager;
 
 class Solver {
@@ -37,6 +35,9 @@ class Solver {
   virtual void Inicializacao();
   virtual void Finalizacao();
 
+  // Solves the node held by the manager.
+  virtual void Solve(float initialCost, float knownBound) = 0;
+
 
   virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost) {};
   virtual bool RunPrimalHeuristic(VariableSet& solRel, VariableSet& solHeu, float& valor, float InitialCost) { return false; };
@@ -56,7 +57,7 @@ class Solver {
   virtual void InvalidatePricing() {}
   virtual Variable* ChooseBranchVariable() { return NULL;  }
 
-  virtual Solver* getNew() { return new Solver(_config); }
+  virtual Solver* getNew() = 0;
 
   inline double TotalRunTime() const { return _timer.ElapsedSeconds(); }
   inline double TotalCpuTime() const { return _timer.CpuElapsedSeconds(); }

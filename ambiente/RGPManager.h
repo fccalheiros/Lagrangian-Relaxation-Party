@@ -23,7 +23,6 @@ class RGPManager : public LagrangianManager {
     int _colunas3;
     int _colunas4;
 
-    bool _JaImprimiu;
     float _cutoffForPricing = 0.0f;
 
 
@@ -32,16 +31,12 @@ class RGPManager : public LagrangianManager {
     int _numPoints;
 
     RGPManager(Configuration *config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction = ObjectiveSense::MINIMIZE);
-    RGPManager(Configuration* config, Solver *solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction = ObjectiveSense ::MINIMIZE);
     RGPManager(RGPManager* m);
     LagrangianManager* CopyAndClean(Manager* m = nullptr, bool dropFixed = true, bool keepPricedOut = false) override;
 
     virtual ~RGPManager();
 
-    virtual void FinalStats();
-
     virtual void SetVariableForBranch(Variable* v, short int value);
-    virtual void Solve(float InitialCost, float KnownBound);
     inline int Area() const { return (_gridSize*_gridSize); }; 
 
     inline virtual std::string DefaultFilePrefix();
@@ -55,7 +50,6 @@ class RGPManager : public LagrangianManager {
     virtual void ReadProblem(char *arq);
     virtual void CreateProblem();
 	virtual void PostProblemCreationPriceOut();
-    virtual void CustomProcessing();
     void OnIncumbentImproved(float value) override;
     // Appends one "[id,x1,y1,x2,y2]" array per variable, comma separated.
     void AppendRectangles(std::ostream& out, const std::vector<Variable*>& variables, bool& first);

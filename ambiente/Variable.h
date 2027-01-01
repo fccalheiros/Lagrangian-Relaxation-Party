@@ -321,4 +321,6 @@ public:
 
 
 
+typedef std::vector<Variable*> VariableSet;
+
 #endif

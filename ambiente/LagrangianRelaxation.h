@@ -17,6 +17,7 @@ public:
 	void SetManager(Manager* manager) override;
   
 	virtual void Inicializacao();
+	void Solve(float initialCost, float knownBound) override;
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
 	virtual bool FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 	virtual bool RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost);
@@ -31,11 +32,6 @@ public:
 	void InvalidatePricing() override { _lastPricingIteration = -1; }
 	virtual Variable* ChooseBranchVariable();
 	void Restart();
-	// Fixing statistics gathered over the solve.
-	int ValueGatePasses() const { return _fixingValueGatePasses; }
-	int GapGatePasses() const { return _fixingGapGatePasses; }
-	float MaxFixedRatio() const { return _maxFixedRatio; }
-
 	void ResetIterations() { _iteracoes = 0; _lastPricingIteration = -1; }
 
 	virtual Solver* getNew() { return new LagrangianRelaxation(_config); }
@@ -85,6 +81,29 @@ protected:
 
 private:
 	std::vector<bool> _heuristicConstraintMask;
+
+	// Best relaxed value known to hold for the whole problem, not only for the active variables.
+	float _bestValidLowerBound = 0.0f;
+	// Some iteration of the current Solve produced a bound that holds only for the active variables.
+	bool _hasUnvalidatedIteration = false;
+
+	// Runs column generation and, when columns enter, takes the bound of the enlarged problem.
+	bool PriceInColumns(VariableSet& relaxedSolution, float& relaxedValue, float initialCost, bool force);
+	// After columns are priced in, the stored LB may no longer hold: replaces it by the bound of the
+	// enlarged problem, or restarts the multipliers when that bound dropped too much. A restart solves
+	// the relaxation again, so the rest of the iteration works with the zero multipliers.
+	void ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
+	// Keeps the best bound that holds for the whole problem; returns whether this iteration's bound does.
+	bool RecordValidatedBound(float relaxedValue);
+	// Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
+	bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
+
+	// The node is still open and its residual problem fits the MILP limits.
+	bool CanCallMILP();
+	// Solves the residual problem with the MILP solver and updates the bounds and the incumbent.
+	void SolveResidualMILP(float initialCost);
+
+	void TraceStats();
 };
 
 

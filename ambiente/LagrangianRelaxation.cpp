@@ -2,6 +2,7 @@
 #include "LagrangianManager.h"
 #include "Constraint.h"
 #include "Graph.h"
+#include "MILP/ResidualMILPBuilder.h"
 
 #include <stdio.h>
 #include <algorithm>
@@ -43,6 +44,140 @@ void LagrangianRelaxation::Inicializacao() {
 }
 
 
+
+/*************** Node solve ******************/
+
+void LagrangianRelaxation::Solve(float initialCost, float knownBound) {
+
+    PROFILE("TOTAL", "Solve");
+
+    bool shouldStop = false;
+    bool primalFound;
+    VariableSet relaxedSolution;
+    VariableSet primalSolution;
+    float relaxedValue;
+    float primalValue;
+
+    Inicializacao();
+    _manager->setPrimalBound(knownBound);
+    _bestValidLowerBound = static_cast<float>(_config->numerical.minusInfinity);
+    _hasUnvalidatedIteration = false;
+
+    while ( ! shouldStop ) {
+        _manager->GetTrace().SetIteration(_iteracoes);
+        _lagrangianManager->CleanUp();
+        _lagrangianManager->CustomProcessing();
+        SolveRelaxation(relaxedSolution, relaxedValue, initialCost);
+
+        bool lastIteration = IsLastIteration();
+        bool columnsAdded = PriceInColumns(relaxedSolution, relaxedValue, initialCost, lastIteration);
+        if (FixVariables(relaxedSolution, relaxedValue, initialCost)) {
+            ReviseLowerBoundAfterPricing(relaxedSolution, relaxedValue, initialCost);
+            columnsAdded = true;
+        }
+        bool validated = RecordValidatedBound(relaxedValue);
+
+        primalFound = RunPrimalHeuristic(relaxedSolution, primalSolution, primalValue, initialCost);
+        _lagrangianManager->UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
+        GenerateCuts(relaxedSolution);
+        UpdateSubgradient(relaxedSolution);
+
+        shouldStop = ShouldStop(lastIteration, validated, columnsAdded);
+    }
+
+    // The stored LB may come from an iteration without pricing, which does not bound the whole problem.
+    if (_hasUnvalidatedIteration)
+        _manager->setDualBound(_bestValidLowerBound);
+
+    if (_config->milp.callStrategy == MILPCallStrategy::NODE_END && CanCallMILP())
+        SolveResidualMILP(initialCost);
+
+    Finalizacao();
+    _manager->GetTrace().Variables("rs", relaxedSolution);
+    TraceStats();
+    _manager->RefreshIncumbentLagrangianCosts();
+    _manager->GetTrace().Variables("is", _manager->GetIncumbentSolution());
+}
+
+bool LagrangianRelaxation::CanCallMILP() {
+    return _config->milp.enabled
+        && !_manager->OptimalFound()
+        && !_manager->IsFinalizationRequested()
+        && _manager->getActiveVariablesCount() + _manager->getPricedOutVariablesCount() <= _config->milp.maxVariables
+        && _manager->_constraints.size() + _lagrangianManager->_constraintsND.size() <= static_cast<size_t>(_config->milp.maxConstraints);
+}
+
+void LagrangianRelaxation::SolveResidualMILP(float initialCost) {
+    ResidualMILPBuilder builder(_lagrangianManager);
+    size_t constraintCount = _manager->_constraints.size() + _lagrangianManager->_constraintsND.size();
+    MILPModel model = builder.Build(initialCost, _config->milp.includeCuts, _config->milp.maxConstraints);
+    MILPResult result = GetThreadMILPSolver(_config->milp.solver)->Solve(model, _config->milp.timeLimit);
+
+    NodeTrace& trace = _manager->GetTrace();
+    trace.MILP(model.objective.size(), constraintCount, model.rows.size() - constraintCount, result);
+    if (result.status == MILPStatus::FAILED) {
+        trace.Message("MILP failed: " + result.message);
+        return;
+    }
+
+    if (result.solutions > 0 && result.value < _manager->getUpperBound()) {
+        std::vector<Variable*> solution;
+        builder.ExtractSolution(result, solution);
+        _lagrangianManager->UpdateBounds(_manager->getLowerBound(), static_cast<float>(result.value), solution, true);
+    }
+
+    // Fixing keeps only what can improve the UB, so an infeasible residual proves the UB for this node.
+    if (result.status == MILPStatus::INFEASIBLE)
+        _manager->setLowerBound(_manager->getUpperBound());
+    else if (result.hasBound && result.bound > _manager->getLowerBound())
+        _manager->setLowerBound(static_cast<float>(result.bound));
+}
+
+void LagrangianRelaxation::ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {
+    if (relaxedValue > _manager->getLowerBound() / 2) {
+        _manager->setDualBound(relaxedValue);
+        return;
+    }
+    _lagrangianManager->ResetLagrangianCosts();
+    _manager->GetTrace().MultipliersReset();
+    // The pricing was done with the previous multipliers: it does not validate the new relaxed value.
+    InvalidatePricing();
+    SolveRelaxation(relaxedSolution, relaxedValue, initialCost);
+}
+
+bool LagrangianRelaxation::PriceInColumns(VariableSet& relaxedSolution, float& relaxedValue, float initialCost, bool force) {
+    float newLowerBound;
+    if (!ColumnGeneration(relaxedSolution, newLowerBound, initialCost, force))
+        return false;
+    relaxedValue = newLowerBound;
+    ReviseLowerBoundAfterPricing(relaxedSolution, relaxedValue, initialCost);
+    return true;
+}
+
+bool LagrangianRelaxation::RecordValidatedBound(float relaxedValue) {
+    bool validated = (_manager->getPricedOutVariablesCount() == 0) || PricedInCurrentIteration();
+    if (!validated)
+        _hasUnvalidatedIteration = true;
+    else if (relaxedValue > _bestValidLowerBound)
+        _bestValidLowerBound = relaxedValue;
+    return validated;
+}
+
+bool LagrangianRelaxation::ShouldStop(bool lastIteration, bool validated, bool columnsAdded) {
+    // Called first: it also triggers the periodic restart.
+    bool solverWantsToStop = CheckStopCondition();
+    return lastIteration || (solverWantsToStop && validated && !columnsAdded) || _manager->IsFinalizationRequested();
+}
+
+void LagrangianRelaxation::TraceStats() {
+    float LI = _manager->getLowerBound();
+    float LS = _manager->getUpperBound();
+    bool optimal = (LS - LI) < _config->lagrangian.stopGap;
+
+    _manager->GetTrace().NodeSolverStats(_iteracoes, LS, LI, optimal, _manager->_cutsFound, _manager->_cutsInserted,
+        _manager->_cutsRemoved, static_cast<int>(_manager->_cuts.size()), _fixingValueGatePasses, _fixingGapGatePasses,
+        _maxFixedRatio, TotalRunTime(), TotalCpuTime());
+}
 
 /*************** SolveRelaxation ******************/
 

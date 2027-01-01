@@ -12,7 +12,7 @@
 #include "Variable.h"
 #include "Constraint.h"
 #include "Manager.h"
-#include "Solver.h"
+#include "Configuration.h"
 
 typedef std::vector<Constraint*>::iterator ConstraintIterator;
 
@@ -37,49 +37,18 @@ public:
     double _nonZeroCount = 0;
 
 protected:
-    
-    // ========================================================
-    // Internal logic
-    // ========================================================
-    void UpdateBounds(float valRelaxado, float valHeuristica,
-        std::vector<Variable*>& solHeu, bool resHeuristica);
-
-    void ResetLagrangianCosts();
-
-    // After columns are priced in, the stored LB may no longer hold: replaces it by the bound of the
-    // enlarged problem, or restarts the multipliers when that bound dropped too much. A restart solves
-    // the relaxation again, so the rest of the iteration works with the zero multipliers.
-    void ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 
     // Hooks
     virtual void ReadProblem(char* arq) {}
     virtual void CreateProblem() {}
     virtual void PostProblemCreationPriceOut() {}
     virtual void InsertVariableIntoConstraint(Variable* var1) {}
-    virtual void CustomProcessing() {}
     // Called after the primal heuristic strictly improves the incumbent.
     virtual void OnIncumbentImproved(float value) {}
 
     void FinalizeProblemCreation();
 
 private:
-    // Best relaxed value known to hold for the whole problem, not only for the active variables.
-    float _bestValidLowerBound = 0.0f;
-    // Some iteration of the current Solve produced a bound that holds only for the active variables.
-    bool _hasUnvalidatedIteration = false;
-
-    // Runs column generation and, when columns enter, takes the bound of the enlarged problem.
-    bool PriceInColumns(VariableSet& relaxedSolution, float& relaxedValue, float initialCost, bool force);
-    // Keeps the best bound that holds for the whole problem; returns whether this iteration's bound does.
-    bool RecordValidatedBound(float relaxedValue);
-    // Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
-    bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
-
-    // The node is still open and its residual problem fits the MILP limits.
-    bool CanCallMILP();
-    // Solves the residual problem with the MILP solver and updates the bounds and the incumbent.
-    void SolveResidualMILP(float initialCost);
-
     // Copies one variable into manager m, linking it to m's constraints and incumbent; returns the copy.
     Variable* CopyVariableTo(LagrangianManager* m, VariableIterator source);
     // Fills m's non-dualized constraints with the copies of this manager's variables in them.
@@ -92,10 +61,7 @@ public:
     // ========================================================
 	// Constructors / Initialization
     // ========================================================
-    LagrangianManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction = ObjectiveSense::MINIMIZE);
-
     LagrangianManager(Configuration* config,
-        Solver* solver,
         std::shared_ptr<ParallelSorter> sorter,
         ObjectiveSense  direction = ObjectiveSense ::MINIMIZE,
         size_t max_sort_depth = 4,
@@ -109,9 +75,15 @@ public:
     virtual ~LagrangianManager();
 
     // ========================================================
-    // Solve
+    // Services to the solver
     // ========================================================
-    virtual void Solve(float InitialCost, float KnownBound) override;
+    void UpdateBounds(float valRelaxado, float valHeuristica,
+        std::vector<Variable*>& solHeu, bool resHeuristica);
+
+    void ResetLagrangianCosts();
+
+    // Hook called at the start of each iteration.
+    virtual void CustomProcessing() {}
 
     inline bool OptimalFound() override {
         return ((getUpperBound() - getLowerBound()) < _config->lagrangian.stopGap);
@@ -164,8 +136,6 @@ public:
     std::string PrintLP();
     void PrintLP(std::string filename);
     void PrintSolution() override {};
-    virtual void FinalStats() override;
-    inline double TotalRunTime() const override { return _solver->TotalRunTime(); }
 
     inline virtual std::string DefaultFilePrefix() override { return "LagrangianManager"; }
 

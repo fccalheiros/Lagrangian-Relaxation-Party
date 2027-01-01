@@ -440,14 +440,6 @@ void NodeTrace::FinalizationRequested()
     EndRecord();
 }
 
-void NodeTrace::ReducedLP(const std::string& file)
-{
-    std::lock_guard<std::mutex> lock(_mutex);
-    BeginEvent("lp");
-    _buffer << "," << TraceWriter::Quote(file);
-    EndRecord();
-}
-
 void NodeTrace::Message(const std::string& text)
 {
     std::lock_guard<std::mutex> lock(_mutex);

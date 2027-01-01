@@ -12,7 +12,6 @@
 #include "ParallelSort.h"
 #include "TraceWriter.h"
 
-class Solver;
 class Configuration;
 
 using VariableVector = PartitionedVector<Variable*, VariablePartitionPolicy>;
@@ -43,7 +42,6 @@ class Manager
 protected:
 
     Configuration* _config;
-    Solver* _solver;
 
     ObjectiveSense _sense;
 
@@ -83,7 +81,6 @@ public:
     int _cutsRemoved;
 
     Manager(Configuration* config,
-        Solver* solver = nullptr,
         ObjectiveSense sense = ObjectiveSense::MINIMIZE,
         std::shared_ptr<ParallelSorter> sorter = nullptr,
         size_t max_sort_depth = 4);
@@ -96,16 +93,12 @@ public:
 
     virtual Manager* CopyAndClean(Manager* manager = nullptr, bool dropFixed = true, bool keepPricedOut = false) = 0;
 
-    virtual void Solve(float initialCost, float knownBound) = 0;
-
     virtual void GenerateProblem(char* inputFile) = 0;
 
     // Deletes the variables, constraints and cuts owned by this manager.
     virtual void ReleaseRuntimeResources();
 
     virtual bool OptimalFound() = 0;
-
-    virtual double TotalRunTime() const = 0;
 
     virtual void SetVariableForBranch(Variable* v,short int value) = 0;
 
@@ -117,17 +110,7 @@ public:
     // Resets the method state so the node can be solved again from scratch.
     virtual void Restart() = 0;
 
-    virtual void FinalStats() = 0;
-
     virtual std::string DefaultFilePrefix() = 0;
-
-    // =====================================================
-    // Solver
-    // =====================================================
-
-    void SetSolver(Solver* solver);
-
-    Solver* GetSolver() const;
 
     // =====================================================
     // Bounds

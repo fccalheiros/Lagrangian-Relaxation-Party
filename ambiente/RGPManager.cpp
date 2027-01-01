@@ -10,18 +10,12 @@
 
 
 
-RGPManager::RGPManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense direction)
-    : RGPManager(config, nullptr, sorter, direction)
-{
-}
-
-RGPManager::RGPManager(Configuration* config,  Solver* solver, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction) :
-  LagrangianManager(config, solver, sorter, direction, 4, 0),
+RGPManager::RGPManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction) :
+  LagrangianManager(config, sorter, direction, 4, 0),
     _colunas(0),
     _colunas2(0),
     _colunas3(0),
     _colunas4(0),
-    _JaImprimiu(true),
     _numPoints(0),
     _gridSize(0)
 {
@@ -35,7 +29,6 @@ RGPManager::RGPManager(RGPManager* m) :
     _colunas2(m->_colunas2),
     _colunas3(m->_colunas3),
     _colunas4(m->_colunas4),
-    _JaImprimiu(m->_JaImprimiu),
     _numPoints(m->_numPoints),
     _gridSize(m->_gridSize)
 {
@@ -56,7 +49,6 @@ LagrangianManager* RGPManager::CopyAndClean(Manager* manager, bool dropFixed, bo
          m1->_colunas2     = _colunas2;
          m1->_colunas3     = _colunas3;
          m1->_colunas4     = _colunas4;
-         m1->_JaImprimiu   = _JaImprimiu;
          m1->_nonZeroCount          = _nonZeroCount;
          m1->_numPoints = _numPoints;
          m1->_gridSize        = _gridSize;
@@ -344,30 +336,6 @@ void RGPManager::PostGenerationConstraintsReduction() {
 } 
 
 
-void RGPManager::Solve(float InitialCost, float KnownBound) {
-
-    if ( _colunas3 < 50000 ) _JaImprimiu = true;
-    LagrangianManager::Solve(InitialCost,KnownBound);
-
-}
-
-
-void RGPManager::CustomProcessing() {
-    if ( (!_JaImprimiu) && (  _colunas3 - _countFixed < 50000 ) )  {
-
-        std::string file = DefaultFilePrefix() + ".lp";
-        FILE *saida = fopen(file.c_str(),"w");
-        ImprimeLP(saida);
-        fclose(saida);
-
-        _JaImprimiu = true;
-
-        _trace.ReducedLP(file);
-
-    }
-}
-
-
 int RGPManager::Guilhotina() {
     GridIterator x1,x2,y1,y2;
     _instancePoints.LimiteGridX(x1,x2);
@@ -459,12 +427,6 @@ void RGPManager::OnIncumbentImproved(float value) {
     AppendRectangles(variables, GetBranchFixedToOne(), first);
     variables << "]";
     _trace.Incumbent(value, variables.str());
-}
-
-void RGPManager::FinalStats() {
-    LagrangianManager::FinalStats();
-    RefreshIncumbentLagrangianCosts();
-    _trace.Variables("is", _incumbentSolution);
 }
 
 std::string RGPManager::DefaultFilePrefix() {

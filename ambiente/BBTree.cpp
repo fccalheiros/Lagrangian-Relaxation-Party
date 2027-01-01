@@ -221,7 +221,7 @@ void BBTree::FinalizeNodeExecution(int node)
     _nodes[node]._upperBound = _nodes[node]._manager->getUpperBound();
     _nodes[node]._optimalFound = _nodes[node]._manager->OptimalFound();
     _nodes[node]._originalBound = _nodes[node]._manager->getPrimalBound();
-    _nodes[node]._totalRunTime =_nodes[node]._manager->TotalRunTime();
+    _nodes[node]._totalRunTime = _nodes[node]._solver->TotalRunTime();
 	_nodes[node]._endTime = Timer::CurrentDateTimeMs();
 
     // ========================================================
@@ -237,7 +237,7 @@ void BBTree::ExecuteNode(int node)
     
     PrepareNodeExecution(node);
 
-    _nodes[node]._manager->Solve(_nodes[node]._initialCost, _nodes[node]._upperBound);
+    _nodes[node]._solver->Solve(_nodes[node]._initialCost, _nodes[node]._upperBound);
 
 	FinalizeNodeExecution(node);
 

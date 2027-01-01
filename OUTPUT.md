@@ -126,5 +126,4 @@ The remaining records also carry the iteration number after the node.
 | `mi` | Residual MILP solved in the node: variables, constraints without the cuts, cuts, status (`optimal`, `infeasible`, `time_feasible`, `time_no_solution` or `failed`), value (null without a solution), bound (null when there is none), seconds, and the solver statistics: branch and bound nodes, simplex iterations, solutions found. The solver is `milp.solver` in `cf` |
 | `ic` | New incumbent: value, variables as `[id, x1, y1, x2, y2]`, including those fixed to 1 on the path from the root |
 | `fr` | Finalization requested by another node |
-| `lp` | Reduced linear program written: file name |
 | `ms` | Free text message |

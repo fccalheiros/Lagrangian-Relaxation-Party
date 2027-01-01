@@ -1,6 +1,5 @@
 #include "Manager.h"
 
-#include "Solver.h"
 #include "Configuration.h"
 #include "Time.h"
 
@@ -10,9 +9,8 @@
 #include "Constraint.h"
 #include <functional>
 
-Manager::Manager(Configuration* config, Solver* solver, ObjectiveSense sense, std::shared_ptr<ParallelSorter> sorter, size_t max_sort_depth)  :
+Manager::Manager(Configuration* config, ObjectiveSense sense, std::shared_ptr<ParallelSorter> sorter, size_t max_sort_depth)  :
     _config(config),
-    _solver(solver),
     _sense(sense),
     _upperBound(0),
     _lowerBound(0),
@@ -55,20 +53,6 @@ void Manager::ReleaseRuntimeResources()
     _variables.clear();
     std::vector<Constraint*>().swap(_constraints);
     std::vector<Constraint*>().swap(_cuts);
-}
-
-// =====================================================
-// Solver
-// =====================================================
-
-void Manager::SetSolver(Solver* solver)
-{
-    _solver = solver;
-}
-
-Solver* Manager::GetSolver() const
-{
-    return _solver;
 }
 
 // =====================================================

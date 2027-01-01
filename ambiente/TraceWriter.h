@@ -107,7 +107,6 @@ public:
     void MILP(size_t variables, size_t constraints, size_t cuts, const MILPResult& result);
     void Incumbent(float value, const std::string& variables);
     void FinalizationRequested();
-    void ReducedLP(const std::string& file);
     void Message(const std::string& text);
 
 private:

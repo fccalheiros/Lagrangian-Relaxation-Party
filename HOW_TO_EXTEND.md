@@ -72,7 +72,7 @@ You may also customize:
 Writes the incumbent solution in a problem-specific format.
 
 `CustomProcessing`
-Runs optional logic during the solution process.
+Runs optional logic at the start of each iteration.
 
 `SetVariableForBranch`
 Defines what branching on a variable means for your model.
@@ -83,7 +83,7 @@ In this repository, `RGPManager` is the example of a specialized manager.
 
 If your problem fits the same general structure, derive from `LagrangianRelaxation`.
 
-If you need more freedom, derive directly from `Solver`.
+If you need more freedom, derive directly from `Solver` and implement `Solve`, which runs the whole algorithm for one node.
 
 The most important methods are:
 

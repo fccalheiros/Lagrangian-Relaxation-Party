@@ -120,11 +120,10 @@ public:
     // Problem instances
     // ========================================================
 
-    // Stores the node's manager/solver pair and links them in both directions.
+    // Stores the node's manager/solver pair and gives the manager to the solver.
     void Attach(Manager* manager, Solver* solver) {
         _manager = manager;
         _solver = solver;
-        _manager->SetSolver(_solver);
         _solver->SetManager(_manager);
     }
 
