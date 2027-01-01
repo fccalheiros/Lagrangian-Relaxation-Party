@@ -21,6 +21,7 @@ Manager::Manager(Configuration* config, ObjectiveSense sense, std::shared_ptr<Pa
     _countFixed(0),
     _countFixedPartial(0),
     _countConstraints(0),
+    _countConstraintsND(0),
     _cutsInserted(0),
     _cutsFound(0),
     _cutsRemoved(0)
@@ -46,12 +47,16 @@ void Manager::ReleaseRuntimeResources()
     for (Constraint* constraint : _constraints) {
         delete constraint;
     }
+    for (Constraint* constraint : _constraintsND) {
+        delete constraint;
+    }
     for (Constraint* cut : _cuts) {
         delete cut;
     }
 
     _variables.clear();
     std::vector<Constraint*>().swap(_constraints);
+    std::vector<Constraint*>().swap(_constraintsND);
     std::vector<Constraint*>().swap(_cuts);
 }
 
@@ -120,6 +125,36 @@ float Manager::getDualBound() const
 ObjectiveSense Manager::getObjectiveSense() const
 {
     return _sense;
+}
+
+void Manager::UpdateBounds(float valRelaxado, float valHeuristica, std::vector <Variable *> &solHeu, bool resHeuristica){
+
+    float LI = getLowerBound();
+
+    if ( _sense == ObjectiveSense ::MINIMIZE ) {   
+        if ( valRelaxado > LI ) 
+            setLowerBound(valRelaxado);
+        if ( resHeuristica ) 
+            if ( valHeuristica <= getUpperBound() ) {
+                bool improved = valHeuristica < getUpperBound();
+	            setUpperBound(valHeuristica);
+                StoreIncumbent(solHeu);
+                if (improved)
+                    OnIncumbentImproved(valHeuristica);
+            }
+    }
+    else {
+        if ( valRelaxado < getUpperBound() )  
+            setUpperBound(valRelaxado);
+        if ( resHeuristica ) 
+            if ( valHeuristica >= LI ) {
+                bool improved = valHeuristica > LI;
+    	        setLowerBound(valHeuristica);
+                StoreIncumbent(solHeu);
+                if (improved)
+                    OnIncumbentImproved(valHeuristica);
+            }
+     }
 }
 
 // =====================================================
@@ -409,6 +444,30 @@ void Manager::CleanupDeletedConstraints() {
     
     }
 
+}
+
+// =====================================================
+// Non-dualized constraints
+// =====================================================
+
+void Manager::InsertConstraintND(Constraint *restricao) {
+    _constraintsND.push_back(restricao);
+    _countConstraintsND++;
+}
+
+void Manager::RemoveConstraintND(ConstraintIterator &it) {
+    delete *it;
+    _constraintsND.erase(it);
+    _countConstraintsND--;
+}
+
+void Manager::GetNDConstraintRange(ConstraintIterator &begin, ConstraintIterator &end){
+    begin = _constraintsND.begin();
+    end    = _constraintsND.end();
+}
+
+Constraint * Manager::getConstraintND (int i) {
+    return _constraintsND[i];
 }
 
 // =====================================================

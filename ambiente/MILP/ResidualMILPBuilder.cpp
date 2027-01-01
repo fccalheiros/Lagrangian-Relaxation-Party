@@ -1,6 +1,6 @@
 #include "ResidualMILPBuilder.h"
 
-ResidualMILPBuilder::ResidualMILPBuilder(LagrangianManager* manager) : _manager(manager) {}
+ResidualMILPBuilder::ResidualMILPBuilder(Manager* manager) : _manager(manager) {}
 
 MILPModel ResidualMILPBuilder::Build(float initialCost, bool includeCuts, size_t maxRows) {
     MILPModel model;

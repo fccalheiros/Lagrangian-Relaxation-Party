@@ -61,6 +61,9 @@ protected:
     size_t _max_sort_depth;
     std::shared_ptr<ParallelSorter> _sorter;
 
+    // Called after UpdateBounds strictly improves the incumbent.
+    virtual void OnIncumbentImproved(float value) {}
+
 public:
 
     // Problem variables, partitioned into active, fixed-to-zero and priced-out ranges.
@@ -73,6 +76,11 @@ public:
     std::vector<Constraint*> _constraints;
 
     int _countConstraints;
+
+    // Constraints kept in the subproblem instead of being dualized.
+    std::vector<Constraint*> _constraintsND;
+
+    int _countConstraintsND;
 
     std::vector<Constraint*> _cuts;
 
@@ -133,6 +141,10 @@ public:
     float getDualBound() const;
 
     ObjectiveSense getObjectiveSense() const;
+
+    // Keeps the best bounds and, when the heuristic found a solution, the incumbent.
+    void UpdateBounds(float valRelaxado, float valHeuristica,
+        std::vector<Variable*>& solHeu, bool resHeuristica);
 
     // =====================================================
     // Variables
@@ -269,6 +281,27 @@ public:
     _Function for_each_constraint(_Function __f) {
         ConstraintIterator begin, end;
         GetConstraintRange(begin, end);
+        ConstraintVisitor<Constraint*, _Function> tmp =
+            for_each(begin, end, ConstraintVisitor<Constraint*, _Function>(__f));
+        return tmp._f;
+    }
+
+    // =====================================================
+    // Non-dualized constraints
+    // =====================================================
+
+    void InsertConstraintND(Constraint* restricao);
+
+    void RemoveConstraintND(ConstraintIterator& it);
+
+    void GetNDConstraintRange(ConstraintIterator& begin, ConstraintIterator& end);
+
+    Constraint* getConstraintND(int i);
+
+    template <class _Function>
+    _Function for_each_non_dualized_constraint(_Function __f) {
+        ConstraintIterator begin, end;
+        GetNDConstraintRange(begin, end);
         ConstraintVisitor<Constraint*, _Function> tmp =
             for_each(begin, end, ConstraintVisitor<Constraint*, _Function>(__f));
         return tmp._f;

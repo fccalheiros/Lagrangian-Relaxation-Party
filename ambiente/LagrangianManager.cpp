@@ -4,8 +4,7 @@
 #include <fstream>
 
 LagrangianManager::LagrangianManager(Configuration* config, std::shared_ptr<ParallelSorter> sorter, ObjectiveSense  direction, size_t max_sort_depth, size_t estimated_variable_count):
-    Manager(config, direction, sorter, max_sort_depth),
-    _countConstraintsND(0)
+    Manager(config, direction, sorter, max_sort_depth)
 {   
     setLowerBound(static_cast<float>(_config->numerical.minusInfinity));
     setUpperBound(static_cast<float>(_config->numerical.plusInfinity));
@@ -147,18 +146,6 @@ void LagrangianManager::RemoveBranchFromConstraintsND(Variable* branchVariable) 
 }
 
 LagrangianManager::~LagrangianManager() {
-    ReleaseRuntimeResources();
-}
-
-
-void LagrangianManager::ReleaseRuntimeResources() {
-
-    for (Constraint* constraint : _constraintsND) {
-        delete constraint;
-    }
-    std::vector<Constraint*>().swap(_constraintsND);
-
-    Manager::ReleaseRuntimeResources();
 }
 
 void LagrangianManager::GenerateProblem(char* arq) {
@@ -199,36 +186,6 @@ void LagrangianManager::ResetLagrangianCosts() {
 		(*cIt)->setLagrangian(0.0f);
     }
 	setDualBound(static_cast<float>(_config->numerical.minusInfinity));
-}
-
-void LagrangianManager::UpdateBounds(float valRelaxado, float valHeuristica, std::vector <Variable *> &solHeu, bool resHeuristica){
-
-    float LI = getLowerBound();
-
-    if ( _sense == ObjectiveSense ::MINIMIZE ) {   
-        if ( valRelaxado > LI ) 
-            setLowerBound(valRelaxado);
-        if ( resHeuristica ) 
-            if ( valHeuristica <= getUpperBound() ) {
-                bool improved = valHeuristica < getUpperBound();
-	            setUpperBound(valHeuristica);
-                StoreIncumbent(solHeu);
-                if (improved)
-                    OnIncumbentImproved(valHeuristica);
-            }
-    }
-    else {
-        if ( valRelaxado < getUpperBound() )  
-            setUpperBound(valRelaxado);
-        if ( resHeuristica ) 
-            if ( valHeuristica >= LI ) {
-                bool improved = valHeuristica > LI;
-    	        setLowerBound(valHeuristica);
-                StoreIncumbent(solHeu);
-                if (improved)
-                    OnIncumbentImproved(valHeuristica);
-            }
-     }
 }
 
 
@@ -339,26 +296,6 @@ void LagrangianManager::SetVariableForBranch(Variable* v, short int value) {
 
 }
 
-
-void LagrangianManager::InsertConstraintND(Constraint *restricao) {
-    _constraintsND.push_back(restricao);
-    _countConstraintsND++;
-}
-
-void LagrangianManager::RemoveConstraintND(ConstraintIterator &it) {
-    delete *it;
-    _constraintsND.erase(it);
-    _countConstraintsND--;
-}
-
-void LagrangianManager::GetNDConstraintRange(ConstraintIterator &begin, ConstraintIterator &end){
-    begin = _constraintsND.begin();
-    end    = _constraintsND.end();
-}
-
-Constraint * LagrangianManager::getConstraintND (int i) {
-    return _constraintsND[i];
-}
 
 
 

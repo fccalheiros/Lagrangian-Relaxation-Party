@@ -3,13 +3,14 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../LagrangianManager.h"
+#include "../Constraint.h"
+#include "../Manager.h"
 #include "MILPSolver.h"
 
 // Builds a MILP with the variables of a node not fixed to zero and maps its solution back to them.
 class ResidualMILPBuilder {
 private:
-    LagrangianManager* _manager;
+    Manager* _manager;
     std::vector<Variable*> _columns;                  // column -> variable
     std::unordered_map<Variable*, int> _columnIndex;  // variable -> column
 
@@ -22,7 +23,7 @@ private:
     MILPRow CreateRow(Constraint* constraint) const;
 
 public:
-    explicit ResidualMILPBuilder(LagrangianManager* manager);
+    explicit ResidualMILPBuilder(Manager* manager);
 
     // Cuts only take the rows left below maxRows.
     MILPModel Build(float initialCost, bool includeCuts, size_t maxRows);

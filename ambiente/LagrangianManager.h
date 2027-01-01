@@ -23,17 +23,8 @@ class LagrangianManager : public Manager {
 
 public:
     // ========================================================
-    // Core data
-    // ========================================================
-
-    std::vector<Constraint*> _constraintsND;
-
-    // ========================================================
     // Counters
     // ========================================================
-    int _countConstraintsND;
-
-
     double _nonZeroCount = 0;
 
 protected:
@@ -43,8 +34,6 @@ protected:
     virtual void CreateProblem() {}
     virtual void PostProblemCreationPriceOut() {}
     virtual void InsertVariableIntoConstraint(Variable* var1) {}
-    // Called after the primal heuristic strictly improves the incumbent.
-    virtual void OnIncumbentImproved(float value) {}
 
     void FinalizeProblemCreation();
 
@@ -77,9 +66,6 @@ public:
     // ========================================================
     // Services to the solver
     // ========================================================
-    void UpdateBounds(float valRelaxado, float valHeuristica,
-        std::vector<Variable*>& solHeu, bool resHeuristica);
-
     void ResetLagrangianCosts();
 
     // Hook called at the start of each iteration.
@@ -89,23 +75,6 @@ public:
         return ((getUpperBound() - getLowerBound()) < _config->lagrangian.stopGap);
     }
     inline ObjectiveSense getDirection() const { return getObjectiveSense(); }
-
-    // ========================================================
-    // Insert / Remove
-    // ========================================================
-    void InsertConstraintND(Constraint* restricao);
-
-    void RemoveConstraintND(ConstraintIterator& it);
-
-    // ========================================================
-    // Ranges
-    // ========================================================
-    void GetNDConstraintRange(ConstraintIterator& begin, ConstraintIterator& end);
-
-    // ========================================================
-    // Access
-    // ========================================================
-    Constraint* getConstraintND(int i);
 
     // ========================================================
 	// B&B utilities
@@ -122,7 +91,6 @@ public:
     // ========================================================
     // Memory / lifecycle
     // ========================================================
-    void ReleaseRuntimeResources() override;
     void GenerateProblem(char* arq) override;
 
     void CleanUpProblem();
@@ -143,19 +111,6 @@ public:
     static float GetMaxLagrangian(VariableSet sol) {
         VariableIterator it = std::max_element(sol.begin(), sol.end(), CompareLagrangian<Variable*>());
         return (*it)->_lagrangianCost;
-    }
-
-public:
-    // ========================================================
-    // Iterators helpers
-    // ========================================================
-    template <class _Function>
-    _Function for_each_non_dualized_constraint(_Function __f) {
-        ConstraintIterator begin, end;
-        GetNDConstraintRange(begin, end);
-        ConstraintVisitor<Constraint*, _Function> tmp =
-            for_each(begin, end, ConstraintVisitor<Constraint*, _Function>(__f));
-        return tmp._f;
     }
 
 };

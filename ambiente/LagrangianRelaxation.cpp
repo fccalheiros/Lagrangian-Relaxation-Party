@@ -78,7 +78,7 @@ void LagrangianRelaxation::Solve(float initialCost, float knownBound) {
         bool validated = RecordValidatedBound(relaxedValue);
 
         primalFound = RunPrimalHeuristic(relaxedSolution, primalSolution, primalValue, initialCost);
-        _lagrangianManager->UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
+        _manager->UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
         GenerateCuts(relaxedSolution);
         UpdateSubgradient(relaxedSolution);
 
@@ -453,7 +453,7 @@ bool LagrangianRelaxation::TemIntercessao(VariableSet& solHeu, Variable* var) {
 void LagrangianRelaxation::InicializacoesHeuristica(VariableSet& solHeu) {
 
     ConstraintIterator rest, restFim;
-    _lagrangianManager->GetNDConstraintRange(rest, restFim);
+    _manager->GetNDConstraintRange(rest, restFim);
     for (; rest != restFim; rest++)
         (*rest)->Uncover();
 	ClearHeuristicSolution(solHeu);
