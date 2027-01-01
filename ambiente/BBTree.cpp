@@ -64,7 +64,7 @@ void BBTree::GO()
 
 void BBTree::GOSequential()
 {
-    ResidualMILP milp(_config->milp);
+    ResidualMILP milp(_config->milp, _config->lagrangian.stopGap);
 
     while (true) {
 
@@ -108,7 +108,7 @@ void BBTree::GOParallel()
 
 void BBTree::WorkerExecutionLoop()
 {
-    ResidualMILP milp(_config->milp);
+    ResidualMILP milp(_config->milp, _config->lagrangian.stopGap);
 
     while (true)
     {

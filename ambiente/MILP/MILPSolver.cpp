@@ -10,6 +10,7 @@ const char* MILPStatusName(MILPStatus status) {
     switch (status) {
     case MILPStatus::OPTIMAL: return "optimal";
     case MILPStatus::INFEASIBLE: return "infeasible";
+    case MILPStatus::NO_IMPROVEMENT: return "no_improvement";
     case MILPStatus::TIME_LIMIT_FEASIBLE: return "time_feasible";
     case MILPStatus::TIME_LIMIT_NO_SOLUTION: return "time_no_solution";
     case MILPStatus::FAILED: return "failed";

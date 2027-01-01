@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -10,9 +11,18 @@
 enum class MILPStatus {
     OPTIMAL,
     INFEASIBLE,
+    NO_IMPROVEMENT,         // nothing better than the known upper bound
     TIME_LIMIT_FEASIBLE,
     TIME_LIMIT_NO_SOLUTION,
     FAILED
+};
+
+// What is already known about the problem and how far to go.
+struct MILPOptions {
+    double timeLimitSeconds = 60.0;
+    double knownUpperBound = std::numeric_limits<double>::infinity();   // only better solutions matter
+    double knownLowerBound = -std::numeric_limits<double>::infinity();
+    double optimalityGap = 0.0;                                         // bounds closer than this prove the optimum
 };
 
 struct MILPResult {
@@ -35,7 +45,7 @@ public:
     virtual ~MILPSolver() = default;
     // False when the solver cannot run on this machine; reason tells why.
     virtual bool IsAvailable(std::string& reason) = 0;
-    virtual MILPResult Solve(const MILPModel& model, double timeLimitSeconds) = 0;
+    virtual MILPResult Solve(const MILPModel& model, const MILPOptions& options) = 0;
 };
 
 // Returns null when the solver was not compiled in.

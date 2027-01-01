@@ -11,10 +11,12 @@
 class ResidualMILP {
 private:
     const MILPConfig& _config;
+    double _optimalityGap;
     std::unique_ptr<MILPSolver> _solver;
 
 public:
-    explicit ResidualMILP(const MILPConfig& config);
+    // Bounds closer than optimalityGap prove a node.
+    ResidualMILP(const MILPConfig& config, double optimalityGap);
 
     // Largest problem it takes.
     ProblemLimits Limits() const;

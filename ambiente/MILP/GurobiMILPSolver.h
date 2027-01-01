@@ -15,7 +15,8 @@ private:
 
     // Checks the library and the license; a failure is remembered and not tried again.
     bool Start();
-    bool LoadModel(const MILPModel& model, double timeLimitSeconds, GRBmodel** gurobiModel);
+    bool LoadModel(const MILPModel& model, GRBmodel** gurobiModel);
+    bool SetOptions(GRBmodel* gurobiModel, const MILPOptions& options);
     bool ReadResult(const MILPModel& model, GRBmodel* gurobiModel, MILPResult& result);
 
 public:
@@ -25,5 +26,5 @@ public:
     GurobiMILPSolver& operator=(const GurobiMILPSolver&) = delete;
 
     bool IsAvailable(std::string& reason) override;
-    MILPResult Solve(const MILPModel& model, double timeLimitSeconds) override;
+    MILPResult Solve(const MILPModel& model, const MILPOptions& options) override;
 };

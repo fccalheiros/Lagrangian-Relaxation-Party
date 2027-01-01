@@ -8,6 +8,8 @@
 
 #include "GurobiMILPSolver.h"
 
+#include <algorithm>
+
 // The library is delay-loaded on Windows: calling it when it is missing would end the program.
 static bool IsLibraryPresent() {
 #ifdef _WIN32
@@ -51,7 +53,7 @@ bool GurobiMILPSolver::IsAvailable(std::string& reason) {
     return available;
 }
 
-MILPResult GurobiMILPSolver::Solve(const MILPModel& model, double timeLimitSeconds) {
+MILPResult GurobiMILPSolver::Solve(const MILPModel& model, const MILPOptions& options) {
     MILPResult result;
     if (!Start()) {
         result.message = _startError;
@@ -59,7 +61,8 @@ MILPResult GurobiMILPSolver::Solve(const MILPModel& model, double timeLimitSecon
     }
 
     GRBmodel* gurobiModel = nullptr;
-    bool solved = LoadModel(model, timeLimitSeconds, &gurobiModel)
+    bool solved = LoadModel(model, &gurobiModel)
+        && SetOptions(gurobiModel, options)
         && GRBoptimize(gurobiModel) == 0
         && ReadResult(model, gurobiModel, result);
     if (!solved) {
@@ -72,7 +75,7 @@ MILPResult GurobiMILPSolver::Solve(const MILPModel& model, double timeLimitSecon
 }
 
 // The C API takes non-const pointers but only reads these arrays.
-bool GurobiMILPSolver::LoadModel(const MILPModel& model, double timeLimitSeconds, GRBmodel** gurobiModel) {
+bool GurobiMILPSolver::LoadModel(const MILPModel& model, GRBmodel** gurobiModel) {
     std::vector<char> types(model.objective.size(), GRB_BINARY);
     if (GRBnewmodel(_env, gurobiModel, "residual", static_cast<int>(model.objective.size()),
             const_cast<double*>(model.objective.data()), nullptr, nullptr, types.data(), nullptr))
@@ -88,8 +91,20 @@ bool GurobiMILPSolver::LoadModel(const MILPModel& model, double timeLimitSeconds
                 const_cast<double*>(row.coefficients.data()), sense, row.rhs, nullptr))
             return false;
     }
-    return GRBsetdblattr(*gurobiModel, GRB_DBL_ATTR_OBJCON, model.objectiveOffset) == 0
-        && GRBsetdblparam(GRBgetenv(*gurobiModel), GRB_DBL_PAR_TIMELIMIT, timeLimitSeconds) == 0;
+    return GRBsetdblattr(*gurobiModel, GRB_DBL_ATTR_OBJCON, model.objectiveOffset) == 0;
+}
+
+// Translates what is known about the problem; the tolerance absorbs the round-off of the objective.
+bool GurobiMILPSolver::SetOptions(GRBmodel* gurobiModel, const MILPOptions& options) {
+    const double tolerance = 1e-4;
+    double gap = std::max(0.0, options.optimalityGap - tolerance);
+    double cutoff = std::min(options.knownUpperBound - gap, GRB_INFINITY);
+    double goodEnough = std::max(options.knownLowerBound + gap, -GRB_INFINITY);
+    GRBenv* env = GRBgetenv(gurobiModel);
+    return GRBsetdblparam(env, GRB_DBL_PAR_TIMELIMIT, options.timeLimitSeconds) == 0
+        && GRBsetdblparam(env, GRB_DBL_PAR_CUTOFF, cutoff) == 0
+        && GRBsetdblparam(env, GRB_DBL_PAR_BESTOBJSTOP, goodEnough) == 0
+        && GRBsetdblparam(env, GRB_DBL_PAR_MIPGAPABS, gap) == 0;
 }
 
 bool GurobiMILPSolver::ReadResult(const MILPModel& model, GRBmodel* gurobiModel, MILPResult& result) {
@@ -107,11 +122,15 @@ bool GurobiMILPSolver::ReadResult(const MILPModel& model, GRBmodel* gurobiModel,
 
     switch (status) {
     case GRB_OPTIMAL:
+    case GRB_USER_OBJ_LIMIT:  // as good as the known lower bound allows
         result.status = MILPStatus::OPTIMAL;
         break;
     case GRB_INFEASIBLE:
     case GRB_INF_OR_UNBD:  // binary variables cannot be unbounded
         result.status = MILPStatus::INFEASIBLE;
+        return true;
+    case GRB_CUTOFF:
+        result.status = MILPStatus::NO_IMPROVEMENT;
         return true;
     case GRB_TIME_LIMIT:
         result.status = result.solutions > 0 ? MILPStatus::TIME_LIMIT_FEASIBLE : MILPStatus::TIME_LIMIT_NO_SOLUTION;
