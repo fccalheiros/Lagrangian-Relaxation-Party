@@ -103,7 +103,7 @@ Everything the run did, written for programs rather than people: [JSON Lines](ht
 |------------|------------|
 | `n` | Node start: node, father, branch variable of the father, its cost, value given to it, initial cost, thread, time. The root has nulls for the four branch fields |
 | `e` | Node end: node, upper bound, lower bound, optimal, thread, time |
-| `ns` | Node solver statistics, before the residual MILP: node, iterations, upper bound, lower bound, optimal, cuts found, inserted, removed and left at the end, value gate passes, gap gate passes, maximum fixed ratio, seconds, CPU seconds |
+| `ns` | Node solver statistics: node, iterations, upper bound, lower bound of the relaxation (`e` has the one proved for the node, which may come from the residual MILP), whether these bounds prove the node, cuts found, inserted, removed and left at the end, value gate passes, gap gate passes, maximum fixed ratio, seconds, CPU seconds |
 | `rs` | Relaxed solution at the node end: node, variables as `[id, cost, lagrangian cost]` |
 | `is` | Incumbent of the node at its end: node, variables as `[id, cost, lagrangian cost]`. The lagrangian cost is the one at the node end; for a variable out of the problem (fixed to 0 or priced out) it is recomputed from the constraint multipliers, without cuts, and it is null for a variable that is not in the node |
 

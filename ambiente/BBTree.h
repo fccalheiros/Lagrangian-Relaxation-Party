@@ -186,8 +186,20 @@ protected:
     // Node operations
     // ========================================================
 
+    // Nothing proved the node yet and nobody asked it to stop.
+    bool IsOpen(int node) const;
+
+    // The relaxation and the MILP both prove lower bounds: the node keeps the best one.
+    void RaiseLowerBound(int node, float bound);
+
+    // Size at which the relaxation hands the node to the MILP.
+    ProblemLimits StopLimits(const ResidualMILP& milp) const;
+
     // A node still open that fits the limits goes to the MILP before being branched.
     bool ShouldCallMILP(int node, const ResidualMILP& milp) const;
+
+    // Gives the node to the MILP; if it stays open, the relaxation goes on with the iterations left.
+    void SolveResidual(int node, ResidualMILP& milp, bool ended);
 
     void TraceIncumbent(int node);
 

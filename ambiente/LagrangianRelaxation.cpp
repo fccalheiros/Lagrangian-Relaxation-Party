@@ -37,59 +37,57 @@ void LagrangianRelaxation::SetManager(Manager* manager) {
 }
 
 
-void LagrangianRelaxation::Inicializacao() {
-  Solver::Inicializacao();
-  _heuristicConstraintMask.resize(_manager->_constraints.size(), false);
+void LagrangianRelaxation::Start() {
+    Solver::Start();
+    _heuristicConstraintMask.resize(_manager->_constraints.size(), false);
+    _bestValidLowerBound = static_cast<float>(_config->numerical.minusInfinity);
+    _hasUnvalidatedIteration = false;
 }
 
 
 
 /*************** Node solve ******************/
 
-void LagrangianRelaxation::Solve(float initialCost, float knownBound) {
+bool LagrangianRelaxation::Solve(float initialCost, const ProblemLimits& stopAt) {
 
     PROFILE("TOTAL", "Solve");
 
-    bool shouldStop = false;
+    bool ended = false;
     bool primalFound;
-    VariableSet relaxedSolution;
     VariableSet primalSolution;
     float relaxedValue;
     float primalValue;
 
-    Inicializacao();
-    _manager->setPrimalBound(knownBound);
-    _bestValidLowerBound = static_cast<float>(_config->numerical.minusInfinity);
-    _hasUnvalidatedIteration = false;
-
-    while ( ! shouldStop ) {
+    while (!ended && !_manager->Fits(stopAt)) {
         _manager->GetTrace().SetIteration(_iteracoes);
         _lagrangianManager->CleanUp();
         _lagrangianManager->CustomProcessing();
-        SolveRelaxation(relaxedSolution, relaxedValue, initialCost);
+        SolveRelaxation(_relaxedSolution, relaxedValue, initialCost);
 
         bool lastIteration = IsLastIteration();
-        bool columnsAdded = PriceInColumns(relaxedSolution, relaxedValue, initialCost, lastIteration);
-        if (FixVariables(relaxedSolution, relaxedValue, initialCost)) {
-            ReviseLowerBoundAfterPricing(relaxedSolution, relaxedValue, initialCost);
+        bool columnsAdded = PriceInColumns(_relaxedSolution, relaxedValue, initialCost, lastIteration);
+        if (FixVariables(_relaxedSolution, relaxedValue, initialCost)) {
+            ReviseLowerBoundAfterPricing(_relaxedSolution, relaxedValue, initialCost);
             columnsAdded = true;
         }
         bool validated = RecordValidatedBound(relaxedValue);
 
-        primalFound = RunPrimalHeuristic(relaxedSolution, primalSolution, primalValue, initialCost);
+        primalFound = RunPrimalHeuristic(_relaxedSolution, primalSolution, primalValue, initialCost);
         _manager->UpdateBounds(relaxedValue, primalValue, primalSolution, primalFound);
-        GenerateCuts(relaxedSolution);
-        UpdateSubgradient(relaxedSolution);
+        GenerateCuts(_relaxedSolution);
+        UpdateSubgradient(_relaxedSolution);
 
-        shouldStop = ShouldStop(lastIteration, validated, columnsAdded);
+        ended = ShouldStop(lastIteration, validated, columnsAdded);
     }
 
     // The stored LB may come from an iteration without pricing, which does not bound the whole problem.
     if (_hasUnvalidatedIteration)
         _manager->setDualBound(_bestValidLowerBound);
+    return ended;
+}
 
-    Finalizacao();
-    _manager->GetTrace().Variables("rs", relaxedSolution);
+void LagrangianRelaxation::Finish() {
+    _manager->GetTrace().Variables("rs", _relaxedSolution);
     TraceStats();
 }
 

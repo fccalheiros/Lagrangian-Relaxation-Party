@@ -6,7 +6,7 @@
 #include "../Manager.h"
 #include "MILPSolver.h"
 
-// Solves what is left of a node with a MILP solver and updates its bounds and incumbent.
+// Solves what is left of a node with a MILP solver.
 // Each thread needs its own instance.
 class ResidualMILP {
 private:
@@ -16,7 +16,8 @@ private:
 public:
     explicit ResidualMILP(const MILPConfig& config);
 
-    // The problem left in the manager is within the size limits.
-    bool Fits(Manager* manager) const;
-    void Solve(Manager* manager, float initialCost);
+    // Largest problem it takes.
+    ProblemLimits Limits() const;
+    // Updates the UB and the incumbent of the manager; returns the best lower bound proved for the node.
+    float Solve(Manager* manager, float initialCost);
 };

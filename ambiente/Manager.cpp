@@ -60,6 +60,12 @@ void Manager::ReleaseRuntimeResources()
     std::vector<Constraint*>().swap(_cuts);
 }
 
+bool Manager::Fits(const ProblemLimits& limits) const
+{
+    return getActiveVariablesCount() + getPricedOutVariablesCount() <= limits.maxVariables
+        && static_cast<int>(_constraints.size() + _constraintsND.size()) <= limits.maxConstraints;
+}
+
 // =====================================================
 // Bounds
 // =====================================================

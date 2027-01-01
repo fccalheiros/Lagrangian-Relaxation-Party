@@ -37,6 +37,12 @@ enum class ObjectiveSense {
     MINIMIZE
 };
 
+// Largest problem something accepts, such as the MILP; the default accepts none.
+struct ProblemLimits {
+    int maxVariables = -1;
+    int maxConstraints = -1;
+};
+
 class Manager
 {
 protected:
@@ -110,8 +116,11 @@ public:
 
     virtual void SetVariableForBranch(Variable* v,short int value) = 0;
 
-    // Priority of the child created by fixing v to value; lower values are explored first.
-    virtual float ComputeChildPriority(Variable* v, short int value) const { return getLowerBound(); }
+    // Priority of the child created by fixing v to value in a node with this lower bound; lower values are explored first.
+    virtual float ComputeChildPriority(Variable* v, short int value, float lowerBound) const { return lowerBound; }
+
+    // The variables not fixed to zero and the constraints are within the limits. Cuts are not counted.
+    bool Fits(const ProblemLimits& limits) const;
 
     virtual void PrintSolution() {}
 

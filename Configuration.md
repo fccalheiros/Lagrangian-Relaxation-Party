@@ -94,5 +94,5 @@ Parameters related to solve residual MILP.
 | maxConstraints | Maximum number of constraints in the MILP. Cuts only take the room left by the others. |
 | timeLimit | Time limit of each MILP call, in seconds. |
 | includeCuts | Adds the cuts of the node to the MILP. |
-| callStrategy | When a node calls the MILP, always within the two size limits. `NODE_END`: at the end of a node that did not prove optimality. `WITHIN_LIMITS`: as soon as the node fits the limits; not implemented yet, so the MILP is never called. |
+| callStrategy | When a node calls the MILP, always within the two size limits. `NODE_END`: at the end of a node that did not prove optimality. `WITHIN_LIMITS`: as soon as the node fits the limits, even before its first iteration. In both, each node tries the MILP once; if it does not solve the node, the relaxation goes on with the iterations left. |
 | solver | MILP solver backend to use. Currently only GUROBI is supported.|

@@ -16,8 +16,9 @@ public:
 	// Also binds the Lagrangian-typed view of the manager; throws on a mismatched pairing.
 	void SetManager(Manager* manager) override;
   
-	virtual void Inicializacao();
-	void Solve(float initialCost, float knownBound) override;
+	void Start() override;
+	bool Solve(float initialCost, const ProblemLimits& stopAt) override;
+	void Finish() override;
 	virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost);
 	virtual bool FixVariables(VariableSet& relaxedSolution, float& relaxedValue, float initialCost);
 	virtual bool RunPrimalHeuristic(VariableSet &solRel, VariableSet &solHeu, float &valor, float InitialCost);
@@ -81,6 +82,8 @@ protected:
 
 private:
 	std::vector<bool> _heuristicConstraintMask;
+
+	VariableSet _relaxedSolution;
 
 	// Best relaxed value known to hold for the whole problem, not only for the active variables.
 	float _bestValidLowerBound = 0.0f;

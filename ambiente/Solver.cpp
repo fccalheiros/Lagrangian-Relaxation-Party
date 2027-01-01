@@ -21,10 +21,10 @@ void Solver::SetManager(Manager *manager){
 	_manager = manager;
 }
 
-void Solver::Inicializacao() { 
+void Solver::Start() { 
 	_timer.Reset();
 };
 
-void Solver::Finalizacao() {
+void Solver::Finish() {
 }
 

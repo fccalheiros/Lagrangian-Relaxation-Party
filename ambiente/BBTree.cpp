@@ -1,5 +1,6 @@
 #include "BBTree.h"
 
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -210,6 +211,7 @@ void BBTree::PrepareNodeExecution(int node)
         _nodes[node]._state = NodeState::EXECUTING;
         PrintNodeStart(node);
     }
+    _nodes[node]._manager->setPrimalBound(_nodes[node]._upperBound);
 }
 
 void BBTree::FinalizeNodeExecution(int node)
@@ -222,9 +224,9 @@ void BBTree::FinalizeNodeExecution(int node)
     if (_nodes[node]._state == NodeState::EXECUTING)
         _nodes[node]._state = NodeState::EXECUTED;
     _nodesExecuted++;
-    _nodes[node]._lowerBound = _nodes[node]._manager->getLowerBound();
+    _nodes[node]._lowerBound = std::max(_nodes[node]._lowerBound, _nodes[node]._manager->getLowerBound());
     _nodes[node]._upperBound = _nodes[node]._manager->getUpperBound();
-    _nodes[node]._optimalFound = _nodes[node]._manager->OptimalFound();
+    _nodes[node]._optimalFound = (_nodes[node]._upperBound - _nodes[node]._lowerBound) < _config->lagrangian.stopGap;
     _nodes[node]._originalBound = _nodes[node]._manager->getPrimalBound();
     _nodes[node]._totalRunTime = _nodes[node]._solver->TotalRunTime();
 	_nodes[node]._endTime = Timer::CurrentDateTimeMs();
@@ -241,23 +243,52 @@ void BBTree::ExecuteNode(int node, ResidualMILP& milp)
 {
     PrepareNodeExecution(node);
 
-    _nodes[node]._solver->Solve(_nodes[node]._initialCost, _nodes[node]._upperBound);
+    Solver* solver = _nodes[node]._solver;
+    solver->Start();
+    bool ended = solver->Solve(_nodes[node]._initialCost, StopLimits(milp));
+    RaiseLowerBound(node, _nodes[node]._manager->getLowerBound());
     if (ShouldCallMILP(node, milp))
-        milp.Solve(_nodes[node]._manager, _nodes[node]._initialCost);
+        SolveResidual(node, milp, ended);
+    solver->Finish();
     TraceIncumbent(node);
 
     FinalizeNodeExecution(node);
     PrintNodeStats(node);
 }
 
-bool BBTree::ShouldCallMILP(int node, const ResidualMILP& milp) const
+bool BBTree::IsOpen(int node) const
 {
     Manager* manager = _nodes[node]._manager;
-    return _config->milp.enabled
-        && _config->milp.callStrategy == MILPCallStrategy::NODE_END
-        && !manager->OptimalFound()
-        && !manager->IsFinalizationRequested()
-        && milp.Fits(manager);
+    return (manager->getUpperBound() - _nodes[node]._lowerBound) >= _config->lagrangian.stopGap
+        && !manager->IsFinalizationRequested();
+}
+
+void BBTree::RaiseLowerBound(int node, float bound)
+{
+    auto lock = CreateTreeLock(__func__);
+    _nodes[node]._lowerBound = std::max(_nodes[node]._lowerBound, bound);
+}
+
+ProblemLimits BBTree::StopLimits(const ResidualMILP& milp) const
+{
+    if (_config->milp.enabled && _config->milp.callStrategy == MILPCallStrategy::WITHIN_LIMITS)
+        return milp.Limits();
+    return ProblemLimits();
+}
+
+bool BBTree::ShouldCallMILP(int node, const ResidualMILP& milp) const
+{
+    return _config->milp.enabled && IsOpen(node) && _nodes[node]._manager->Fits(milp.Limits());
+}
+
+void BBTree::SolveResidual(int node, ResidualMILP& milp, bool ended)
+{
+    Manager* manager = _nodes[node]._manager;
+    float initialCost = _nodes[node]._initialCost;
+
+    RaiseLowerBound(node, milp.Solve(manager, initialCost));
+    if (!ended && IsOpen(node))
+        _nodes[node]._solver->Solve(initialCost, ProblemLimits());
 }
 
 void BBTree::TraceIncumbent(int node)
@@ -423,7 +454,7 @@ void BBTree::UpdateNodePriority(int node) {
         if (father >= 0) {
             Variable* v = _nodes[father]._branchVariable;
             short int value = _nodes[node]._value;
-            _nodes[node]._priority = _nodes[father]._manager->ComputeChildPriority(v, value);
+            _nodes[node]._priority = _nodes[father]._manager->ComputeChildPriority(v, value, _nodes[father]._lowerBound);
             return;
         }
     }

@@ -8,6 +8,7 @@
 #include "Configuration.h"
 
 class Manager;
+struct ProblemLimits;
 
 class Solver {
   
@@ -32,11 +33,13 @@ class Solver {
   virtual ~Solver();
 
   virtual void SetManager(Manager* manager);
-  virtual void Inicializacao();
-  virtual void Finalizacao();
-
-  // Solves the node held by the manager.
-  virtual void Solve(float initialCost, float knownBound) = 0;
+  // Called once, when the node starts.
+  virtual void Start();
+  // Runs the node held by the manager from its current state until it ends or its problem fits stopAt.
+  // Returns whether it ended; otherwise another call goes on with it.
+  virtual bool Solve(float initialCost, const ProblemLimits& stopAt) = 0;
+  // Called once, when the node ends.
+  virtual void Finish();
 
 
   virtual void SolveRelaxation(VariableSet& sol, float& valor, float InitialCost) {};

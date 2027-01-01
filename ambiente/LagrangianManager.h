@@ -80,9 +80,9 @@ public:
 	// B&B utilities
     // ========================================================
     virtual void SetVariableForBranch(Variable* v, short int value) override;
-	virtual float ComputeChildPriority(Variable* v, short int value) const override {
+	virtual float ComputeChildPriority(Variable* v, short int value, float lowerBound) const override {
 		float priority = value == 0 ?  (std::max)(- v->_lagrangianCost, 0.0f) : (std::max)(v->_lagrangianCost, 0.0f);
-        return ( getLowerBound() + priority ); 
+        return ( lowerBound + priority );
     }
     
     // ========================================================

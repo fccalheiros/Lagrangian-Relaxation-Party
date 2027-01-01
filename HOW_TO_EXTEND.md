@@ -83,7 +83,7 @@ In this repository, `RGPManager` is the example of a specialized manager.
 
 If your problem fits the same general structure, derive from `LagrangianRelaxation`.
 
-If you need more freedom, derive directly from `Solver` and implement `Solve`, which runs the whole algorithm for one node.
+If you need more freedom, derive directly from `Solver` and implement `Solve`, which runs the algorithm on one node until it ends or its problem is small enough for the MILP.
 
 The most important methods are:
 
