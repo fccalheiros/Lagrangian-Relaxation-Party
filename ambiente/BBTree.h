@@ -21,6 +21,8 @@
 #include "Configuration.h"
 #include "Manager.h"
 
+class ResidualMILP;
+
 // ============================================================
 // BBTree
 // ============================================================
@@ -72,7 +74,7 @@ public:
 
     void GO();
 
-	void ExecuteNode(int node);
+	void ExecuteNode(int node, ResidualMILP& milp);
 
     void PrepareNodeExecution(int node);
 
@@ -183,6 +185,11 @@ protected:
     // ========================================================
     // Node operations
     // ========================================================
+
+    // A node still open that fits the limits goes to the MILP before being branched.
+    bool ShouldCallMILP(int node, const ResidualMILP& milp) const;
+
+    void TraceIncumbent(int node);
 
     void ProcessNodeCompletion(int node);
 

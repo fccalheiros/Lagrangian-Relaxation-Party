@@ -242,6 +242,7 @@
     <ClInclude Include="..\ambiente\Solver.h" />
     <ClInclude Include="..\ambiente\MILP\MILPModel.h" />
     <ClInclude Include="..\ambiente\MILP\MILPSolver.h" />
+    <ClInclude Include="..\ambiente\MILP\ResidualMILP.h" />
     <ClInclude Include="..\ambiente\MILP\ResidualMILPBuilder.h" />
     <ClInclude Include="..\ambiente\MILP\GurobiMILPSolver.h" />
     <ClInclude Include="..\ambiente\BBTree.h" />
@@ -270,6 +271,7 @@
     <ClCompile Include="..\ambiente\TraceWriter.cpp" />
     <ClCompile Include="..\ambiente\Solver.cpp" />
     <ClCompile Include="..\ambiente\MILP\MILPSolver.cpp" />
+    <ClCompile Include="..\ambiente\MILP\ResidualMILP.cpp" />
     <ClCompile Include="..\ambiente\MILP\ResidualMILPBuilder.cpp" />
     <ClCompile Include="..\ambiente\MILP\GurobiMILPSolver.cpp" />
     <ClCompile Include="..\ambiente\BBTree.cpp" />

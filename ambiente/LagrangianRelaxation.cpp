@@ -2,7 +2,6 @@
 #include "LagrangianManager.h"
 #include "Constraint.h"
 #include "Graph.h"
-#include "MILP/ResidualMILPBuilder.h"
 
 #include <stdio.h>
 #include <algorithm>
@@ -89,48 +88,9 @@ void LagrangianRelaxation::Solve(float initialCost, float knownBound) {
     if (_hasUnvalidatedIteration)
         _manager->setDualBound(_bestValidLowerBound);
 
-    if (_config->milp.callStrategy == MILPCallStrategy::NODE_END && CanCallMILP())
-        SolveResidualMILP(initialCost);
-
     Finalizacao();
     _manager->GetTrace().Variables("rs", relaxedSolution);
     TraceStats();
-    _manager->RefreshIncumbentLagrangianCosts();
-    _manager->GetTrace().Variables("is", _manager->GetIncumbentSolution());
-}
-
-bool LagrangianRelaxation::CanCallMILP() {
-    return _config->milp.enabled
-        && !_manager->OptimalFound()
-        && !_manager->IsFinalizationRequested()
-        && _manager->getActiveVariablesCount() + _manager->getPricedOutVariablesCount() <= _config->milp.maxVariables
-        && _manager->_constraints.size() + _lagrangianManager->_constraintsND.size() <= static_cast<size_t>(_config->milp.maxConstraints);
-}
-
-void LagrangianRelaxation::SolveResidualMILP(float initialCost) {
-    ResidualMILPBuilder builder(_lagrangianManager);
-    size_t constraintCount = _manager->_constraints.size() + _lagrangianManager->_constraintsND.size();
-    MILPModel model = builder.Build(initialCost, _config->milp.includeCuts, _config->milp.maxConstraints);
-    MILPResult result = GetThreadMILPSolver(_config->milp.solver)->Solve(model, _config->milp.timeLimit);
-
-    NodeTrace& trace = _manager->GetTrace();
-    trace.MILP(model.objective.size(), constraintCount, model.rows.size() - constraintCount, result);
-    if (result.status == MILPStatus::FAILED) {
-        trace.Message("MILP failed: " + result.message);
-        return;
-    }
-
-    if (result.solutions > 0 && result.value < _manager->getUpperBound()) {
-        std::vector<Variable*> solution;
-        builder.ExtractSolution(result, solution);
-        _lagrangianManager->UpdateBounds(_manager->getLowerBound(), static_cast<float>(result.value), solution, true);
-    }
-
-    // Fixing keeps only what can improve the UB, so an infeasible residual proves the UB for this node.
-    if (result.status == MILPStatus::INFEASIBLE)
-        _manager->setLowerBound(_manager->getUpperBound());
-    else if (result.hasBound && result.bound > _manager->getLowerBound())
-        _manager->setLowerBound(static_cast<float>(result.bound));
 }
 
 void LagrangianRelaxation::ReviseLowerBoundAfterPricing(VariableSet& relaxedSolution, float& relaxedValue, float initialCost) {

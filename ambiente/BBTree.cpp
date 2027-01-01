@@ -6,6 +6,7 @@
 #include <sstream>
 
 #include "Time.h"
+#include "MILP/ResidualMILP.h"
 // ============================================================
 // Constructors / Destructor
 // ============================================================
@@ -62,12 +63,14 @@ void BBTree::GO()
 
 void BBTree::GOSequential()
 {
+    ResidualMILP milp(_config->milp);
+
     while (true) {
 
         if ( ! MoveToNextOpenNode() )
 			break;
 
-        ExecuteNode(_currentNode);
+        ExecuteNode(_currentNode, milp);
 	
 
         if ( CheckGlobalOptimality() ) {
@@ -104,6 +107,8 @@ void BBTree::GOParallel()
 
 void BBTree::WorkerExecutionLoop()
 {
+    ResidualMILP milp(_config->milp);
+
     while (true)
     {
         int node = -1;
@@ -148,7 +153,7 @@ void BBTree::WorkerExecutionLoop()
         // Execution without locking
         // ============================================
 
-        ExecuteNode(node);
+        ExecuteNode(node, milp);
 
         {
             auto lock = CreateTreeLock(__func__);
@@ -232,17 +237,34 @@ void BBTree::FinalizeNodeExecution(int node)
     ProcessNodeCompletion(node);
 }
 
-void BBTree::ExecuteNode(int node)
+void BBTree::ExecuteNode(int node, ResidualMILP& milp)
 {
-    
     PrepareNodeExecution(node);
 
     _nodes[node]._solver->Solve(_nodes[node]._initialCost, _nodes[node]._upperBound);
+    if (ShouldCallMILP(node, milp))
+        milp.Solve(_nodes[node]._manager, _nodes[node]._initialCost);
+    TraceIncumbent(node);
 
-	FinalizeNodeExecution(node);
-
+    FinalizeNodeExecution(node);
     PrintNodeStats(node);
+}
 
+bool BBTree::ShouldCallMILP(int node, const ResidualMILP& milp) const
+{
+    Manager* manager = _nodes[node]._manager;
+    return _config->milp.enabled
+        && _config->milp.callStrategy == MILPCallStrategy::NODE_END
+        && !manager->OptimalFound()
+        && !manager->IsFinalizationRequested()
+        && milp.Fits(manager);
+}
+
+void BBTree::TraceIncumbent(int node)
+{
+    Manager* manager = _nodes[node]._manager;
+    manager->RefreshIncumbentLagrangianCosts();
+    manager->GetTrace().Variables("is", manager->GetIncumbentSolution());
 }
 
 // ============================================================

@@ -11,7 +11,7 @@
 #include <cctype>
 
 // Major 1: master's thesis; 2: branch and bound; 3: current work. Raised by hand before each commit.
-static const char* VERSION = "3.4.4";
+static const char* VERSION = "3.4.5";
 
 Timer globalTimer;
 

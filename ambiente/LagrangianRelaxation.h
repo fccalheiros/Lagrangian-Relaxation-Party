@@ -98,11 +98,6 @@ private:
 	// Exhausted iterations always stop; otherwise optimality counts only for a validated bound.
 	bool ShouldStop(bool lastIteration, bool validated, bool columnsAdded);
 
-	// The node is still open and its residual problem fits the MILP limits.
-	bool CanCallMILP();
-	// Solves the residual problem with the MILP solver and updates the bounds and the incumbent.
-	void SolveResidualMILP(float initialCost);
-
 	void TraceStats();
 };
 
